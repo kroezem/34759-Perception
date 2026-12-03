@@ -1,0 +1,31 @@
+[project]
+name = "perception"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "kroezem", email = "mattias2001@gmail.com" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "huggingface-hub>=1.30.0",
+    "imutils>=0.5.4",
+    "matplotlib>=3.10.9",
+    "numpy>=2.2.6",
+    "open3d>=0.20.0",
+    "opencv-python>=5.0.0.93",
+    "pandas>=2.3.3",
+    "pillow>=12.3.0",
+    "scikit-image>=0.25.2",
+    "scikit-learn>=1.7.2",
+    "torch>=2.14.0",
+    "torchvision>=0.29.0",
+    "transformers>=5.16.1",
+]
+
+[project.scripts]
+perception = "perception:main"
+
+[build-system]
+requires = ["uv_build>=0.12.9,<0.13.0"]
+build-backend = "uv_build"
