@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam wording vs strict definitions: loosely true, strictly wrong · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="exam-wording">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li><li><a href="what-happens-if.html">What happens if…</a></li><li><a href="exam-wording.html" class="active">Exam wording traps</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Exam tools</div><h1>Exam wording vs strict definitions: loosely true, strictly wrong</h1><p class="summary">Statements that exam papers phrase loosely, and which way to answer them. The left column is what you read in the question, the middle what is strictly true, the right the answer the course expects. Covers every week.</p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Correct/Wrong statements are often <strong>true in the course's sense but loosely worded</strong>, or <strong>sound right but contain one overreaching word</strong> (&quot;always&quot;, &quot;guaranteed&quot;, &quot;global&quot;, &quot;equals&quot;, &quot;fully&quot;). Find the statement here and answer as in the last column. Rule of thumb: if the statement matches what the slides <strong>say</strong>, answer Correct even if a textbook would be pickier. If it adds a strong word the slides never claim, it is usually Wrong.</p>
+</div>
+<h2 id="week-1-image-processing">Week 1 · Image processing <a class="header-anchor" href="#week-1-image-processing">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement as written</th>
+<th>Strictly</th>
+<th>Course answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;RGB encodes intensity explicitly&quot;</td>
+<td>intensity is spread across R, G, B</td>
+<td><strong>Wrong</strong> (HSV's V and Lab's L do encode it)</td>
+</tr>
+<tr>
+<td>&quot;A Bayer sensor measures R, G and B at every pixel&quot;</td>
+<td>each photosite measures <strong>one</strong> channel; the other two are interpolated (demosaicing)</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;The median filter is linear&quot;</td>
+<td>it is a non-linear (order-statistic) filter</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Convolution and correlation give the same result&quot;</td>
+<td>only for kernels <strong>symmetric</strong> under 180° rotation</td>
+<td><strong>Wrong</strong> in general; <strong>Correct</strong> for symmetric kernels (mean, Gaussian)</td>
+</tr>
+<tr>
+<td>&quot;Otsu minimises the within-class variance&quot; / &quot;maximises the between-class variance&quot;</td>
+<td>the same thing, two ways of saying it</td>
+<td><strong>Correct</strong> (both)</td>
+</tr>
+<tr>
+<td>&quot;Opening = erosion then dilation&quot;</td>
+<td>yes; closing = dilation then erosion</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;8-connectivity gives more components than 4-connectivity&quot;</td>
+<td>it gives <strong>the same or fewer</strong></td>
+<td><strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-2-edges-features-flow-robust-fitting">Week 2 · Edges, features, flow, robust fitting <a class="header-anchor" href="#week-2-edges-features-flow-robust-fitting">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement as written</th>
+<th>Strictly</th>
+<th>Course answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Harris uses the eigenvalues of the <strong>Hessian</strong>&quot;</td>
+<td>it uses the <strong>structure tensor</strong> (first derivatives), which is the Hessian of the window's <strong>error surface</strong>, not of the image</td>
+<td><strong>Correct</strong> (see <a href="02-edges-features-flow.html#harris-corners">Harris</a>)</td>
+</tr>
+<tr>
+<td>&quot;Harris is used to detect edges&quot;</td>
+<td>its R classifies flat / edge (R &lt; 0) / corner</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Harris is rotation invariant&quot;</td>
+<td>eigenvalues don't change under rotation</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Harris is scale invariant&quot;</td>
+<td>a fixed window: a corner at another scale can look like an edge</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;SIFT is invariant to scale and rotation&quot;</td>
+<td>yes, by design (scale space + dominant orientation)</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;SIFT is fully affine / viewpoint invariant&quot;</td>
+<td>only <strong>partially</strong> robust to viewpoint and illumination</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;DoG approximates the LoG&quot;</td>
+<td>yes (scale-normalised)</td>
+<td><strong>Correct</strong>; &quot;DoG <strong>equals</strong> LoG&quot;: <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;The gradient points along the edge&quot;</td>
+<td>it points <strong>across</strong> the edge (towards brighter)</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Canny uses hysteresis with two thresholds&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;ORB descriptors are compared with Euclidean distance&quot;</td>
+<td>binary descriptors → <strong>Hamming</strong></td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;RANSAC always finds the best model&quot;</td>
+<td>probabilistic: succeeds with probability <em>p</em> for <em>N</em> iterations</td>
+<td><strong>Wrong</strong> (&quot;guaranteed&quot;, &quot;always&quot;)</td>
+</tr>
+<tr>
+<td>&quot;RANSAC gives the same result on every run&quot;</td>
+<td>random sampling (unless the seed is fixed)</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Least squares is robust to outliers&quot;</td>
+<td>squared errors make outliers dominate</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Optical flow measures the true 3D motion&quot;</td>
+<td>it measures <strong>apparent</strong> motion of brightness patterns</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Lucas-Kanade assumes brightness constancy, small motion and locally constant flow&quot;</td>
+<td>the three assumptions</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;On a straight edge only the flow <strong>perpendicular</strong> to the edge can be measured&quot;</td>
+<td>the aperture problem</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;A learned matcher (LightGlue, LoFTR) makes RANSAC unnecessary&quot;</td>
+<td>outputs still need geometric verification</td>
+<td><strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-3-stereo">Week 3 · Stereo <a class="header-anchor" href="#week-3-stereo">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement as written</th>
+<th>Strictly</th>
+<th>Course answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;A larger baseline is always better&quot;</td>
+<td>better precision, but harder matching and more occlusion</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Depth error grows linearly with depth&quot;</td>
+<td>grows with <span class="math-inline">Z^2</span></td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;A distant point has disparity close to zero&quot;</td>
+<td><span class="math-inline">d = fB/Z \to 0</span></td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;In rectified images, epipolar lines are horizontal scanlines&quot;</td>
+<td>yes, the epipoles are at infinity</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Block matching works well on textureless surfaces&quot;</td>
+<td>ambiguous costs there</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Global methods are faster than local ones&quot;</td>
+<td>slower, but better results</td>
+<td><strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-4-camera-calibration-epipolar-geometry">Week 4 · Camera, calibration, epipolar geometry <a class="header-anchor" href="#week-4-camera-calibration-epipolar-geometry">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement as written</th>
+<th>Strictly</th>
+<th>Course answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;P has 11 degrees of freedom&quot;</td>
+<td>12 entries − scale</td>
+<td><strong>Correct</strong> (5 intrinsic + 6 extrinsic)</td>
+</tr>
+<tr>
+<td>&quot;Calibration needs at least 6 known 3D points&quot; (DLT)</td>
+<td>11 unknowns, 2 equations per point</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;t is the camera position in the world&quot;</td>
+<td>camera centre <span class="math-inline">C = -R^\top t</span></td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;The focal length is an extrinsic parameter&quot;</td>
+<td>intrinsic (in K)</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Lens distortion is part of the intrinsics&quot;</td>
+<td>yes, though kept outside K</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;E has 5 DoF, F has 7, H has 8&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;E and F map a point to its corresponding point&quot;</td>
+<td>to the corresponding <strong>epipolar line</strong></td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;F can be computed without calibration&quot;</td>
+<td>from pixel matches alone</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;E can be used directly on pixel coordinates&quot;</td>
+<td>needs normalised coordinates</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;A homography relates any two views of a scene&quot;</td>
+<td>only for a <strong>planar</strong> scene or a <strong>purely rotating</strong> camera</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Knowing F rectifies the images&quot;</td>
+<td>rectification is a separate warp computed from F</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;The 8-point algorithm needs exactly 8 points&quot;</td>
+<td><strong>at least</strong> 8 (more with least squares)</td>
+<td>answer by the wording: &quot;at least 8&quot; <strong>Correct</strong>; &quot;only works with exactly 8&quot; <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Normalising coordinates improves the 8-point / DLT result&quot;</td>
+<td>better conditioning</td>
+<td><strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-5-point-cloud-registration">Week 5 · Point-cloud registration <a class="header-anchor" href="#week-5-point-cloud-registration">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement as written</th>
+<th>Strictly</th>
+<th>Course answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;ICP finds the global optimum&quot;</td>
+<td>local; needs a good initial alignment</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;ICP is deterministic&quot;</td>
+<td>for a given start, the same result</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;ICP needs known correspondences&quot;</td>
+<td>it <strong>estimates</strong> them (nearest neighbours) each iteration</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Kabsch / SVD solves the rigid transform in closed form given correspondences&quot;</td>
+<td>yes, least squares</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Kabsch is robust to wrong correspondences&quot;</td>
+<td>least squares: not robust</td>
+<td><strong>Wrong</strong> (use RANSAC around it)</td>
+</tr>
+<tr>
+<td>&quot;A rotation has 3 DoF, a rigid transform 6&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;FPFH / spin images are invariant to rigid motion&quot;</td>
+<td>local, pose-invariant descriptors</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Higher fitness and lower inlier RMSE are better&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-6-clustering-and-regression">Week 6 · Clustering and regression <a class="header-anchor" href="#week-6-clustering-and-regression">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement as written</th>
+<th>Strictly</th>
+<th>Course answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;k-means finds the global optimum&quot;</td>
+<td>local; depends on initialisation</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;k-means needs the number of clusters&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;DBSCAN needs the number of clusters&quot;</td>
+<td>it needs ε and MinPts</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;DBSCAN can find clusters of arbitrary shape and marks noise&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Mean shift needs k&quot;</td>
+<td>needs a <strong>bandwidth</strong></td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;A lower training MSE means a better model&quot;</td>
+<td>may be overfitting; judge on test / cross-validation</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Polynomial regression is linear regression&quot;</td>
+<td>linear <strong>in the coefficients</strong></td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Clustering is supervised learning&quot;</td>
+<td>unsupervised (no labels)</td>
+<td><strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-7-state-estimation">Week 7 · State estimation <a class="header-anchor" href="#week-7-state-estimation">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement as written</th>
+<th>Strictly</th>
+<th>Course answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;The Kalman filter is optimal&quot;</td>
+<td>optimal for <strong>linear</strong> models with <strong>Gaussian</strong> noise</td>
+<td><strong>Correct</strong> as stated in the course; &quot;optimal for any system&quot;: <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;The EKF is optimal&quot;</td>
+<td>an approximation (linearisation)</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;A Kalman filter can represent multiple hypotheses&quot;</td>
+<td>one Gaussian: unimodal</td>
+<td><strong>Wrong</strong> (particle / histogram filters can)</td>
+</tr>
+<tr>
+<td>&quot;The prediction step increases the uncertainty&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;The update step can increase the uncertainty&quot;</td>
+<td>it never increases it</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Without a measurement, skip the update step&quot;</td>
+<td>yes; P keeps growing</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;A position-only sensor cannot correct velocity&quot;</td>
+<td>it can, through the P correlation</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;The histogram filter is a discrete Bayes filter&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-8-classification-pca-detection">Week 8 · Classification, PCA, detection <a class="header-anchor" href="#week-8-classification-pca-detection">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement as written</th>
+<th>Strictly</th>
+<th>Course answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;PCA is supervised&quot;</td>
+<td>unsupervised (no labels)</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Principal components are orthogonal&quot;</td>
+<td>eigenvectors of a symmetric matrix</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;The first component has the largest variance&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;PCA keeps the most discriminative directions&quot;</td>
+<td>the highest-<strong>variance</strong> directions, not necessarily the class-separating ones</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;k-NN has a training phase that learns parameters&quot;</td>
+<td>it only stores the data (lazy)</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;All training points are support vectors&quot;</td>
+<td>only those on or inside the margin</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;SVM maximises the margin&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;The kernel trick computes the high-dimensional features explicitly&quot;</td>
+<td>only inner products, implicitly</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;YOLO is a one-stage detector; Faster R-CNN is two-stage&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Semantic segmentation separates individual instances&quot;</td>
+<td>that is <strong>instance</strong> segmentation</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;NMS keeps the highest-scoring box and removes boxes overlapping it above the IoU threshold&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="weeks-9-10-vo-and-slam">Weeks 9–10 · VO and SLAM <a class="header-anchor" href="#weeks-9-10-vo-and-slam">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement as written</th>
+<th>Strictly</th>
+<th>Course answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Monocular VO recovers metric scale&quot;</td>
+<td>only up to scale</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Stereo VO recovers metric scale&quot;</td>
+<td>the known baseline fixes it</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;VO has no drift&quot;</td>
+<td>errors accumulate</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;SLAM uses loop closures; VO does not&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Bundle adjustment optimises camera poses and 3D points jointly&quot;</td>
+<td>yes, minimising reprojection error</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Bundle adjustment's Jacobian is dense&quot;</td>
+<td>sparse: each residual touches one pose and one point</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Euler angles suffer from gimbal lock; quaternions do not&quot;</td>
+<td>yes</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;A quaternion uses 3 numbers&quot;</td>
+<td>4 (unit norm, so 3 DoF)</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;PnP needs at least 3 points (P3P)&quot;</td>
+<td>minimal 3, with up to 4 solutions; a 4th point disambiguates</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Gauss-Newton always converges&quot;</td>
+<td>can diverge far from the minimum; LM is more robust</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;A loop closure fixes the global position&quot;</td>
+<td>fixes relative drift; an anchor fixes the gauge</td>
+<td><strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<nav class="prevnext"><a class="prev" href="what-happens-if.html"><span>← Previous</span>What happens if…</a><a class="next" href="practice-mock-02.html"><span>Next →</span>Mock 02 Q&amp;A</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#week-1-image-processing">Week 1 · Image processing</a></li><li class="toc-l2"><a href="#week-2-edges-features-flow-robust-fitting">Week 2 · Edges, features, flow, robust fitting</a></li><li class="toc-l2"><a href="#week-3-stereo">Week 3 · Stereo</a></li><li class="toc-l2"><a href="#week-4-camera-calibration-epipolar-geometry">Week 4 · Camera, calibration, epipolar geometry</a></li><li class="toc-l2"><a href="#week-5-point-cloud-registration">Week 5 · Point-cloud registration</a></li><li class="toc-l2"><a href="#week-6-clustering-and-regression">Week 6 · Clustering and regression</a></li><li class="toc-l2"><a href="#week-7-state-estimation">Week 7 · State estimation</a></li><li class="toc-l2"><a href="#week-8-classification-pca-detection">Week 8 · Classification, PCA, detection</a></li><li class="toc-l2"><a href="#weeks-9-10-vo-and-slam">Weeks 9–10 · VO and SLAM</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a few words, or paste a whole exam question…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="calc">Calculators</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · short queries: every word must match · 5+ words (or paste a whole question): ranked by relevance and grouped</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

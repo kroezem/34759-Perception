@@ -24,7 +24,7 @@
     <a class="nav-home" href="coverage.html">Slide coverage</a>
     <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html" class="active">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
 <details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
-<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li><li><a href="what-happens-if.html">What happens if…</a></li><li><a href="exam-wording.html">Exam wording traps</a></li></ul></details>
 <details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
 <details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
   </aside>
@@ -146,7 +146,7 @@
 <li>Grey value of RGB (30, 200, 10): <span class="math-inline">0.299\cdot30 + 0.587\cdot200 + 0.114\cdot10 = 9 + 117.4 + 1.1 = 127.5 → 128</span>.</li>
 </ul>
 </div>
-<div class="recipe-link"><a href="code-01-image-processing.html#r-image-basics"><span class="rl-kind">Code</span><span class="rl-title">image basics. Shape, (x, y) vs [row, col], BGR vs RGB, crop, resize, rotate, uint8 overflow, grey and HSV</span><code>image_basics.py</code><span class="rl-go">→</span></a></div>
+<div class="recipe-link"><a href="code-01-image-processing.html#r-image-basics"><span class="rl-kind">Code</span><span class="rl-title">image basics on a real image: shape, (x, y) vs [row, col], BGR vs RGB, pixel values, channel statistics,</span><code>image_basics.py</code><span class="rl-go">→</span></a></div>
 <hr />
 <h2 id="linear-filtering">Linear filtering <a class="header-anchor" href="#linear-filtering">#</a></h2>
 <div class="callout callout-term" id="term-filtering"><div class="callout-title"><a href="#term-filtering">Filtering</a><span class="aliases">also: filter, image filter</span></div>
@@ -376,7 +376,7 @@ with <span class="math-inline">w</span> = the identity kernel and <span class="m
 <li><strong>Filter</strong> by area; check that touching objects were not merged.</li>
 </ol>
 </div>
-<div class="recipe-link"><a href="code-01-image-processing.html#r-threshold-morphology-count"><span class="rl-kind">Code</span><span class="rl-title">segment and count objects. Threshold (fixed / inverse / Otsu / adaptive / HSV colour), morphology</span><code>threshold_morphology_count.py</code><span class="rl-go">→</span></a></div>
+<div class="recipe-link"><a href="code-01-image-processing.html#r-threshold-morphology-count"><span class="rl-kind">Code</span><span class="rl-title">segment-and-count on a real image: grey / colour -&gt; threshold (fixed, inverse, Otsu, adaptive,</span><code>threshold_morphology_count.py</code><span class="rl-go">→</span></a></div>
 <p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-60.png" alt="Slide 60: summary." loading="lazy"><figcaption>Slide 60: summary. — <a class="slide-ref" href="slides-w01-image-processing.html#p-60">Week 1 · Image Processing · slide 60</a></figcaption></figure></p>
 <hr />
 <h2 id="theory-checklist">Theory checklist <a class="header-anchor" href="#theory-checklist">#</a></h2>
@@ -404,7 +404,7 @@ with <span class="math-inline">w</span> = the identity kernel and <span class="m
   <div class="search-box" role="dialog" aria-label="Search">
     <div class="search-input-row">
       <span class="mag">⌕</span>
-      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a few words, or paste a whole exam question…">
       <kbd>esc</kbd>
     </div>
     <div class="search-filters" id="searchFilters">
@@ -413,10 +413,11 @@ with <span class="math-inline">w</span> = the identity kernel and <span class="m
       <button data-k="code">Code</button>
       <button data-k="term">Terms</button>
       <button data-k="question">Mock Qs</button>
+      <button data-k="calc">Calculators</button>
       <button data-k="slide">Slides</button>
     </div>
     <ul class="search-results" id="searchResults"></ul>
-    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · short queries: every word must match · 5+ words (or paste a whole question): ranked by relevance and grouped</div>
   </div>
 </div>
 <div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>

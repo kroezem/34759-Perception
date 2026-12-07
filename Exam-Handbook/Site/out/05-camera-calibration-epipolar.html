@@ -24,7 +24,7 @@
     <a class="nav-home" href="coverage.html">Slide coverage</a>
     <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html" class="active">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
 <details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
-<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li><li><a href="what-happens-if.html">What happens if…</a></li><li><a href="exam-wording.html">Exam wording traps</a></li></ul></details>
 <details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
 <details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
   </aside>
@@ -90,6 +90,171 @@
 <p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-03.png" alt="Slide 3 (calibration deck): outline." loading="lazy"><figcaption>Slide 3 (calibration deck): outline. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-3">Week 4 · Camera Projection And Calibration · slide 3</a></figcaption></figure></p>
 <hr />
 <h2 id="camera-projection">Camera projection <a class="header-anchor" href="#camera-projection">#</a></h2>
+<h3 id="intrinsics-vs-extrinsics-in-plain-words">Intrinsics vs extrinsics in plain words <a class="header-anchor" href="#intrinsics-vs-extrinsics-in-plain-words">#</a></h3>
+<p>A camera turns a 3D point into a pixel in <strong>two separate stages</strong>, and each stage has its own set of parameters:</p>
+<ol>
+<li><strong>Extrinsics (<span class="math-inline">R</span>, <span class="math-inline">t</span>): WHERE the camera is and WHICH WAY it points.</strong> They re-express a world point in the camera's own coordinate frame (camera at the origin, looking down its <span class="math-inline">+Z</span> axis). They describe the camera's <strong>pose in the world</strong> and know nothing about the lens.</li>
+<li><strong>Intrinsics (<span class="math-inline">K</span>): WHAT the camera is, meaning its lens and sensor.</strong> Once the point is in camera coordinates, <span class="math-inline">K</span> converts the ray direction <span class="math-inline">(X_c/Z_c,\ Y_c/Z_c)</span> into <strong>pixels</strong>: how many pixels per unit (focal length <span class="math-inline">f_x, f_y</span>) and where the optical axis hits the sensor (principal point <span class="math-inline">c_x, c_y</span>). They are a property of the <strong>device</strong> and do not change when the camera moves.</li>
+</ol>
+<p><strong>Rule of thumb:</strong> if you could change it by carrying the camera somewhere else, it is <strong>extrinsic</strong>. If you would have to open the camera, change the lens or change the image resolution, it is <strong>intrinsic</strong>.</p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/cal_intr_extr.png" alt="Same cube, change one thing at a time: moving the camera (extrinsics) changes the view itself; changing K (intrinsics) only magnifies or shifts the same view in pixels." loading="lazy"><figcaption>Same cube, change one thing at a time: moving the camera (extrinsics) changes the view itself; changing K (intrinsics) only magnifies or shifts the same view in pixels.</figcaption></figure></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Extrinsics</strong></th>
+<th><strong>Intrinsics</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Describes</td>
+<td>camera <strong>pose</strong> in the world (position + orientation)</td>
+<td>the camera <strong>device</strong> (lens + sensor geometry)</td>
+</tr>
+<tr>
+<td>Symbols</td>
+<td><span class="math-inline">R</span> (3×3 rotation), <span class="math-inline">t</span> (3×1 translation)</td>
+<td><span class="math-inline">K</span> (3×3, upper triangular)</td>
+</tr>
+<tr>
+<td>DoF</td>
+<td><strong>6</strong> (3 rotation + 3 translation)</td>
+<td><strong>5</strong> (<span class="math-inline">f_x, f_y, c_x, c_y, s</span>), plus distortion coefficients</td>
+</tr>
+<tr>
+<td>Maps</td>
+<td>world coordinates (m) → camera coordinates (m)</td>
+<td>normalised camera coordinates → pixels</td>
+</tr>
+<tr>
+<td>Units</td>
+<td><span class="math-inline">t</span> in metres; <span class="math-inline">R</span> unitless</td>
+<td><span class="math-inline">f_x, f_y, c_x, c_y</span> in <strong>pixels</strong></td>
+</tr>
+<tr>
+<td>Changes when</td>
+<td>the camera or robot <strong>moves</strong>, or you redefine the world frame</td>
+<td>you <strong>zoom</strong>, refocus strongly, <strong>resize or crop</strong> the image, or swap the camera</td>
+</tr>
+<tr>
+<td>From <code>cv2.calibrateCamera</code></td>
+<td><code>rvecs</code>, <code>tvecs</code>: <strong>one pair per calibration image</strong> (the board is in a different place in each)</td>
+<td><code>K</code> (camera matrix) and <code>dist</code>: <strong>one set shared by all images</strong></td>
+</tr>
+<tr>
+<td>Needed for</td>
+<td>where the camera is: VO, SLAM, PnP, registration</td>
+<td>pixels ↔ rays: metric depth, the essential matrix, undistortion</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-exam"><div class="callout-title">What changes what? Quick lookup</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Changes</th>
+<th>Unchanged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot drives 2 m forward</td>
+<td><span class="math-inline">t</span></td>
+<td><span class="math-inline">K</span>, (and <span class="math-inline">R</span> if it did not turn)</td>
+</tr>
+<tr>
+<td>Camera pans / tilts on its mount</td>
+<td><span class="math-inline">R</span> (and <span class="math-inline">t</span> unless it rotates about the optical centre)</td>
+<td><span class="math-inline">K</span></td>
+</tr>
+<tr>
+<td>Zoom in (longer focal length)</td>
+<td><span class="math-inline">f_x, f_y</span> grow</td>
+<td><span class="math-inline">R, t</span>, <span class="math-inline">c_x, c_y</span> (ideally)</td>
+</tr>
+<tr>
+<td>Image resized by factor <span class="math-inline">s</span> (e.g. 0.5)</td>
+<td><span class="math-inline">f_x, f_y, c_x, c_y</span> <strong>all ×s</strong></td>
+<td><span class="math-inline">R, t</span></td>
+</tr>
+<tr>
+<td>Image cropped, top-left corner removed by <span class="math-inline">(a, b)</span> px</td>
+<td><span class="math-inline">c_x - a</span>, <span class="math-inline">c_y - b</span></td>
+<td><span class="math-inline">f_x, f_y</span>, <span class="math-inline">R, t</span></td>
+</tr>
+<tr>
+<td>A different camera bolted at the same spot</td>
+<td><span class="math-inline">K</span> (and distortion)</td>
+<td><span class="math-inline">R, t</span></td>
+</tr>
+<tr>
+<td>World origin redefined (e.g. a new chessboard position)</td>
+<td><span class="math-inline">R, t</span></td>
+<td><span class="math-inline">K</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: keep intrinsics and extrinsics apart</div>
+<p><strong>Focal length in pixels.</strong> Lens <span class="math-inline">f = 4</span> mm, pixel pitch <span class="math-inline">2\ \mu</span>m = 0.002 mm → <span class="math-inline">f_x = 4 / 0.002 = 2000</span> px. That is intrinsic: it is about the lens and sensor.</p>
+<p><strong>Resizing changes K.</strong> A 640×480 camera has <span class="math-inline">K = \begin{bmatrix}800&amp;0&amp;320\\0&amp;800&amp;240\\0&amp;0&amp;1\end{bmatrix}</span>. Downscale the images to 320×240 (factor 0.5): <span class="math-inline">K_{half} = \begin{bmatrix}400&amp;0&amp;160\\0&amp;400&amp;120\\0&amp;0&amp;1\end{bmatrix}</span>. <span class="math-inline">R</span> and <span class="math-inline">t</span> are untouched: the camera did not move.</p>
+<p><strong>Moving does not change K.</strong> Drive the same camera 1 m forward: <span class="math-inline">t</span> changes by 1 m along the camera's <span class="math-inline">Z</span> axis, but <span class="math-inline">K</span> is still the matrix above. A point that was 5 m away is now 4 m away, so it projects <span class="math-inline">5/4</span> times further from the principal point. The view changes, but the same <span class="math-inline">K</span> produced it.</p>
+</div>
+<div class="callout callout-answer"><div class="callout-title">Statement drill: Correct or Wrong?</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The focal length is an extrinsic parameter.</td>
+<td><strong>Wrong</strong>: intrinsic (part of K)</td>
+</tr>
+<tr>
+<td>Moving the robot that carries the camera changes R and t but not K.</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>Halving the image resolution halves <span class="math-inline">f_x, f_y, c_x, c_y</span>.</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>Lens distortion coefficients are intrinsic parameters.</td>
+<td><strong>Correct</strong>: device property, kept outside <span class="math-inline">K</span></td>
+</tr>
+<tr>
+<td><code>calibrateCamera</code> returns one K for all images and one (rvec, tvec) per image.</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>The translation <span class="math-inline">t</span> is the camera's position in world coordinates.</td>
+<td><strong>Wrong</strong>: the camera centre is <span class="math-inline">C = -R^\top t</span></td>
+</tr>
+<tr>
+<td>K is 3×4.</td>
+<td><strong>Wrong</strong>: <span class="math-inline">K</span> is 3×3; <span class="math-inline">P = K[R \mid t]</span> is 3×4</td>
+</tr>
+<tr>
+<td>The projection matrix P has 11 degrees of freedom: 5 intrinsic + 6 extrinsic.</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>Two different cameras at exactly the same pose share extrinsics but not intrinsics.</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>Knowing only the extrinsics, you can convert a pixel into a viewing ray.</td>
+<td><strong>Wrong</strong>: pixel → ray needs <span class="math-inline">K^{-1}</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<h3 id="the-full-chain-with-symbols">The full chain with symbols <a class="header-anchor" href="#the-full-chain-with-symbols">#</a></h3>
 <p><figure class="fig fig-diagram"><img src="../images/diagrams/cal_pipeline.png" alt="From a world point to a pixel: extrinsics, perspective division, intrinsics." loading="lazy"><figcaption>From a world point to a pixel: extrinsics, perspective division, intrinsics.</figcaption></figure></p>
 <div class="callout callout-term" id="term-extrinsics"><div class="callout-title"><a href="#term-extrinsics">Extrinsics</a><span class="aliases">also: extrinsic parameters, camera pose</span></div>
 <p>The position and <strong>orientation of the camera with respect to the world</strong> coordinates (slide 5): a rotation <span class="math-inline">R</span> (3 DoF) and translation <span class="math-inline">t</span> (3 DoF), <strong>6 parameters</strong>. They move a world point into camera coordinates: <span class="math-inline">X_{cam} = R\,X_w + t</span>. On slide 6, with the camera origin <span class="math-inline">^kX</span> given in world coordinates, <span class="math-inline">t = -R\,{}^kX</span>, so <span class="math-inline">X_{cam} = [R \mid -R\,{}^kX]\,X_w</span> (and conversely <span class="math-inline">{}^kX = -R^\top t</span>, the <a class="term" href="10-visual-odometry-slam.html#term-camera-centre" data-term="camera centre">camera centre</a>).</p>
@@ -365,6 +530,178 @@ Only the third changes what you can <strong>guarantee</strong>. The estimator (n
 </ul>
 </div>
 <hr />
+<h2 id="essential-vs-fundamental-matrix-e-vs-f-in-plain-words">Essential vs fundamental matrix (E vs F) in plain words <a class="header-anchor" href="#essential-vs-fundamental-matrix-e-vs-f-in-plain-words">#</a></h2>
+<p><strong>The problem both solve:</strong> you see a point <span class="math-inline">x</span> in image 1. Where can its match be in image 2? The 3D point lies somewhere along the <strong>viewing ray</strong> through <span class="math-inline">x</span>. Seen from camera 2, that ray is a <strong>line</strong> in image 2: the <a class="term" href="04-stereo-vision.html#term-epipolar-line" data-term="epipolar line">epipolar line</a>. So the match is not known exactly, but it must lie <strong>on that line</strong>, which turns a 2D search into a 1D search. <strong>E and F are the 3×3 matrices that turn a point in one image into its epipolar line in the other</strong>, and <span class="math-inline">x^\top(\cdot)x&#x27; = 0</span> is the test &quot;is <span class="math-inline">x&#x27;</span> on the line of <span class="math-inline">x</span>?&quot;.</p>
+<p>The only difference between them is <strong>which coordinates go in</strong>:</p>
+<ul>
+<li><strong>E (essential)</strong> works on <strong>normalised coordinates</strong> <span class="math-inline">\hat x = K^{-1}x</span> (rays, with the intrinsics already removed). It contains <strong>only the relative pose</strong> <span class="math-inline">R, t</span> between the cameras: <span class="math-inline">E = [t]_\times R</span>. To use it you need <span class="math-inline">K</span>.</li>
+<li><strong>F (fundamental)</strong> works on <strong>raw pixels</strong>. It is E with both cameras' intrinsics folded in: <span class="math-inline">F = K^{-\top}EK&#x27;^{-1}</span>. It contains <strong>pose and intrinsics</strong>, and you can estimate it from pixel matches alone, <strong>without calibrating</strong>.</li>
+</ul>
+<p>So: <strong>F = &quot;E for pixels&quot;</strong>, and <strong>E = &quot;F for calibrated cameras&quot;</strong>. With known K: <span class="math-inline">E = K^\top F K&#x27;</span> (slide convention).</p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ef_flow.png" alt="E and F do the same job; they differ only in which coordinates they take in." loading="lazy"><figcaption>E and F do the same job; they differ only in which coordinates they take in.</figcaption></figure></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Essential matrix E</strong></th>
+<th><strong>Fundamental matrix F</strong></th>
+<th>(compare: homography H)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input coordinates</td>
+<td><strong>normalised</strong> <span class="math-inline">\hat x = K^{-1}x</span></td>
+<td><strong>pixels</strong> <span class="math-inline">(u, v, 1)</span></td>
+<td>pixels</td>
+</tr>
+<tr>
+<td>Contains</td>
+<td><span class="math-inline">R, t</span> only</td>
+<td><span class="math-inline">R, t</span> <strong>and</strong> <span class="math-inline">K, K&#x27;</span></td>
+<td>plane + pose + K</td>
+</tr>
+<tr>
+<td>Formula</td>
+<td><span class="math-inline">E = [t]_\times R</span></td>
+<td><span class="math-inline">F = K^{-\top}EK&#x27;^{-1}</span></td>
+<td>–</td>
+</tr>
+<tr>
+<td>Need calibration?</td>
+<td><strong>yes</strong> (<span class="math-inline">K</span> known)</td>
+<td><strong>no</strong></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Maps a point to</td>
+<td>its <strong>epipolar line</strong> in the other image</td>
+<td>its <strong>epipolar line</strong> in the other image</td>
+<td>the <strong>matching point itself</strong></td>
+</tr>
+<tr>
+<td>Constraint</td>
+<td><span class="math-inline">\hat x^\top E\hat x&#x27; = 0</span></td>
+<td><span class="math-inline">x^\top Fx&#x27; = 0</span></td>
+<td><span class="math-inline">x&#x27; \sim Hx</span></td>
+</tr>
+<tr>
+<td>DoF</td>
+<td><strong>5</strong> (3 rot + 3 trans − 1 scale)</td>
+<td><strong>7</strong> (9 − 1 scale − 1 for <span class="math-inline">\det F = 0</span>)</td>
+<td><strong>8</strong></td>
+</tr>
+<tr>
+<td>Rank</td>
+<td>2, with its <strong>two non-zero singular values equal</strong></td>
+<td>2 (<span class="math-inline">\det F = 0</span>), singular values not equal</td>
+<td>3 (invertible)</td>
+</tr>
+<tr>
+<td>Minimum matches</td>
+<td>5 (5-point); 8 with the linear method</td>
+<td>7; <strong>8</strong> with the linear 8-point method</td>
+<td>4</td>
+</tr>
+<tr>
+<td>What you can get out</td>
+<td><strong>R and t (t only up to scale)</strong>: <code>cv2.recoverPose</code></td>
+<td>epipolar lines, epipoles; R, t only after <span class="math-inline">E = K^\top F K&#x27;</span></td>
+<td>plane-induced mapping</td>
+</tr>
+<tr>
+<td>OpenCV</td>
+<td><code>cv2.findEssentialMat(p1, p2, K, cv2.RANSAC)</code></td>
+<td><code>cv2.findFundamentalMat(p1, p2, cv2.FM_RANSAC)</code></td>
+<td><code>cv2.findHomography</code></td>
+</tr>
+<tr>
+<td>Valid when</td>
+<td>the cameras have a baseline (<span class="math-inline">t \ne 0</span>)</td>
+<td>same</td>
+<td>scene is a <strong>plane</strong>, or the camera only <strong>rotates</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-trap"><div class="callout-title">Degenerate cases: when E and F stop working</div>
+<ul>
+<li><strong>Pure rotation (<span class="math-inline">t = 0</span>):</strong> <span class="math-inline">E = [0]_\times R = 0</span>. There is no baseline, so no epipolar geometry. Use a <strong>homography</strong> instead.</li>
+<li><strong>All points on one plane:</strong> many different F fit the matches equally well, so F is not unique. A homography explains the matches.</li>
+<li><strong>t only up to scale:</strong> E (and hence the recovered <span class="math-inline">t</span>) is defined up to scale, so monocular two-view geometry cannot give metric distances.</li>
+</ul>
+</div>
+<div class="callout callout-example"><div class="callout-title">Worked example: one match, through E and through F</div>
+<p>Slide convention <span class="math-inline">\hat x = R\hat x&#x27; + T</span> (a point in camera 2 coordinates, expressed in camera 1). Take <span class="math-inline">R = I</span> and <span class="math-inline">T = (1, 0, 1)</span>: camera 2 sits 1 m right and 1 m forward of camera 1. Both cameras have <span class="math-inline">K = \begin{bmatrix}500&amp;0&amp;320\\0&amp;500&amp;240\\0&amp;0&amp;1\end{bmatrix}</span>.</p>
+<p><strong>1. Build E.</strong> <span class="math-inline">[T]_\times = \begin{bmatrix}0&amp;-1&amp;0\\1&amp;0&amp;-1\\0&amp;1&amp;0\end{bmatrix}</span>, so <span class="math-inline">E = [T]_\times R = \begin{bmatrix}0&amp;-1&amp;0\\1&amp;0&amp;-1\\0&amp;1&amp;0\end{bmatrix}</span>.</p>
+<p><strong>2. One 3D point.</strong> <span class="math-inline">X = (1, 1, 5)</span> in camera 1. In camera 2: <span class="math-inline">X&#x27; = R^\top(X - T) = (0, 1, 4)</span>.</p>
+<p><strong>3. Normalised coordinates</strong> (divide by depth): <span class="math-inline">\hat x = (0.2, 0.2, 1)</span>, <span class="math-inline">\hat x&#x27; = (0, 0.25, 1)</span>.</p>
+<p><strong>4. Epipolar line and check with E:</strong> <span class="math-inline">E\hat x&#x27; = (-0.25, -1, 0.25)</span>, the line <span class="math-inline">-0.25\hat u - \hat v + 0.25 = 0</span> in normalised image 1. Test: <span class="math-inline">\hat x^\top E\hat x&#x27; = 0.2(-0.25) + 0.2(-1) + 0.25 = 0</span> ✔.</p>
+<p><strong>5. Pixels:</strong> <span class="math-inline">x = K\hat x = (420, 340, 1)</span>, <span class="math-inline">x&#x27; = K\hat x&#x27; = (320, 365, 1)</span>.</p>
+<p><strong>6. Wrong coordinates into E:</strong> <span class="math-inline">x^\top E\,x&#x27; = -44\,475 \ne 0</span>. <strong>E only works on normalised coordinates.</strong></p>
+<p><strong>7. Build F</strong> <span class="math-inline">= K^{-\top}EK^{-1} \propto \begin{bmatrix}0&amp;-4&amp;960\\4&amp;0&amp;-3280\\-960&amp;3280&amp;0\end{bmatrix}</span> (scaled by <span class="math-inline">10^6</span>; scale does not matter).</p>
+<p><strong>8. Line with F, in pixels:</strong> <span class="math-inline">Fx&#x27; \propto (-500, -2000, 890\,000) \propto (1, 4, -1780)</span>, i.e. the line <span class="math-inline">u + 4v - 1780 = 0</span> in image 1. Check the true match: <span class="math-inline">420 + 4\cdot340 - 1780 = 0</span> ✔.</p>
+<p><strong>9. Epipole</strong> (where the line of <strong>every</strong> point passes through): the image of camera 2's centre <span class="math-inline">T = (1, 0, 1)</span> in image 1 is <span class="math-inline">K(1, 0, 1)/1 = (820, 240)</span>. Check: <span class="math-inline">820 + 4\cdot240 - 1780 = 0</span> ✔. It lies off the 640-wide image, because camera 2 is to the right.</p>
+</div>
+<div class="callout callout-answer"><div class="callout-title">Statement drill: Correct or Wrong?</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E can be applied directly to pixel coordinates.</td>
+<td><strong>Wrong</strong>: normalise with <span class="math-inline">K^{-1}</span> first (or use F)</td>
+</tr>
+<tr>
+<td>F can be estimated from point matches without knowing K.</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>E has 5 degrees of freedom; F has 7.</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>E and F are both rank 2.</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>E's two non-zero singular values are equal.</td>
+<td><strong>Correct</strong> (F's are generally not)</td>
+</tr>
+<tr>
+<td>Given x, the constraint <span class="math-inline">x^\top F x&#x27; = 0</span> tells you exactly where <span class="math-inline">x&#x27;</span> is.</td>
+<td><strong>Wrong</strong>: only which <strong>line</strong> it is on</td>
+</tr>
+<tr>
+<td>From E you can recover R and t, with t only up to scale.</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>With known intrinsics, <span class="math-inline">E = K^\top F K&#x27;</span> (slide convention).</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>If the camera only rotates, E is the right model for its motion.</td>
+<td><strong>Wrong</strong>: <span class="math-inline">t = 0</span> gives <span class="math-inline">E = 0</span>; use a homography</td>
+</tr>
+<tr>
+<td>F depends on the 3D scene points.</td>
+<td><strong>Wrong</strong>: only on the cameras (<span class="math-inline">K, K&#x27;, R, t</span>)</td>
+</tr>
+<tr>
+<td>The epipole is the image of the other camera's centre.</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>The 8-point algorithm needs at least 8 correspondences.</td>
+<td><strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+</div>
 <h2 id="the-essential-matrix">The essential matrix <a class="header-anchor" href="#the-essential-matrix">#</a></h2>
 <div class="callout callout-term" id="term-calibrated-coordinates"><div class="callout-title"><a href="#term-calibrated-coordinates">Calibrated coordinates</a><span class="aliases">also: normalised coordinates, normalized image coordinates</span></div>
 <p>Pixels with the intrinsics removed: <span class="math-inline">\hat x = K^{-1}x</span> (slide 8). They are the direction of the viewing ray, <span class="math-inline">\hat x = X/Z</span> in camera coordinates.</p>
@@ -498,7 +835,7 @@ Properties (slide 12):</p>
 </div>
 <p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-13.png" alt="Slide 13: the 8-point algorithm." loading="lazy"><figcaption>Slide 13: the 8-point algorithm. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-13">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 13</a></figcaption></figure></p>
 <p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-14.png" alt="Slide 14: homography vs fundamental matrix estimation." loading="lazy"><figcaption>Slide 14: homography vs fundamental matrix estimation. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-14">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 14</a></figcaption></figure></p>
-<div class="recipe-link"><a href="code-05-camera-calibration-epipolar.html#r-fundamental-matrix"><span class="rl-kind">Code</span><span class="rl-title">fundamental and essential matrix. Estimate F (8-point / RANSAC), check the epipolar constraint,</span><code>fundamental_matrix.py</code><span class="rl-go">→</span></a></div>
+<div class="recipe-link"><a href="code-05-camera-calibration-epipolar.html#r-fundamental-matrix"><span class="rl-kind">Code</span><span class="rl-title">fundamental-matrix pipeline on two real images: SIFT -&gt; match -&gt; N best -&gt; F (RANSAC/LMEDS/8-point)</span><code>fundamental_matrix.py</code><span class="rl-go">→</span></a></div>
 <h3 id="back-to-rectified-stereo-slides-15-19">Back to rectified stereo (slides 15–19) <a class="header-anchor" href="#back-to-rectified-stereo-slides-15-19">#</a></h3>
 <p>To use <strong>block matching</strong> to produce 3D points, we first <strong>convert to rectified stereo</strong> (slide 15): match some points → compute F → compute rectifying transformations that send the epipoles to infinity → warp both images so they are <strong>scan-line aligned</strong> (slides 17–19). OpenCV: calibrated <code>cv2.stereoRectify</code>; uncalibrated <code>cv2.stereoRectifyUncalibrated(pts1, pts2, F, imgSize)</code> → two homographies → <code>cv2.warpPerspective</code>.</p>
 <div class="callout callout-trap"><div class="callout-title">Knowing F does not rectify anything</div>
@@ -554,7 +891,7 @@ Properties (slide 12):</p>
   </main>
   <aside class="toc">
     <div class="toc-title">On this page</div>
-    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#camera-projection">Camera projection</a></li><li class="toc-l2"><a href="#calibration-with-known-3d-points-dlt">Calibration with known 3D points (DLT)</a></li><li class="toc-l2"><a href="#calibration-with-a-planar-pattern-homographies-zhang-s-method">Calibration with a planar pattern (homographies, Zhang&#x27;s method)</a></li><li class="toc-l2"><a href="#lens-distortion">Lens distortion</a></li><li class="toc-l2"><a href="#learned-calibration-slides-22-28">Learned calibration (slides 22–28)</a></li><li class="toc-l2"><a href="#epipolar-geometry-the-general-case-epipolar-deck">Epipolar geometry: the general case (epipolar deck)</a></li><li class="toc-l2"><a href="#the-essential-matrix">The essential matrix</a></li><li class="toc-l2"><a href="#the-fundamental-matrix">The fundamental matrix</a></li><li class="toc-l3"><a href="#computing-f-the-8-point-algorithm">Computing F: the 8-point algorithm</a></li><li class="toc-l3"><a href="#back-to-rectified-stereo-slides-15-19">Back to rectified stereo (slides 15–19)</a></li><li class="toc-l2"><a href="#where-learning-enters-two-view-geometry-slides-20-24">Where learning enters two-view geometry (slides 20–24)</a></li><li class="toc-l2"><a href="#theory-checklist">Theory checklist</a></li></ul>
+    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#camera-projection">Camera projection</a></li><li class="toc-l3"><a href="#intrinsics-vs-extrinsics-in-plain-words">Intrinsics vs extrinsics in plain words</a></li><li class="toc-l3"><a href="#the-full-chain-with-symbols">The full chain with symbols</a></li><li class="toc-l2"><a href="#calibration-with-known-3d-points-dlt">Calibration with known 3D points (DLT)</a></li><li class="toc-l2"><a href="#calibration-with-a-planar-pattern-homographies-zhang-s-method">Calibration with a planar pattern (homographies, Zhang&#x27;s method)</a></li><li class="toc-l2"><a href="#lens-distortion">Lens distortion</a></li><li class="toc-l2"><a href="#learned-calibration-slides-22-28">Learned calibration (slides 22–28)</a></li><li class="toc-l2"><a href="#epipolar-geometry-the-general-case-epipolar-deck">Epipolar geometry: the general case (epipolar deck)</a></li><li class="toc-l2"><a href="#essential-vs-fundamental-matrix-e-vs-f-in-plain-words">Essential vs fundamental matrix (E vs F) in plain words</a></li><li class="toc-l2"><a href="#the-essential-matrix">The essential matrix</a></li><li class="toc-l2"><a href="#the-fundamental-matrix">The fundamental matrix</a></li><li class="toc-l3"><a href="#computing-f-the-8-point-algorithm">Computing F: the 8-point algorithm</a></li><li class="toc-l3"><a href="#back-to-rectified-stereo-slides-15-19">Back to rectified stereo (slides 15–19)</a></li><li class="toc-l2"><a href="#where-learning-enters-two-view-geometry-slides-20-24">Where learning enters two-view geometry (slides 20–24)</a></li><li class="toc-l2"><a href="#theory-checklist">Theory checklist</a></li></ul>
   </aside>
 </div>
 
@@ -562,7 +899,7 @@ Properties (slide 12):</p>
   <div class="search-box" role="dialog" aria-label="Search">
     <div class="search-input-row">
       <span class="mag">⌕</span>
-      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a few words, or paste a whole exam question…">
       <kbd>esc</kbd>
     </div>
     <div class="search-filters" id="searchFilters">
@@ -571,10 +908,11 @@ Properties (slide 12):</p>
       <button data-k="code">Code</button>
       <button data-k="term">Terms</button>
       <button data-k="question">Mock Qs</button>
+      <button data-k="calc">Calculators</button>
       <button data-k="slide">Slides</button>
     </div>
     <ul class="search-results" id="searchResults"></ul>
-    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · short queries: every word must match · 5+ words (or paste a whole question): ranked by relevance and grouped</div>
   </div>
 </div>
 <div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>

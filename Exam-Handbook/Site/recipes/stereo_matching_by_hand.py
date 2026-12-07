@@ -28,14 +28,34 @@ for d in range(D_MAX + 1):
     print(f" {d} | {wr}   {sad:6.1f}  {ssd:7.1f}  {ncc:6.3f}")
 # Here d = 1 gives SAD = SSD = 0 and NCC = 1: the point moved 1 px between the images.
 
-# --- Template matching (Week 3 exercise 1) ---------------------------------------------------
-rng = np.random.default_rng(1)
-img = (rng.random((120, 160)) * 255).astype(np.uint8)
-tpl = img[40:60, 70:100].copy()                       # a 20x30 template cut from (x=70, y=40)
+# --- Same SAD / SSD search on a REAL rectified pair: one pixel, all disparities -------------------------
+DATA = "/Users/makro/Projects/DTU/Perception/Exam-Handbook/Weekly-Projects/Week-03/data"
+L = cv2.imread(f"{DATA}/tsukuba_left.png", cv2.IMREAD_GRAYSCALE).astype(float)   # float: uint8 differences WRAP
+Rimg = cv2.imread(f"{DATA}/tsukuba_right.png", cv2.IMREAD_GRAYSCALE).astype(float)
+PX, PY, W, DMAX = 150, 100, 5, 40            # pixel (x, y) in the LEFT image, window W x W (odd), max disparity
+hw = W // 2
+wl = L[PY - hw:PY + hw + 1, PX - hw:PX + hw + 1]
+costs = []
+for d in range(DMAX + 1):
+    xr = PX - d                               # same row, shifted LEFT in the right image
+    if xr - hw < 0:
+        break
+    wr = Rimg[PY - hw:PY + hw + 1, xr - hw:xr + hw + 1]
+    costs.append((d, np.sum(np.abs(wl - wr)), np.sum((wl - wr) ** 2)))
+c = np.array(costs)
+print(f"real pair, pixel ({PX}, {PY}), {W}x{W} window: best SAD d = {int(c[np.argmin(c[:, 1]), 0])}, "
+      f"best SSD d = {int(c[np.argmin(c[:, 2]), 0])}  (min SAD {c[:, 1].min():.0f})")
+
+# --- Template matching (Week 3 exercise 1): find the nose template in the strip ----------------------
+img = cv2.imread(f"{DATA}/nose_span.png", cv2.IMREAD_GRAYSCALE)   # the image to search (7 x 384 strip)
+tpl = cv2.imread(f"{DATA}/nose_left.png", cv2.IMREAD_GRAYSCALE)   # the template (7 x 7)
+# Exam style: tpl = img[y0:y0+h, x0:x0+w] cut from another image, or two files.
 for name, method, use_max in [("TM_CCORR_NORMED", cv2.TM_CCORR_NORMED, True),
                               ("TM_CCOEFF_NORMED", cv2.TM_CCOEFF_NORMED, True),
-                              ("TM_SQDIFF", cv2.TM_SQDIFF, False)]:
+                              ("TM_SQDIFF", cv2.TM_SQDIFF, False),
+                              ("TM_SQDIFF_NORMED", cv2.TM_SQDIFF_NORMED, False)]:
     res = cv2.matchTemplate(img, tpl, method)         # shape (H-h+1, W-w+1): one score per TOP-LEFT position
     mn, mx, mn_loc, mx_loc = cv2.minMaxLoc(res)       # locations are (x, y)!
     top_left = mx_loc if use_max else mn_loc          # SQDIFF: take the MINIMUM; CCORR/CCOEFF: the MAXIMUM
-    print(f"{name:17s}: top-left {top_left}, centre {(top_left[0] + tpl.shape[1] // 2, top_left[1] + tpl.shape[0] // 2)}")
+    best = mx if use_max else mn
+    print(f"{name:17s}: top-left {top_left}, centre {(top_left[0] + tpl.shape[1] // 2, top_left[1] + tpl.shape[0] // 2)}, score {best:.4g}")

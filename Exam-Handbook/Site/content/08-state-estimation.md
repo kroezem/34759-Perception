@@ -318,6 +318,10 @@ $K = [4/8,\ 2/8] = [0.5,\ 0.25]$. Position $+0.5\cdot2 = +1.0$; velocity $+0.25\
 
 ### The equations (slide 30)
 
+::: tip Matrix Kalman calculator (no Python needed)
+[Calculators → Matrix Kalman filter](calculators.html#c-kf) takes any x, P, F, Q, H, R, u and a list of measurements (2D, 4D, any size; `nan` = missing) and prints **every intermediate matrix** of every step: F·x, P⁻, S, S⁻¹, K, y, the new x and P. Use it to check a hand calculation, or when the question gives the matrices directly.
+:::
+
 ![Slide 30: Kalman prediction and measurement update, with the lecture's names.](slide:w07/30)
 
 ::: steps The Kalman filter
@@ -407,6 +411,8 @@ Read how the question orders the state ($[x, \dot x, y, \dot y]$ vs $[x, y, \dot
 :::
 
 ### One step at a time
+
+Same numbers without code: the [matrix Kalman calculator](calculators.html#c-kf).
 
 @@recipe kalman_single_steps.py
 

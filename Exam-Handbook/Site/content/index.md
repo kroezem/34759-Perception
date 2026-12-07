@@ -64,6 +64,13 @@ Each topic has a **theory page** (under *Topics* in the sidebar: definitions, sl
 
 **[Calculators](calculators.html)** (sidebar → *Exam tools*): depth from disparity, pinhole projection, SAD/SSD/NCC, ratio test, IoU + NMS, RANSAC iterations, 1D Kalman, histogram filter, least-squares line, Hough, 2D PCA, SVM side/distance. Each one shows the formula with your numbers substituted.
 
+## Exam tools: two course-wide lookups
+
+- **[What happens if…](what-happens-if.html)**: every parameter in the course, week by week, with what increasing it does and why (baseline, λ, ε, k, Q and R, NMS threshold, pyramid direction…).
+- **[Exam wording traps](exam-wording.html)**: statements that are loosely true or contain one overreaching word ("Harris uses the Hessian", "ICP finds the global optimum", "Kalman is optimal"…), with the answer the course expects.
+
+**Paste a whole question into search (⌘K):** with 5+ words it switches to relevance ranking and groups the hits into Glossary / Theory / Code / Mock questions / Slides, and shows which course words it searched for.
+
 ## Previous questions
 
 **[Mock 02](practice-mock-02.html)** and **[Mock 03](practice-mock-03.html)** (sidebar → *Previous questions*): every question with its answer, why it is right, why the other options are wrong, and the slides it comes from. Search finds them with the <span class="r-kind question">mock Q</span> badge.

@@ -24,7 +24,7 @@
     <a class="nav-home" href="coverage.html">Slide coverage</a>
     <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html" class="active">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
 <details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
-<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li><li><a href="what-happens-if.html">What happens if…</a></li><li><a href="exam-wording.html">Exam wording traps</a></li></ul></details>
 <details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
 <details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
   </aside>
@@ -390,6 +390,9 @@ so the velocity gets the correction <span class="math-inline">K_v\,y = \frac{P_{
 <p><figure class="fig fig-diagram"><img src="../images/diagrams/se_pos_vel.png" alt="The same idea computed. Left: velocity unknown. Middle: after prediction, fast velocities predict far positions, so the ellipse tilts. Right: measuring only the position now also tells us the velocity." loading="lazy"><figcaption>The same idea computed. Left: velocity unknown. Middle: after prediction, fast velocities predict far positions, so the ellipse tilts. Right: measuring only the position now also tells us the velocity.</figcaption></figure></p>
 <p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-29.png" alt="Slide 29: the position–velocity state model. Position is measured directly, velocity is inferred. F = [[1, 1], [0, 1]] advances the state; H = [1, 0] picks out the measured position." loading="lazy"><figcaption>Slide 29: the position–velocity state model. Position is measured directly, velocity is inferred. F = [[1, 1], [0, 1]] advances the state; H = [1, 0] picks out the measured position. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-29">Week 7 · State Estimation Histogram And Kalman Filters · slide 29</a></figcaption></figure></p>
 <h3 id="the-equations-slide-30">The equations (slide 30) <a class="header-anchor" href="#the-equations-slide-30">#</a></h3>
+<div class="callout callout-tip"><div class="callout-title">Matrix Kalman calculator (no Python needed)</div>
+<p><a href="calculators.html#c-kf">Calculators → Matrix Kalman filter</a> takes any x, P, F, Q, H, R, u and a list of measurements (2D, 4D, any size; <code>nan</code> = missing) and prints <strong>every intermediate matrix</strong> of every step: F·x, P⁻, S, S⁻¹, K, y, the new x and P. Use it to check a hand calculation, or when the question gives the matrices directly.</p>
+</div>
 <p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-30.png" alt="Slide 30: Kalman prediction and measurement update, with the lecture&#x27;s names." loading="lazy"><figcaption>Slide 30: Kalman prediction and measurement update, with the lecture's names. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-30">Week 7 · State Estimation Histogram And Kalman Filters · slide 30</a></figcaption></figure></p>
 <div class="callout callout-steps"><div class="callout-title">The Kalman filter</div>
 <p><strong>Predict:</strong>
@@ -569,6 +572,7 @@ so the velocity gets the correction <span class="math-inline">K_v\,y = \frac{P_{
 <p>&quot;No process noise&quot; → <span class="math-inline">Q = 0</span>. &quot;No external forces&quot; → <span class="math-inline">u = 0</span>. A measurement <strong>standard deviation</strong> of 0.3 → <span class="math-inline">R = 0.09</span>. Matrices printed in the question are used <strong>exactly as printed</strong>, even if they look odd (e.g. not symmetric).</p>
 </div>
 <h3 id="one-step-at-a-time">One step at a time <a class="header-anchor" href="#one-step-at-a-time">#</a></h3>
+<p>Same numbers without code: the <a href="calculators.html#c-kf">matrix Kalman calculator</a>.</p>
 <div class="recipe-link"><a href="code-08-state-estimation.html#r-kalman-single-steps"><span class="rl-kind">Code</span><span class="rl-title">ONE predict step and/or ONE update step with given matrices (4D state [x, x&#x27;, y, y&#x27;])</span><code>kalman_single_steps.py</code><span class="rl-go">→</span></a></div>
 <hr />
 <h2 id="missing-measurements-occlusion-and-order-of-steps">Missing measurements, occlusion and order of steps <a class="header-anchor" href="#missing-measurements-occlusion-and-order-of-steps">#</a></h2>
@@ -696,7 +700,7 @@ Predict only: <span class="math-inline">x^- = [6, 1]</span>, <span class="math-i
   <div class="search-box" role="dialog" aria-label="Search">
     <div class="search-input-row">
       <span class="mag">⌕</span>
-      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a few words, or paste a whole exam question…">
       <kbd>esc</kbd>
     </div>
     <div class="search-filters" id="searchFilters">
@@ -705,10 +709,11 @@ Predict only: <span class="math-inline">x^- = [6, 1]</span>, <span class="math-i
       <button data-k="code">Code</button>
       <button data-k="term">Terms</button>
       <button data-k="question">Mock Qs</button>
+      <button data-k="calc">Calculators</button>
       <button data-k="slide">Slides</button>
     </div>
     <ul class="search-results" id="searchResults"></ul>
-    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · short queries: every word must match · 5+ words (or paste a whole question): ranked by relevance and grouped</div>
   </div>
 </div>
 <div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>

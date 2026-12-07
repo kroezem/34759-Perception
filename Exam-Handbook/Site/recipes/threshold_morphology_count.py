@@ -1,48 +1,70 @@
-# RECIPE: segment and count objects. Threshold (fixed / inverse / Otsu / adaptive / HSV colour), morphology
-#         (erode, dilate, open, close), connected components (4 vs 8), contours, areas, centroids
-# Use when: "how many objects", "area of the largest blob", "after opening how many", "Otsu threshold value".
+# RECIPE: segment-and-count on a real image: grey / colour -> threshold (fixed, inverse, Otsu, adaptive,
+#         HSV range) -> foreground pixel count -> morphology (erode, dilate, open, close, any kernel) -> connected
+#         components (4 vs 8) with areas, centroids, the largest blob -> contours.
+# Use when: "threshold with Otsu", "how many foreground pixels", "opening with a 3x3 kernel", "how many objects /
+#           components", "area of the largest", "centroid", "count the red objects", "after closing how many".
 import numpy as np
 import cv2
 
 # ============ INPUT ===================================================================
-img = np.full((120, 160), 230, np.uint8)               # bright background, dark objects (like the Week 1 tetris image)
-cv2.rectangle(img, (10, 10), (50, 40), 40, -1)
-cv2.circle(img, (100, 30), 15, 60, -1)
-cv2.rectangle(img, (20, 70), (60, 100), 50, -1)
-cv2.rectangle(img, (61, 101), (80, 110), 50, -1)        # touches the block above only DIAGONALLY (corner to corner)
-img[60, 120] = 30                                       # a 1-pixel speck of noise
-# img = cv2.imread("image.png", cv2.IMREAD_GRAYSCALE)
-T = 128
-KERNEL = np.ones((3, 3), np.uint8)                      # structuring element (3x3 square); try cv2.getStructuringElement
+# Exam gives a FILE -> set the path.  Exam gives CODE that builds the image (2026 style) -> paste it here, call it img.
+DATA = "/Users/makro/Projects/DTU/Perception/Exam-Handbook/Weekly-Projects/Week-03/data"
+img = cv2.imread(f"{DATA}/tsukuba_left.png")
+T = 128                                   # fixed threshold
+INVERT = False                            # True when the OBJECTS are DARK on a bright background
+KERNEL = np.ones((3, 3), np.uint8)        # or cv2.getStructuringElement(cv2.MORPH_ELLIPSE / MORPH_CROSS, (5, 5))
+CONN = 8                                  # connectivity the question asks for: 4 or 8
+MIN_AREA = 0                              # ignore components smaller than this (if the question says so)
+HSV_LO, HSV_HI = (0, 100, 100), (10, 255, 255)   # colour range in OpenCV HSV (H 0..179). Red also needs 170..179!
 # =====================================================================================
 
-# THRESH_BINARY: 255 where pixel > T.  THRESH_BINARY_INV: 255 where pixel <= T (dark objects become WHITE).
-_, mask = cv2.threshold(img, T, 255, cv2.THRESH_BINARY_INV)
-otsu_T, mask_otsu = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)   # T is chosen for you
-print("Otsu chose threshold:", otsu_T)
-adaptive = cv2.adaptiveThreshold(img, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, 11, 2)  # uneven light
+assert img is not None, "imread returned None: wrong path"
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
+mode = cv2.THRESH_BINARY_INV if INVERT else cv2.THRESH_BINARY
 
-for conn in (4, 8):
-    n, labels, stats, cents = cv2.connectedComponentsWithStats(mask, connectivity=conn)
-    areas = stats[1:, cv2.CC_STAT_AREA]                 # row 0 is the BACKGROUND: skip it
-    print(f"{conn}-connectivity: {n - 1} components, areas {sorted(areas.tolist())}")
+# ---- 1. Thresholds (foreground = 255) -----------------------------------------------------------------
+_, fixed = cv2.threshold(gray, T, 255, mode)                       # BINARY: 255 where pixel > T (strictly greater)
+otsu_T, otsu = cv2.threshold(gray, 0, 255, mode + cv2.THRESH_OTSU)  # Otsu picks T; the 0 you pass is ignored
+adapt = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_MEAN_C, mode, 11, 2)   # block 11, subtract C = 2
+print(f"fixed T={T}: {int(np.count_nonzero(fixed))} foreground pixels")
+print(f"Otsu chose T = {otsu_T}: {int(np.count_nonzero(otsu))} foreground pixels")
+print(f"adaptive mean (11, 2): {int(np.count_nonzero(adapt))} foreground pixels")
 
-ops = {"erode": cv2.erode(mask, KERNEL), "dilate": cv2.dilate(mask, KERNEL),
-       "open (erode->dilate)": cv2.morphologyEx(mask, cv2.MORPH_OPEN, KERNEL),
-       "close (dilate->erode)": cv2.morphologyEx(mask, cv2.MORPH_CLOSE, KERNEL)}
+mask = otsu                                                        # <- choose the mask the question uses
+
+# ---- 2. Morphology ------------------------------------------------------------------------------------
+ops = {"original": mask,
+       "erode": cv2.erode(mask, KERNEL), "dilate": cv2.dilate(mask, KERNEL),
+       "open (erode then dilate: removes specks)": cv2.morphologyEx(mask, cv2.MORPH_OPEN, KERNEL),
+       "close (dilate then erode: fills holes)": cv2.morphologyEx(mask, cv2.MORPH_CLOSE, KERNEL)}
+# iterations=2 repeats the operation: cv2.erode(mask, KERNEL, iterations=2)
+
+# ---- 3. Connected components (label 0 = BACKGROUND: never count it) -------------------------------------
+def components(m, conn=CONN):
+    n, lab, st, cen = cv2.connectedComponentsWithStats(m, connectivity=conn)
+    areas = st[1:, cv2.CC_STAT_AREA]
+    keep = areas >= MIN_AREA
+    return int(keep.sum()), areas[keep], cen[1:][keep], st[1:][keep]
+
 for name, m in ops.items():
-    n = cv2.connectedComponents(m, connectivity=8)[0] - 1
-    print(f"after {name:22s}: white pixels {int(np.count_nonzero(m)):5d}, components {n}")
-# Erosion removed the speck AND broke the diagonal corner link (4 objects). Opening removed the speck but
-# re-grew the square corners, so the diagonal link is back (3 objects with 8-connectivity). Closing fills holes/gaps.
+    n4 = components(m, 4)[0]; n8 = components(m, 8)[0]
+    print(f"{name:42s}: {int(np.count_nonzero(m)):6d} white px, components 4-conn {n4}, 8-conn {n8}")
 
-# Contours (Week 1 exercise style): outer outlines only, then filter tiny ones by area
+n, areas, cents, stats = components(mask)
+i = int(np.argmax(areas))
+print(f"{CONN}-conn on the chosen mask: {n} components; largest area {areas[i]} at centroid (x, y) = {cents[i].round(2)}; "
+      f"bounding box x,y,w,h = {stats[i, :4]}")
+print("5 largest areas:", sorted(areas.tolist(), reverse=True)[:5])
+
+# ---- 4. Contours (outer outlines only) -------------------------------------------------------------------
 cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-big = [c for c in cnts if cv2.contourArea(c) > 20]
-print(f"contours: {len(cnts)} total, {len(big)} with area > 20")
+print(f"external contours: {len(cnts)}; with contour area > 100: {sum(cv2.contourArea(c) > 100 for c in cnts)}")
+# contourArea uses the polygon, so it differs slightly from the component pixel count.
 
-# Colour segmentation in HSV (OpenCV hue 0..179). Yellow ~ 25..35. Red wraps: 0..10 AND 170..179.
-bgr = np.zeros((10, 10, 3), np.uint8); bgr[:, :5] = (0, 255, 255)        # yellow in BGR
-hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
-yellow = cv2.inRange(hsv, np.array([25, 150, 150]), np.array([35, 255, 255]))
-print("yellow pixels:", int(np.count_nonzero(yellow)))
+# ---- 5. Colour segmentation (only if img is colour) ------------------------------------------------------
+if img.ndim == 3:
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)                     # imread gives BGR: use COLOR_BGR2HSV
+    col = cv2.inRange(hsv, np.array(HSV_LO), np.array(HSV_HI))     # 255 inside the range (bounds INCLUSIVE)
+    print(f"HSV range {HSV_LO}..{HSV_HI}: {int(np.count_nonzero(col))} pixels, {components(col)[0]} components")
+    b, g, r = cv2.split(img)                                       # or a BGR rule, e.g. "red": r > 150 & g < 100 & b < 100
+    print("BGR rule 'r>150, g<100, b<100':", int(np.count_nonzero((r > 150) & (g < 100) & (b < 100))), "pixels")

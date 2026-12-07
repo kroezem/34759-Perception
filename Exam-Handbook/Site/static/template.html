@@ -37,7 +37,7 @@
   <div class="search-box" role="dialog" aria-label="Search">
     <div class="search-input-row">
       <span class="mag">⌕</span>
-      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a few words, or paste a whole exam question…">
       <kbd>esc</kbd>
     </div>
     <div class="search-filters" id="searchFilters">
@@ -46,10 +46,11 @@
       <button data-k="code">Code</button>
       <button data-k="term">Terms</button>
       <button data-k="question">Mock Qs</button>
+      <button data-k="calc">Calculators</button>
       <button data-k="slide">Slides</button>
     </div>
     <ul class="search-results" id="searchResults"></ul>
-    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · short queries: every word must match · 5+ words (or paste a whole question): ranked by relevance and grouped</div>
   </div>
 </div>
 <div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>

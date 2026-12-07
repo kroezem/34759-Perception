@@ -28,6 +28,65 @@ Week 4 has two decks: **Camera Matrix and Camera Calibration** (first half of th
 
 ## Camera projection
 
+### Intrinsics vs extrinsics in plain words
+
+A camera turns a 3D point into a pixel in **two separate stages**, and each stage has its own set of parameters:
+
+1. **Extrinsics ($R$, $t$): WHERE the camera is and WHICH WAY it points.** They re-express a world point in the camera's own coordinate frame (camera at the origin, looking down its $+Z$ axis). They describe the camera's **pose in the world** and know nothing about the lens.
+2. **Intrinsics ($K$): WHAT the camera is, meaning its lens and sensor.** Once the point is in camera coordinates, $K$ converts the ray direction $(X_c/Z_c,\ Y_c/Z_c)$ into **pixels**: how many pixels per unit (focal length $f_x, f_y$) and where the optical axis hits the sensor (principal point $c_x, c_y$). They are a property of the **device** and do not change when the camera moves.
+
+**Rule of thumb:** if you could change it by carrying the camera somewhere else, it is **extrinsic**. If you would have to open the camera, change the lens or change the image resolution, it is **intrinsic**.
+
+![Same cube, change one thing at a time: moving the camera (extrinsics) changes the view itself; changing K (intrinsics) only magnifies or shifts the same view in pixels.](diagram:cal_intr_extr.png)
+
+| | **Extrinsics** | **Intrinsics** |
+|---|---|---|
+| Describes | camera **pose** in the world (position + orientation) | the camera **device** (lens + sensor geometry) |
+| Symbols | $R$ (3×3 rotation), $t$ (3×1 translation) | $K$ (3×3, upper triangular) |
+| DoF | **6** (3 rotation + 3 translation) | **5** ($f_x, f_y, c_x, c_y, s$), plus distortion coefficients |
+| Maps | world coordinates (m) → camera coordinates (m) | normalised camera coordinates → pixels |
+| Units | $t$ in metres; $R$ unitless | $f_x, f_y, c_x, c_y$ in **pixels** |
+| Changes when | the camera or robot **moves**, or you redefine the world frame | you **zoom**, refocus strongly, **resize or crop** the image, or swap the camera |
+| From `cv2.calibrateCamera` | `rvecs`, `tvecs`: **one pair per calibration image** (the board is in a different place in each) | `K` (camera matrix) and `dist`: **one set shared by all images** |
+| Needed for | where the camera is: VO, SLAM, PnP, registration | pixels ↔ rays: metric depth, the essential matrix, undistortion |
+
+::: exam What changes what? Quick lookup
+| Scenario | Changes | Unchanged |
+|---|---|---|
+| Robot drives 2 m forward | $t$ | $K$, (and $R$ if it did not turn) |
+| Camera pans / tilts on its mount | $R$ (and $t$ unless it rotates about the optical centre) | $K$ |
+| Zoom in (longer focal length) | $f_x, f_y$ grow | $R, t$, $c_x, c_y$ (ideally) |
+| Image resized by factor $s$ (e.g. 0.5) | $f_x, f_y, c_x, c_y$ **all ×s** | $R, t$ |
+| Image cropped, top-left corner removed by $(a, b)$ px | $c_x - a$, $c_y - b$ | $f_x, f_y$, $R, t$ |
+| A different camera bolted at the same spot | $K$ (and distortion) | $R, t$ |
+| World origin redefined (e.g. a new chessboard position) | $R, t$ | $K$ |
+:::
+
+::: example Tiny worked example: keep intrinsics and extrinsics apart
+**Focal length in pixels.** Lens $f = 4$ mm, pixel pitch $2\ \mu$m = 0.002 mm → $f_x = 4 / 0.002 = 2000$ px. That is intrinsic: it is about the lens and sensor.
+
+**Resizing changes K.** A 640×480 camera has $K = \begin{bmatrix}800&0&320\\0&800&240\\0&0&1\end{bmatrix}$. Downscale the images to 320×240 (factor 0.5): $K_{half} = \begin{bmatrix}400&0&160\\0&400&120\\0&0&1\end{bmatrix}$. $R$ and $t$ are untouched: the camera did not move.
+
+**Moving does not change K.** Drive the same camera 1 m forward: $t$ changes by 1 m along the camera's $Z$ axis, but $K$ is still the matrix above. A point that was 5 m away is now 4 m away, so it projects $5/4$ times further from the principal point. The view changes, but the same $K$ produced it.
+:::
+
+::: answer Statement drill: Correct or Wrong?
+| Statement | Answer |
+|---|---|
+| The focal length is an extrinsic parameter. | **Wrong**: intrinsic (part of K) |
+| Moving the robot that carries the camera changes R and t but not K. | **Correct** |
+| Halving the image resolution halves $f_x, f_y, c_x, c_y$. | **Correct** |
+| Lens distortion coefficients are intrinsic parameters. | **Correct**: device property, kept outside $K$ |
+| `calibrateCamera` returns one K for all images and one (rvec, tvec) per image. | **Correct** |
+| The translation $t$ is the camera's position in world coordinates. | **Wrong**: the camera centre is $C = -R^\top t$ |
+| K is 3×4. | **Wrong**: $K$ is 3×3; $P = K[R \mid t]$ is 3×4 |
+| The projection matrix P has 11 degrees of freedom: 5 intrinsic + 6 extrinsic. | **Correct** |
+| Two different cameras at exactly the same pose share extrinsics but not intrinsics. | **Correct** |
+| Knowing only the extrinsics, you can convert a pixel into a viewing ray. | **Wrong**: pixel → ray needs $K^{-1}$ |
+:::
+
+### The full chain with symbols
+
 ![From a world point to a pixel: extrinsics, perspective division, intrinsics.](diagram:cal_pipeline.png)
 
 ::: term Extrinsics | extrinsic parameters | camera pose
@@ -293,6 +352,79 @@ The vocabulary (baseline, epipoles, epipolar plane, epipolar lines) is in [chapt
 :::
 
 ---
+
+## Essential vs fundamental matrix (E vs F) in plain words
+
+**The problem both solve:** you see a point $x$ in image 1. Where can its match be in image 2? The 3D point lies somewhere along the **viewing ray** through $x$. Seen from camera 2, that ray is a **line** in image 2: the [[epipolar line]]. So the match is not known exactly, but it must lie **on that line**, which turns a 2D search into a 1D search. **E and F are the 3×3 matrices that turn a point in one image into its epipolar line in the other**, and $x^\top(\cdot)x' = 0$ is the test "is $x'$ on the line of $x$?".
+
+The only difference between them is **which coordinates go in**:
+
+- **E (essential)** works on **normalised coordinates** $\hat x = K^{-1}x$ (rays, with the intrinsics already removed). It contains **only the relative pose** $R, t$ between the cameras: $E = [t]_\times R$. To use it you need $K$.
+- **F (fundamental)** works on **raw pixels**. It is E with both cameras' intrinsics folded in: $F = K^{-\top}EK'^{-1}$. It contains **pose and intrinsics**, and you can estimate it from pixel matches alone, **without calibrating**.
+
+So: **F = "E for pixels"**, and **E = "F for calibrated cameras"**. With known K: $E = K^\top F K'$ (slide convention).
+
+![E and F do the same job; they differ only in which coordinates they take in.](diagram:ef_flow.png)
+
+| | **Essential matrix E** | **Fundamental matrix F** | (compare: homography H) |
+|---|---|---|---|
+| Input coordinates | **normalised** $\hat x = K^{-1}x$ | **pixels** $(u, v, 1)$ | pixels |
+| Contains | $R, t$ only | $R, t$ **and** $K, K'$ | plane + pose + K |
+| Formula | $E = [t]_\times R$ | $F = K^{-\top}EK'^{-1}$ | – |
+| Need calibration? | **yes** ($K$ known) | **no** | no |
+| Maps a point to | its **epipolar line** in the other image | its **epipolar line** in the other image | the **matching point itself** |
+| Constraint | $\hat x^\top E\hat x' = 0$ | $x^\top Fx' = 0$ | $x' \sim Hx$ |
+| DoF | **5** (3 rot + 3 trans − 1 scale) | **7** (9 − 1 scale − 1 for $\det F = 0$) | **8** |
+| Rank | 2, with its **two non-zero singular values equal** | 2 ($\det F = 0$), singular values not equal | 3 (invertible) |
+| Minimum matches | 5 (5-point); 8 with the linear method | 7; **8** with the linear 8-point method | 4 |
+| What you can get out | **R and t (t only up to scale)**: `cv2.recoverPose` | epipolar lines, epipoles; R, t only after $E = K^\top F K'$ | plane-induced mapping |
+| OpenCV | `cv2.findEssentialMat(p1, p2, K, cv2.RANSAC)` | `cv2.findFundamentalMat(p1, p2, cv2.FM_RANSAC)` | `cv2.findHomography` |
+| Valid when | the cameras have a baseline ($t \ne 0$) | same | scene is a **plane**, or the camera only **rotates** |
+
+::: trap Degenerate cases: when E and F stop working
+- **Pure rotation ($t = 0$):** $E = [0]_\times R = 0$. There is no baseline, so no epipolar geometry. Use a **homography** instead.
+- **All points on one plane:** many different F fit the matches equally well, so F is not unique. A homography explains the matches.
+- **t only up to scale:** E (and hence the recovered $t$) is defined up to scale, so monocular two-view geometry cannot give metric distances.
+:::
+
+::: example Worked example: one match, through E and through F
+Slide convention $\hat x = R\hat x' + T$ (a point in camera 2 coordinates, expressed in camera 1). Take $R = I$ and $T = (1, 0, 1)$: camera 2 sits 1 m right and 1 m forward of camera 1. Both cameras have $K = \begin{bmatrix}500&0&320\\0&500&240\\0&0&1\end{bmatrix}$.
+
+**1. Build E.** $[T]_\times = \begin{bmatrix}0&-1&0\\1&0&-1\\0&1&0\end{bmatrix}$, so $E = [T]_\times R = \begin{bmatrix}0&-1&0\\1&0&-1\\0&1&0\end{bmatrix}$.
+
+**2. One 3D point.** $X = (1, 1, 5)$ in camera 1. In camera 2: $X' = R^\top(X - T) = (0, 1, 4)$.
+
+**3. Normalised coordinates** (divide by depth): $\hat x = (0.2, 0.2, 1)$, $\hat x' = (0, 0.25, 1)$.
+
+**4. Epipolar line and check with E:** $E\hat x' = (-0.25, -1, 0.25)$, the line $-0.25\hat u - \hat v + 0.25 = 0$ in normalised image 1. Test: $\hat x^\top E\hat x' = 0.2(-0.25) + 0.2(-1) + 0.25 = 0$ ✔.
+
+**5. Pixels:** $x = K\hat x = (420, 340, 1)$, $x' = K\hat x' = (320, 365, 1)$.
+
+**6. Wrong coordinates into E:** $x^\top E\,x' = -44\,475 \ne 0$. **E only works on normalised coordinates.**
+
+**7. Build F** $= K^{-\top}EK^{-1} \propto \begin{bmatrix}0&-4&960\\4&0&-3280\\-960&3280&0\end{bmatrix}$ (scaled by $10^6$; scale does not matter).
+
+**8. Line with F, in pixels:** $Fx' \propto (-500, -2000, 890\,000) \propto (1, 4, -1780)$, i.e. the line $u + 4v - 1780 = 0$ in image 1. Check the true match: $420 + 4\cdot340 - 1780 = 0$ ✔.
+
+**9. Epipole** (where the line of **every** point passes through): the image of camera 2's centre $T = (1, 0, 1)$ in image 1 is $K(1, 0, 1)/1 = (820, 240)$. Check: $820 + 4\cdot240 - 1780 = 0$ ✔. It lies off the 640-wide image, because camera 2 is to the right.
+:::
+
+::: answer Statement drill: Correct or Wrong?
+| Statement | Answer |
+|---|---|
+| E can be applied directly to pixel coordinates. | **Wrong**: normalise with $K^{-1}$ first (or use F) |
+| F can be estimated from point matches without knowing K. | **Correct** |
+| E has 5 degrees of freedom; F has 7. | **Correct** |
+| E and F are both rank 2. | **Correct** |
+| E's two non-zero singular values are equal. | **Correct** (F's are generally not) |
+| Given x, the constraint $x^\top F x' = 0$ tells you exactly where $x'$ is. | **Wrong**: only which **line** it is on |
+| From E you can recover R and t, with t only up to scale. | **Correct** |
+| With known intrinsics, $E = K^\top F K'$ (slide convention). | **Correct** |
+| If the camera only rotates, E is the right model for its motion. | **Wrong**: $t = 0$ gives $E = 0$; use a homography |
+| F depends on the 3D scene points. | **Wrong**: only on the cameras ($K, K', R, t$) |
+| The epipole is the image of the other camera's centre. | **Correct** |
+| The 8-point algorithm needs at least 8 correspondences. | **Correct** |
+:::
 
 ## The essential matrix
 

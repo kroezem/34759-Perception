@@ -311,7 +311,7 @@ def toc_and_sections(body_html: str):
         if level <= 3:
             toc.append((level, hid, title))
         end = heads[i + 1].start() if i + 1 < len(heads) else len(body_html)
-        chunk = body_html[h.end():end]
+        chunk = re.sub(r"<(script|style)\b.*?</\1>", " ", body_html[h.end():end], flags=re.S)
         text = html.unescape(re.sub(r"<[^>]+>", " ", chunk))
         sections.append({"id": hid, "title": title, "level": level, "text": re.sub(r"\s+", " ", text).strip()})
     return toc, sections

@@ -95,5 +95,62 @@ def epi_cases():
     save(fig, "epi_cases.png")
 
 
+# 4. intrinsics vs extrinsics: same cube, change one thing at a time ------------------------------
+def intr_extr():
+    cube = np.array([[x, y, z] for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)], float)
+    edges = [(a, b) for a in range(8) for b in range(a + 1, 8) if np.sum(np.abs(cube[a] - cube[b])) == 1]
+    K0 = np.array([[400, 0, 320], [0, 400, 240], [0, 0, 1.]])
+    def rot_y(d):
+        r = np.deg2rad(d); return np.array([[np.cos(r), 0, np.sin(r)], [0, 1, 0], [-np.sin(r), 0, np.cos(r)]])
+    R0, t0 = rot_y(25) @ np.array([[1, 0, 0], [0, np.cos(.35), -np.sin(.35)], [0, np.sin(.35), np.cos(.35)]]), np.array([0, 0, 4.])
+    cases = [("Reference\nK, R, t", K0, R0, t0, INK),
+             ("EXTRINSICS changed: camera moved\n(t: 0.8 m sideways, R: turned 15°). K the same",
+              K0, rot_y(15) @ R0, t0 + np.array([.8, 0, 0]), A2),
+             ("INTRINSICS changed: zoom (f 400 → 600 px)\nR, t the same: camera did not move", 
+              np.array([[600, 0, 320], [0, 600, 240], [0, 0, 1.]]), R0, t0, A1),
+             ("INTRINSICS changed: principal point\n(c_x 320 → 220, e.g. a crop). R, t the same",
+              np.array([[400, 0, 220], [0, 400, 240], [0, 0, 1.]]), R0, t0, A1)]
+    fig, axs = plt.subplots(2, 2, figsize=(12, 9.4))
+    for ax, (title, K, R, t, c) in zip(axs.ravel(), cases):
+        Xc = cube @ R.T + t; uv = (Xc @ K.T); uv = uv[:, :2] / uv[:, 2:]
+        ref = cube @ R0.T + t0; ruv = ref @ K0.T; ruv = ruv[:, :2] / ruv[:, 2:]
+        for a, b in edges:
+            ax.plot(*ruv[[a, b]].T, color="#cfcfcf", lw=1.5)
+            ax.plot(*uv[[a, b]].T, color=c, lw=2.2)
+        ax.plot(K[0, 2], K[1, 2], "+", color=BAD, ms=14, mew=2)
+        ax.add_patch(plt.Rectangle((0, 0), 640, 480, fill=False, ec=INK, lw=1.5))
+        ax.set_xlim(-20, 660); ax.set_ylim(500, -20); ax.set_aspect("equal"); ax.axis("off")
+        ax.set_title(title, fontsize=12, color=c, loc="left", weight="bold")
+    fig.text(0.02, 0.0, "Grey = the reference image of the same cube. Red + = principal point (c_x, c_y).\n"
+             "Extrinsics = WHERE the camera is and where it points: the view itself changes (perspective, what hides what).\n"
+             "Intrinsics = WHAT the camera is (lens + sensor): the same view, only magnified or shifted in pixels.",
+             fontsize=11, color=MUTED)
+    save(fig, "cal_intr_extr.png")
+
+
+# 5. E vs F: which coordinates each one eats -------------------------------------------------------
+def ef_flow():
+    fig, ax = plt.subplots(figsize=(15, 5.6)); ax.axis("off"); ax.set_xlim(0, 15); ax.set_ylim(0, 5.6)
+    def box(x, y, w, h, title, body, c):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.05", fc="white", ec=c, lw=2))
+        ax.text(x + w / 2, y + h - 0.35, title, ha="center", fontsize=12, weight="bold", color=c)
+        ax.text(x + w / 2, y + (h - 0.5) / 2, body, ha="center", va="center", fontsize=10.5)
+    def arrow(x0, y0, x1, y1, label, c=INK, dy=0.2):
+        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=c, lw=2))
+        ax.text((x0 + x1) / 2, (y0 + y1) / 2 + dy, label, ha="center", fontsize=10.5, color=c, weight="bold")
+    box(0.1, 3.2, 3.2, 2.1, "PIXEL in image 2", "x′ = (u′, v′, 1)\ne.g. (320, 365, 1)\nunits: pixels", INK)
+    box(5.6, 3.2, 3.6, 2.1, "NORMALISED point", "x̂′ = K′⁻¹ x′ = (0, 0.25, 1)\nunits: none (a ray direction)\nneeds K′", A1)
+    box(11.4, 3.2, 3.5, 2.1, "EPIPOLAR LINE in image 1", "l̂ = E x̂′  (normalised coords)\nmatch x̂ satisfies x̂ᵀ E x̂′ = 0", A2)
+    box(11.4, 0.2, 3.5, 2.1, "EPIPOLAR LINE in image 1", "l = F x′  (pixel coords)\nmatch x satisfies xᵀ F x′ = 0", GOOD)
+    arrow(3.35, 4.25, 5.55, 4.25, "× K′⁻¹", A1)
+    ax.text(4.45, 3.75, "remove\nintrinsics", ha="center", fontsize=10, color=A1)
+    arrow(9.25, 4.25, 11.35, 4.25, "× E  (only R, t)", A2)
+    ax.annotate("", xy=(11.35, 1.25), xytext=(1.7, 3.15), arrowprops=dict(arrowstyle="-|>", color=GOOD, lw=2, connectionstyle="angle,angleA=-90,angleB=180"))
+    ax.text(6.5, 1.55, "× F  in one step:  F = K⁻ᵀ E K′⁻¹\n(K, K′, R, t all folded in: K need not be known)", ha="center", fontsize=11, color=GOOD, weight="bold")
+    ax.text(0.1, 0.25, "E: 5 DoF (R 3 + t 3 − scale)\nF: 7 DoF (9 − scale − det F = 0)\nBoth rank 2. Both give a LINE, never the matching point.",
+            fontsize=10.5, color=MUTED)
+    save(fig, "ef_flow.png")
+
+
 if __name__ == "__main__":
-    pipeline(); distortion(); epi_cases()
+    pipeline(); distortion(); epi_cases(); intr_extr(); ef_flow()

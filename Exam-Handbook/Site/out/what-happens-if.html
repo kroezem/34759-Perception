@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What happens if X goes up? Every parameter in the course · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="what-happens-if">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li><li><a href="what-happens-if.html" class="active">What happens if…</a></li><li><a href="exam-wording.html">Exam wording traps</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Exam tools</div><h1>What happens if X goes up? Every parameter in the course</h1><p class="summary">One lookup for every 'what happens if this parameter increases / decreases' question, week by week. Each row: the change, the effect, and the reason in one line. Check against the formula when one is given.</p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Find the parameter, read the row, and check the <strong>why</strong> column against the question's wording. When two options say opposite things (&quot;more&quot; vs &quot;fewer&quot;, &quot;too large&quot; vs &quot;too small&quot;), <strong>plug in an extreme</strong>: make the parameter huge or zero and see what happens. Every row below is written as &quot;parameter <strong>↑</strong>&quot;. For <strong>↓</strong>, reverse the effect.</p>
+</div>
+<h2 id="week-1-image-processing">Week 1 · Image processing <a class="header-anchor" href="#week-1-image-processing">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter ↑</th>
+<th>Effect</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean / Gaussian kernel size, or Gaussian σ</td>
+<td>more smoothing: less noise, <strong>blurrier edges</strong>, fine detail lost</td>
+<td>each output averages over more pixels</td>
+</tr>
+<tr>
+<td>Median kernel size</td>
+<td>removes <strong>larger</strong> salt-and-pepper clusters; corners get rounded; edges stay sharper than with a mean</td>
+<td>median ignores outliers up to half the window</td>
+</tr>
+<tr>
+<td>Sharpening weight α (in <span class="math-inline">I + \alpha(I - \text{blur})</span>)</td>
+<td>stronger edges, but <strong>noise and halos grow</strong> too</td>
+<td>the detail layer contains the noise as well</td>
+</tr>
+<tr>
+<td>Threshold T (<code>THRESH_BINARY</code>: pixel &gt; T → 255)</td>
+<td><strong>fewer</strong> foreground pixels</td>
+<td>fewer pixels exceed T (reverse for <code>BINARY_INV</code>)</td>
+</tr>
+<tr>
+<td>Structuring element size</td>
+<td>erosion removes <strong>more</strong>, dilation grows <strong>more</strong>; opening removes <strong>bigger</strong> specks; closing fills <strong>bigger</strong> holes and gaps</td>
+<td>the element must fit inside / outside the shape</td>
+</tr>
+<tr>
+<td>Erosion / dilation iterations</td>
+<td>same as a bigger element</td>
+<td>repeated application</td>
+</tr>
+<tr>
+<td>Connectivity 4 → 8</td>
+<td><strong>same or fewer</strong> components (diagonal neighbours join)</td>
+<td>more neighbours count as connected</td>
+</tr>
+<tr>
+<td>Image resolution (resize up)</td>
+<td>more pixels; same kernel now covers a <strong>smaller</strong> part of the scene</td>
+<td>kernel size is in pixels</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-2-edges-features-flow-robust-fitting">Week 2 · Edges, features, flow, robust fitting <a class="header-anchor" href="#week-2-edges-features-flow-robust-fitting">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter ↑</th>
+<th>Effect</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Canny <strong>high</strong> threshold</td>
+<td><strong>fewer</strong> edges start (fewer strong seeds)</td>
+<td>only gradients above <em>high</em> start an edge</td>
+</tr>
+<tr>
+<td>Canny <strong>low</strong> threshold</td>
+<td>edges <strong>break up</strong> more (fewer weak continuations)</td>
+<td>hysteresis follows edges only down to <em>low</em></td>
+</tr>
+<tr>
+<td>Blur before Canny / Gaussian σ</td>
+<td><strong>fewer</strong>, smoother edges; small details and noise vanish</td>
+<td>gradients of fine detail are smoothed away</td>
+</tr>
+<tr>
+<td>Sobel <code>ksize</code></td>
+<td>smoother gradient, <strong>larger</strong> response values</td>
+<td>bigger kernel, more smoothing and larger weights</td>
+</tr>
+<tr>
+<td>Harris <em>k</em></td>
+<td><span class="math-inline">R = \det M - k\,\mathrm{tr}^2</span> gets <strong>smaller</strong> → <strong>fewer</strong> corners</td>
+<td>the trace penalty grows</td>
+</tr>
+<tr>
+<td>Harris / Shi-Tomasi threshold (<code>qualityLevel</code>)</td>
+<td><strong>fewer</strong> corners</td>
+<td>stricter cut on the response</td>
+</tr>
+<tr>
+<td>Harris window (<code>blockSize</code>)</td>
+<td>smoother response, fewer and <strong>less precisely located</strong> corners</td>
+<td>sums gradients over a bigger area</td>
+</tr>
+<tr>
+<td><code>minDistance</code> (goodFeaturesToTrack)</td>
+<td><strong>fewer</strong> corners, more spread out</td>
+<td>nearby corners are suppressed</td>
+</tr>
+<tr>
+<td>Ratio-test threshold (0.6 → 0.8)</td>
+<td><strong>more</strong> matches, but <strong>more wrong ones</strong></td>
+<td>a weaker &quot;best is clearly better than 2nd&quot; requirement</td>
+</tr>
+<tr>
+<td>SIFT octaves / scales</td>
+<td>finds features over a <strong>wider range of sizes</strong> (slower)</td>
+<td>more of scale space searched</td>
+</tr>
+<tr>
+<td>RANSAC inlier threshold (px)</td>
+<td><strong>more</strong> inliers, including wrong ones; the model gets less precise</td>
+<td>the band around the model is wider</td>
+</tr>
+<tr>
+<td>Outlier ratio <em>e</em></td>
+<td><strong>more</strong> RANSAC iterations needed</td>
+<td><span class="math-inline">N = \frac{\log(1-p)}{\log(1-(1-e)^s)}</span>: all-inlier samples get rarer</td>
+</tr>
+<tr>
+<td>Sample size <em>s</em> (line 2, homography 4, F 8)</td>
+<td><strong>more</strong> iterations needed</td>
+<td><span class="math-inline">(1-e)^s</span> shrinks with s</td>
+</tr>
+<tr>
+<td>Confidence <em>p</em> (0.99 → 0.999)</td>
+<td><strong>more</strong> iterations needed</td>
+<td><span class="math-inline">\log(1-p)</span> grows in magnitude</td>
+</tr>
+<tr>
+<td>Hough bin size (ρ or θ step)</td>
+<td><strong>coarser</strong> lines; votes concentrate (robust), precision drops</td>
+<td>more points fall into the same bin</td>
+</tr>
+<tr>
+<td>Hough vote threshold</td>
+<td><strong>fewer</strong> lines detected</td>
+<td>a line needs more supporting edge pixels</td>
+</tr>
+<tr>
+<td>HoughCircles <code>param2</code></td>
+<td><strong>fewer</strong> circles (fewer false ones)</td>
+<td>accumulator threshold for centres</td>
+</tr>
+<tr>
+<td>HoughCircles <code>minDist</code></td>
+<td><strong>fewer</strong> circles</td>
+<td>centres closer than this are merged</td>
+</tr>
+<tr>
+<td>Lucas-Kanade window size</td>
+<td>handles <strong>larger motion</strong> and less aperture problem, but <strong>blurs motion boundaries</strong></td>
+<td>more pixels in the least-squares system</td>
+</tr>
+<tr>
+<td>LK pyramid levels</td>
+<td>can track <strong>larger</strong> motions</td>
+<td>motion is small at coarse levels</td>
+</tr>
+<tr>
+<td>Motion between frames</td>
+<td>LK <strong>fails</strong> without a pyramid (small-motion assumption broken)</td>
+<td>first-order Taylor approximation only holds for small shifts</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-3-stereo">Week 3 · Stereo <a class="header-anchor" href="#week-3-stereo">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter ↑</th>
+<th>Effect</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline B (true, physical)</td>
+<td><strong>larger disparity</strong> at the same depth → <strong>better depth precision</strong>; harder matching (more occlusion, views differ more)</td>
+<td><span class="math-inline">d = fB/Z</span></td>
+</tr>
+<tr>
+<td>Baseline B <strong>used in software</strong> (wrong, too large)</td>
+<td>computed depths <strong>too large</strong></td>
+<td><span class="math-inline">Z = fB/d</span>: B in the numerator</td>
+</tr>
+<tr>
+<td>Focal length f (px)</td>
+<td>larger disparity, better precision, <strong>narrower</strong> field of view</td>
+<td><span class="math-inline">d = fB/Z</span></td>
+</tr>
+<tr>
+<td>Depth Z</td>
+<td><strong>smaller</strong> disparity; depth error grows <strong>quadratically</strong></td>
+<td><span class="math-inline">\Delta Z \approx \frac{Z^2}{fB}\Delta d</span></td>
+</tr>
+<tr>
+<td>Disparity d</td>
+<td><strong>closer</strong> point</td>
+<td><span class="math-inline">Z = fB/d</span></td>
+</tr>
+<tr>
+<td>Matching window size</td>
+<td><strong>smoother</strong> disparity, fewer errors in low texture; <strong>blurred depth edges</strong> (foreground &quot;fattening&quot;) and slower</td>
+<td>more pixels averaged per decision</td>
+</tr>
+<tr>
+<td><code>numDisparities</code> (max disparity)</td>
+<td><strong>closer</strong> objects can be matched; slower</td>
+<td>minimum measurable depth <span class="math-inline">= fB/d_{max}</span></td>
+</tr>
+<tr>
+<td><code>uniquenessRatio</code></td>
+<td><strong>more</strong> pixels rejected as ambiguous (more holes, fewer errors)</td>
+<td>best cost must beat the 2nd best by more</td>
+</tr>
+<tr>
+<td>Smoothness λ (or SGBM P1, P2)</td>
+<td>smoother disparity map; small <strong>real</strong> depth jumps get flattened</td>
+<td>jumps cost more</td>
+</tr>
+<tr>
+<td>Texture in the scene</td>
+<td>matching gets <strong>easier</strong></td>
+<td>windows become distinctive</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-4-camera-calibration-epipolar-geometry">Week 4 · Camera, calibration, epipolar geometry <a class="header-anchor" href="#week-4-camera-calibration-epipolar-geometry">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter ↑</th>
+<th>Effect</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Focal length (zoom)</td>
+<td><strong>bigger</strong> image of the same object, <strong>narrower</strong> FOV; <span class="math-inline">f_x, f_y</span> grow; R, t unchanged</td>
+<td>intrinsic</td>
+</tr>
+<tr>
+<td>Image downscaled by s</td>
+<td><span class="math-inline">f_x, f_y, c_x, c_y</span> all <strong>× s</strong></td>
+<td>pixels are counted at the new resolution</td>
+</tr>
+<tr>
+<td>Number and spread of calibration views</td>
+<td><strong>better</strong>, more stable K and distortion</td>
+<td>more constraints, the whole image is covered</td>
+</tr>
+<tr>
+<td>Radial distortion <span class="math-inline">k_1</span> magnitude</td>
+<td>straight lines bend more toward the edges (barrel: <span class="math-inline">k_1 &lt; 0</span>, pincushion: <span class="math-inline">k_1 &gt; 0</span>)</td>
+<td>effect grows with <span class="math-inline">r^2</span></td>
+</tr>
+<tr>
+<td>Pixel noise in point matches</td>
+<td>F / E / H less accurate; <strong>normalising</strong> coordinates first helps</td>
+<td>conditioning of the DLT</td>
+</tr>
+<tr>
+<td>Baseline between the two views</td>
+<td>epipolar geometry <strong>better conditioned</strong>; at <span class="math-inline">t = 0</span>, E = 0 (use a homography)</td>
+<td>no translation means no parallax</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-5-point-cloud-registration">Week 5 · Point-cloud registration <a class="header-anchor" href="#week-5-point-cloud-registration">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter ↑</th>
+<th>Effect</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICP max correspondence distance</td>
+<td>converges from <strong>farther</strong> away, but <strong>more wrong pairs</strong> (less precise)</td>
+<td>more points are paired</td>
+</tr>
+<tr>
+<td>Initial misalignment</td>
+<td>ICP more likely to stop in a <strong>local minimum</strong></td>
+<td>ICP is local: nearest neighbours are wrong when far off</td>
+</tr>
+<tr>
+<td>Voxel size (downsampling)</td>
+<td><strong>fewer</strong> points: faster, less detail</td>
+<td>one point per voxel</td>
+</tr>
+<tr>
+<td>Normal / FPFH search radius</td>
+<td><strong>smoother</strong>, more global descriptors; too large blurs distinct shapes</td>
+<td>more neighbours</td>
+</tr>
+<tr>
+<td>Global RANSAC iterations</td>
+<td>more likely to find the right coarse pose</td>
+<td>more hypotheses tested</td>
+</tr>
+<tr>
+<td>Noise / outliers in correspondences</td>
+<td>Kabsch (least squares) gets <strong>pulled off</strong>; RANSAC + Kabsch keeps working</td>
+<td>least squares is not robust</td>
+</tr>
+<tr>
+<td>Fitness</td>
+<td><strong>better</strong> (more overlap explained)</td>
+<td>inliers / points in the source</td>
+</tr>
+<tr>
+<td>Inlier RMSE</td>
+<td><strong>worse</strong> (inliers further apart)</td>
+<td>mean distance of the inlier pairs</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-6-clustering-and-regression">Week 6 · Clustering and regression <a class="header-anchor" href="#week-6-clustering-and-regression">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter ↑</th>
+<th>Effect</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k in k-means</td>
+<td>distortion (inertia) <strong>always decreases</strong>; choose k at the elbow / maximum silhouette</td>
+<td>more centres = shorter distances</td>
+</tr>
+<tr>
+<td>DBSCAN ε</td>
+<td><strong>fewer, larger</strong> clusters, <strong>fewer</strong> noise points; too big merges everything</td>
+<td>more neighbours within reach</td>
+</tr>
+<tr>
+<td>DBSCAN MinPts</td>
+<td><strong>more</strong> noise points, fewer core points, clusters split or vanish</td>
+<td>harder to be a core point</td>
+</tr>
+<tr>
+<td>Mean-shift bandwidth</td>
+<td><strong>fewer</strong> clusters (modes merge); too small gives many tiny clusters</td>
+<td>wider kernel, smoother density</td>
+</tr>
+<tr>
+<td>Polynomial degree</td>
+<td><strong>training</strong> MSE always ↓; <strong>test</strong> MSE falls, then <strong>rises</strong> (overfitting)</td>
+<td>more flexibility fits the noise</td>
+</tr>
+<tr>
+<td>Noise in y</td>
+<td>MSE ↑; the fit itself unbiased</td>
+<td>noise adds variance</td>
+</tr>
+<tr>
+<td>Outliers</td>
+<td>least-squares line <strong>pulled</strong> toward them; use RANSAC</td>
+<td>squared error weights them heavily</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-7-state-estimation">Week 7 · State estimation <a class="header-anchor" href="#week-7-state-estimation">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter ↑</th>
+<th>Effect</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Process noise Q</td>
+<td>prediction trusted <strong>less</strong> → K ↑ → estimate <strong>follows measurements</strong> more (noisier, less lag); P stays larger</td>
+<td>P⁻ = FPFᵀ + Q grows</td>
+</tr>
+<tr>
+<td>Measurement noise R</td>
+<td>K ↓ → <strong>trust the prediction</strong>, smoother but <strong>lags</strong> behind real changes</td>
+<td><span class="math-inline">K = P^-/(P^- + R)</span></td>
+</tr>
+<tr>
+<td>Initial uncertainty P₀</td>
+<td>the first measurements <strong>dominate</strong> the estimate</td>
+<td>K starts near 1</td>
+</tr>
+<tr>
+<td>Time without measurements</td>
+<td>P <strong>grows</strong> every predict step; the estimate follows the motion model only</td>
+<td>no update step to shrink it</td>
+</tr>
+<tr>
+<td>Each update</td>
+<td>P <strong>shrinks</strong> (never grows): <span class="math-inline">P = (1-K)P^-</span></td>
+<td>information is added</td>
+</tr>
+<tr>
+<td>Each predict (motion)</td>
+<td>variance <strong>grows</strong>; histogram belief gets <strong>flatter</strong></td>
+<td>convolution with motion noise</td>
+</tr>
+<tr>
+<td>Number of particles</td>
+<td>better approximation of the belief, slower</td>
+<td>more samples</td>
+</tr>
+<tr>
+<td>Histogram cell size</td>
+<td>coarser belief, faster; ↓: more precise, more cells to update</td>
+<td>discretisation</td>
+</tr>
+<tr>
+<td>Correlation P_pv (position–velocity)</td>
+<td>a position measurement <strong>corrects the velocity more</strong></td>
+<td><span class="math-inline">K = P H^\top S^{-1}</span></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="week-8-classification-pca-detection">Week 8 · Classification, PCA, detection <a class="header-anchor" href="#week-8-classification-pca-detection">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter ↑</th>
+<th>Effect</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k in k-NN</td>
+<td><strong>smoother</strong> decision boundary, less sensitive to noise; too large ignores local structure. k = 1 → overfits</td>
+<td>more neighbours vote</td>
+</tr>
+<tr>
+<td>SVM C (sklearn)</td>
+<td><strong>narrower</strong> margin, fewer training errors, more overfitting; ↓ C: wider, softer margin</td>
+<td>penalty on margin violations</td>
+</tr>
+<tr>
+<td>RBF γ</td>
+<td><strong>more wiggly</strong> boundary (overfitting); ↓ γ: smoother</td>
+<td>kernel width shrinks</td>
+</tr>
+<tr>
+<td>PCA components kept</td>
+<td>explained variance <strong>↑</strong> (monotone, 100% at all), reconstruction error ↓</td>
+<td>each adds the next-largest variance</td>
+</tr>
+<tr>
+<td>Feature scale (unscaled feature with big range)</td>
+<td>it <strong>dominates</strong> PCA and k-NN distances; standardise first</td>
+<td>distances / variances are scale dependent</td>
+</tr>
+<tr>
+<td>NMS IoU threshold</td>
+<td><strong>fewer</strong> boxes suppressed → <strong>more boxes kept</strong> (more duplicates)</td>
+<td>a box is removed only if IoU &gt; threshold</td>
+</tr>
+<tr>
+<td>Detection score threshold</td>
+<td><strong>fewer</strong> detections (fewer false positives, more misses)</td>
+<td>stricter cut</td>
+</tr>
+<tr>
+<td>IoU needed for a true positive</td>
+<td><strong>fewer</strong> true positives</td>
+<td>stricter match to the ground truth</td>
+</tr>
+<tr>
+<td>Sliding-window stride</td>
+<td><strong>fewer</strong> windows: faster, worse localisation</td>
+<td>positions further apart</td>
+</tr>
+<tr>
+<td>Object <strong>smaller</strong> than the window</td>
+<td><strong>upsample</strong> the image (pyramid level &gt; 1×)</td>
+<td>object must reach the window size</td>
+</tr>
+<tr>
+<td>Object <strong>larger</strong> than the window</td>
+<td><strong>downsample</strong> the image</td>
+<td>same reason</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="weeks-9-10-visual-odometry-and-slam">Weeks 9–10 · Visual odometry and SLAM <a class="header-anchor" href="#weeks-9-10-visual-odometry-and-slam">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter ↑</th>
+<th>Effect</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distance travelled (VO only)</td>
+<td><strong>drift</strong> grows</td>
+<td>errors compound in <span class="math-inline">C_n = T_n\cdots T_1C_0</span></td>
+</tr>
+<tr>
+<td>Loop closures</td>
+<td>drift <strong>reduced</strong> over the loop; the discrepancy is spread over the edges</td>
+<td>another relative constraint</td>
+</tr>
+<tr>
+<td>Weight (1/variance) of a measurement</td>
+<td>solution <strong>pulled toward</strong> it</td>
+<td><span class="math-inline">x = (A^\top WA)^{-1}A^\top Wb</span></td>
+</tr>
+<tr>
+<td>Keyframe spacing</td>
+<td><strong>larger baseline</strong>: better triangulation, but less overlap (tracking can be lost)</td>
+<td>parallax vs overlap</td>
+</tr>
+<tr>
+<td>LM damping λ</td>
+<td>behaves like <strong>gradient descent</strong> (small, safe steps); ↓ λ: like <strong>Gauss-Newton</strong> (fast near the minimum)</td>
+<td><span class="math-inline">(J^\top J + \lambda I)\Delta = -J^\top f</span></td>
+</tr>
+<tr>
+<td>Number of BA cameras / points</td>
+<td>bigger problem, but the Jacobian stays <strong>sparse</strong></td>
+<td>each residual touches one pose and one point</td>
+</tr>
+<tr>
+<td>Image noise in PnP</td>
+<td>pose less accurate; RANSAC (<code>solvePnPRansac</code>) removes outliers</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Monocular camera</td>
+<td>translation and map known only <strong>up to scale</strong>; a stereo baseline, IMU or known size fixes it</td>
+<td>E gives t up to scale</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="prevnext"><a class="prev" href="calculators.html"><span>← Previous</span>Calculators</a><a class="next" href="exam-wording.html"><span>Next →</span>Exam wording traps</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#week-1-image-processing">Week 1 · Image processing</a></li><li class="toc-l2"><a href="#week-2-edges-features-flow-robust-fitting">Week 2 · Edges, features, flow, robust fitting</a></li><li class="toc-l2"><a href="#week-3-stereo">Week 3 · Stereo</a></li><li class="toc-l2"><a href="#week-4-camera-calibration-epipolar-geometry">Week 4 · Camera, calibration, epipolar geometry</a></li><li class="toc-l2"><a href="#week-5-point-cloud-registration">Week 5 · Point-cloud registration</a></li><li class="toc-l2"><a href="#week-6-clustering-and-regression">Week 6 · Clustering and regression</a></li><li class="toc-l2"><a href="#week-7-state-estimation">Week 7 · State estimation</a></li><li class="toc-l2"><a href="#week-8-classification-pca-detection">Week 8 · Classification, PCA, detection</a></li><li class="toc-l2"><a href="#weeks-9-10-visual-odometry-and-slam">Weeks 9–10 · Visual odometry and SLAM</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a few words, or paste a whole exam question…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="calc">Calculators</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · short queries: every word must match · 5+ words (or paste a whole question): ranked by relevance and grouped</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>
