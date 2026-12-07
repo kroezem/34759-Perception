@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edges, features, matching &amp; optical flow · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="02-edges-features-flow">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html" class="active">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Topics</div><h1>Edges, features, matching &amp; optical flow</h1><p class="summary">Week 2, first half. Image derivatives and gradients (Sobel, Prewitt, Scharr, Roberts), smoothing and the Laplacian of Gaussian, Canny; Harris corners, scale space and DoG, SIFT (orientation histogram, 128-D descriptor, kd-tree matching), ORB; ratio test, cross-check and geometric verification; Lucas-Kanade and Farneback optical flow; learned replacements (SuperPoint, LightGlue, LoFTR, RAFT).</p><p class="code-pointer"><a href="code-02-edges-features-flow.html">⌨ All code for this chapter →</a></p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>This page covers slides 2–39 and 56–68 of the Week 2 deck. The rest of that deck (fitting: least squares, Hough, RANSAC, slides 40–55) is on <strong><a href="03-robust-fitting.html">03 · Robust fitting</a></strong>. For calculations, jump to <strong><a href="code-02-edges-features-flow.html">Which recipe?</a></strong>.</p>
+</div>
+<h2 id="at-a-glance">At a glance <a class="header-anchor" href="#at-a-glance">#</a></h2>
+<p>The lecture follows one question (slides 3–4): <strong>how does a system turn pixels into a geometrically consistent interpretation?</strong> The pipeline is</p>
+<p><strong>image → edges / keypoints (stable structure) → feature matching (candidate matches) → geometric verification (Hough or RANSAC) → pose or map</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Classical method</th>
+<th>What it gives</th>
+<th>Learned replacement (slides 56–67)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find intensity changes</td>
+<td>Sobel, LoG, <strong>Canny</strong></td>
+<td>edge map</td>
+<td>learned edge detector (boundary probability)</td>
+</tr>
+<tr>
+<td>Find repeatable points</td>
+<td><strong>Harris</strong>, Shi-Tomasi, <strong>DoG</strong> (scale space)</td>
+<td>keypoints <span class="math-inline">(x, y)</span> (+ scale, angle)</td>
+<td><strong>SuperPoint</strong></td>
+</tr>
+<tr>
+<td>Describe each point</td>
+<td><strong>SIFT</strong> (128 floats), ORB (256 bits)</td>
+<td>a descriptor vector per keypoint</td>
+<td><strong>SuperPoint</strong> descriptors</td>
+</tr>
+<tr>
+<td>Match across images</td>
+<td>nearest neighbour + <strong>ratio test</strong> + <strong>cross-check</strong></td>
+<td>candidate pairs</td>
+<td><strong>LightGlue</strong> (or <strong>LoFTR</strong>, no detector at all)</td>
+</tr>
+<tr>
+<td>Verify with geometry</td>
+<td><strong>RANSAC</strong> (homography, F, E)</td>
+<td>inliers + model</td>
+<td>still RANSAC</td>
+</tr>
+<tr>
+<td>Track motion</td>
+<td><strong>Lucas-Kanade</strong> (sparse), <strong>Farneback</strong> (dense)</td>
+<td>flow vectors <span class="math-inline">(u, v)</span></td>
+<td><strong>RAFT</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-04.png" alt="Slide 4: the perception pipeline used throughout the lecture." loading="lazy"><figcaption>Slide 4: the perception pipeline used throughout the lecture. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-4">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 4</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-03.png" alt="Slide 3: learning outcomes." loading="lazy"><figcaption>Slide 3: learning outcomes. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-3">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 3</a></figcaption></figure></p>
+<hr />
+<h2 id="edges">Edges <a class="header-anchor" href="#edges">#</a></h2>
+<div class="callout callout-term" id="term-edge"><div class="callout-title"><a href="#term-edge">Edge</a><span class="aliases">also: edges</span></div>
+<p>A place in the image where the <strong>intensity changes sharply</strong> (slide 6): object boundaries, surface-orientation changes, shadows, texture. Along a scanline across an edge, the intensity function has a steep step, and its <strong>first derivative has an extremum</strong> (a peak or a dip) there. The <strong>second derivative has a zero crossing</strong> there.</p>
+</div>
+<div class="callout callout-term" id="term-image-derivative"><div class="callout-title"><a href="#term-image-derivative">Image derivative</a><span class="aliases">also: derivative of an image, finite difference</span></div>
+<p>The continuous derivative is <span class="math-inline">f&#x27;(x) = \lim_{h\to0}\frac{f(x+h)-f(x)}{h}</span>. Pixels are discrete, so <span class="math-inline">h = 1</span> pixel: <span class="math-inline">\frac{\partial f}{\partial x} \approx f(x+1, y) - f(x, y)</span> (slide 8). As a filter this is the 1D kernel <span class="math-inline">[-1, 1]</span> (or with a centre tap, <span class="math-inline">[0, -1, 1]</span>); the symmetric <strong>central difference</strong> <span class="math-inline">[-1, 0, 1]</span> gives <span class="math-inline">f(x+1) - f(x-1)</span>.</p>
+</div>
+<div class="callout callout-term" id="term-image-gradient"><div class="callout-title"><a href="#term-image-gradient">Image gradient</a><span class="aliases">also: gradient, gradient magnitude, gradient orientation</span></div>
+<p>The vector of the two partial derivatives, <span class="math-inline">\nabla f = \left[\frac{\partial f}{\partial x}, \frac{\partial f}{\partial y}\right]</span>, which <strong>points in the direction of most rapid intensity increase</strong> (slide 7): from dark to bright, <strong>across</strong> the edge (perpendicular to it). Its <strong>magnitude</strong> <span class="math-inline">\Vert\nabla f\Vert = \sqrt{(\partial f/\partial x)^2 + (\partial f/\partial y)^2}</span> is the edge strength. Its <strong>orientation</strong> <span class="math-inline">\theta = \tan^{-1}\!\left(\frac{\partial f/\partial y}{\partial f/\partial x}\right)</span> (slide 9) is the gradient direction; the edge itself runs at <span class="math-inline">\theta + 90°</span>.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ef_gradient_edge.png" alt="The gradient points across the edge, from dark to bright; the edge runs perpendicular to it." loading="lazy"><figcaption>The gradient points across the edge, from dark to bright; the edge runs perpendicular to it.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-07.png" alt="Slide 7: the gradient for a vertical edge, a horizontal edge, and a diagonal one." loading="lazy"><figcaption>Slide 7: the gradient for a vertical edge, a horizontal edge, and a diagonal one. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-7">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 7</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-08.png" alt="Slide 8: the derivative as a 1D filter." loading="lazy"><figcaption>Slide 8: the derivative as a 1D filter. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-8">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 8</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-09.png" alt="Slide 9: orientation and magnitude." loading="lazy"><figcaption>Slide 9: orientation and magnitude. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-9">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 9</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: 1D derivative filter (slide 8&#x27;s row)</div>
+<p>Row of pixels: <code>10 20 10 200 210 250 250</code>. With <span class="math-inline">f(x+1) - f(x)</span>: <code>10, −10, 190, 10, 40, 0</code>. The big value <strong>190</strong> is between the 3rd and 4th pixel: that's the edge. The small wiggles (10, −10, 40) are noise and texture.</p>
+</div>
+<h3 id="sobel-and-the-other-derivative-kernels">Sobel and the other derivative kernels <a class="header-anchor" href="#sobel-and-the-other-derivative-kernels">#</a></h3>
+<div class="callout callout-term" id="term-sobel"><div class="callout-title"><a href="#term-sobel">Sobel</a><span class="aliases">also: Sobel operator, Sobel filter</span></div>
+<p>A 3×3 derivative kernel that combines a central difference in one direction with a <span class="math-inline">[1, 2, 1]</span> smoothing in the other (slide 10):
+<div class="math-block">g_x = \begin{bmatrix}-1&amp;0&amp;1\\-2&amp;0&amp;2\\-1&amp;0&amp;1\end{bmatrix} * I \qquad g_y = \begin{bmatrix}-1&amp;-2&amp;-1\\0&amp;0&amp;0\\1&amp;2&amp;1\end{bmatrix} * I</div>
+Magnitude <span class="math-inline">g = \sqrt{g_x^2 + g_y^2}</span>, orientation <span class="math-inline">\Theta = \tan^{-1}(g_y/g_x)</span> (use <code>atan2(gy, gx)</code> to get the right quadrant). In OpenCV: <code>cv2.Sobel(img, cv2.CV_64F, 1, 0, ksize=3)</code> for <span class="math-inline">g_x</span>; use a float output type or the negative values are clipped to 0.</p>
+</div>
+<div class="callout callout-term" id="term-derivative-filters"><div class="callout-title"><a href="#term-derivative-filters">Derivative filters</a><span class="aliases">also: Prewitt, Scharr, Roberts</span></div>
+<p>Other derivative kernels (slide 11). <strong>Prewitt</strong>: like Sobel but with <span class="math-inline">[1, 1, 1]</span> instead of <span class="math-inline">[1, 2, 1]</span> (no centre weighting). <strong>Scharr</strong>: <span class="math-inline">[3, 10, 3]</span> weights, more accurate gradient direction. <strong>Roberts</strong>: 2×2 diagonal differences <span class="math-inline">\begin{bmatrix}0&amp;1\\-1&amp;0\end{bmatrix}</span>, <span class="math-inline">\begin{bmatrix}1&amp;0\\0&amp;-1\end{bmatrix}</span>, very small and very noise-sensitive. The sign convention (whether +1 is on the left or right) only flips the sign of the result, not the magnitude.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol on the Sobel slide</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">I</span></td>
+<td>the grey-level image</td>
+</tr>
+<tr>
+<td><span class="math-inline">*</span></td>
+<td>convolution (in practice OpenCV applies the kernel as a sliding weighted sum)</td>
+</tr>
+<tr>
+<td><span class="math-inline">g_x</span></td>
+<td>horizontal derivative: positive where the image gets <strong>brighter to the right</strong></td>
+</tr>
+<tr>
+<td><span class="math-inline">g_y</span></td>
+<td>vertical derivative: positive where the image gets <strong>brighter further down</strong> (image y points down)</td>
+</tr>
+<tr>
+<td><span class="math-inline">g</span></td>
+<td>gradient magnitude = edge strength</td>
+</tr>
+<tr>
+<td><span class="math-inline">\Theta</span></td>
+<td>gradient orientation, in radians or degrees, measured from the +x axis</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-10.png" alt="Slide 10: Sobel kernels, magnitude and orientation." loading="lazy"><figcaption>Slide 10: Sobel kernels, magnitude and orientation. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-10">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 10</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-11.png" alt="Slide 11: Sobel, Scharr, Prewitt, Roberts." loading="lazy"><figcaption>Slide 11: Sobel, Scharr, Prewitt, Roberts. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-11">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 11</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: Sobel at one pixel</div>
+<p>3×3 neighbourhood <span class="math-inline">\begin{bmatrix}10&amp;10&amp;80\\10&amp;10&amp;80\\10&amp;10&amp;80\end{bmatrix}</span> (dark left, bright right).</p>
+<ul>
+<li><span class="math-inline">g_x = (-1)(10) + 0 + (1)(80) + (-2)(10) + 0 + (2)(80) + (-1)(10) + 0 + (1)(80) = 70 + 140 + 70 = 280</span></li>
+<li><span class="math-inline">g_y = (-1)(10) + (-2)(10) + (-1)(80) + 0 + (1)(10) + (2)(10) + (1)(80) = 0</span></li>
+<li>Magnitude <span class="math-inline">= 280</span>, orientation <span class="math-inline">= \text{atan2}(0, 280) = 0°</span>: the gradient points right, so the edge is <strong>vertical</strong>.</li>
+</ul>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: magnitude and angle</div>
+<p><span class="math-inline">g_x = 3</span>, <span class="math-inline">g_y = 4</span>: magnitude <span class="math-inline">\sqrt{9 + 16} = 5</span>; orientation <span class="math-inline">\tan^{-1}(4/3) = 53.1°</span> (pointing right and <strong>down</strong>, because y grows downward in images).</p>
+</div>
+<h3 id="smoothing-first-noise-and-the-laplacian-of-gaussian">Smoothing first: noise and the Laplacian of Gaussian <a class="header-anchor" href="#smoothing-first-noise-and-the-laplacian-of-gaussian">#</a></h3>
+<div class="callout callout-term" id="term-gaussian-smoothing"><div class="callout-title"><a href="#term-gaussian-smoothing">Gaussian smoothing</a><span class="aliases">also: Gaussian blur, Gaussian filter</span></div>
+<p>Convolving the image with a Gaussian kernel <span class="math-inline">h_\sigma(x) \propto e^{-x^2/2\sigma^2}</span>, which averages each pixel with its neighbours. Derivatives <strong>amplify noise</strong> (slide 12), so you smooth first: <span class="math-inline">\frac{d}{dx}(h * f)</span>. Larger <span class="math-inline">\sigma</span> = more blur = less noise <strong>and</strong> less fine detail. Because convolution is associative, <span class="math-inline">\frac{d}{dx}(h * f) = (\frac{d}{dx}h) * f</span>: you can filter once with the &quot;derivative of Gaussian&quot; kernel.</p>
+</div>
+<div class="callout callout-term" id="term-laplacian-of-gaussian"><div class="callout-title"><a href="#term-laplacian-of-gaussian">Laplacian of Gaussian</a><span class="aliases">also: LoG, Laplacian</span></div>
+<p>The <strong>second</strong> derivative of the smoothed image, <span class="math-inline">\frac{\partial^2}{\partial x^2}(h * f)</span> (in 2D: <span class="math-inline">\nabla^2(h*f) = \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2}</span>) (slide 13). Edges are where it <strong>crosses zero</strong> (between a positive and a negative lobe). It has no direction (isotropic). The kernel looks like an upside-down &quot;Mexican hat&quot;. Also used as a <strong>blob</strong> detector across scales; the <a class="term" href="02-edges-features-flow.html#term-difference-of-gaussians" data-term="difference of gaussians">Difference of Gaussians</a> approximates it.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ef_edge_profile.png" alt="Derivatives amplify noise: smooth first, then differentiate. The LoG marks the edge as a zero crossing." loading="lazy"><figcaption>Derivatives amplify noise: smooth first, then differentiate. The LoG marks the edge as a zero crossing.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-12.png" alt="Slide 12: preprocessing for edge detection." loading="lazy"><figcaption>Slide 12: preprocessing for edge detection. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-12">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 12</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-13.png" alt="Slide 13: Laplacian of Gaussian." loading="lazy"><figcaption>Slide 13: Laplacian of Gaussian. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-13">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 13</a></figcaption></figure></p>
+<h3 id="canny">Canny <a class="header-anchor" href="#canny">#</a></h3>
+<div class="callout callout-term" id="term-canny"><div class="callout-title"><a href="#term-canny">Canny</a><span class="aliases">also: Canny edge detector</span></div>
+<p>A multi-stage edge detector (slide 14), &quot;an example of a complex system&quot;:</p>
+<ol>
+<li><strong>Noise reduction</strong>: Gaussian smoothing.</li>
+<li><strong>Gradient calculation</strong>: Sobel <span class="math-inline">g_x, g_y</span> → magnitude and direction.</li>
+<li><strong><a class="term" href="02-edges-features-flow.html#term-non-maximum-suppression" data-term="non-maximum suppression">Non-maximum suppression</a></strong>: thin the edges to 1 pixel by keeping only local maxima along the gradient direction.</li>
+<li><strong>Double threshold</strong>: pixels above <code>high</code> are <strong>strong</strong>; between <code>low</code> and <code>high</code> are <strong>weak</strong>; below <code>low</code> are discarded.</li>
+<li><strong>Edge tracking by <a class="term" href="02-edges-features-flow.html#term-hysteresis" data-term="hysteresis">hysteresis</a></strong>: weak pixels survive only if they <strong>connect</strong> to a strong pixel.</li>
+</ol>
+<p>OpenCV: <code>edges = cv2.Canny(gray_uint8, low, high)</code> returns 255 at edges, 0 elsewhere (8-bit input). Canny is fast, deterministic and training-free.</p>
+</div>
+<div class="callout callout-term" id="term-non-maximum-suppression"><div class="callout-title"><a href="#term-non-maximum-suppression">Non-maximum suppression</a><span class="aliases">also: NMS</span></div>
+<p>Keeping a pixel only if its value is the largest among its neighbours <strong>along the gradient direction</strong>; otherwise set it to 0. In Canny it turns thick ridges of gradient magnitude into 1-pixel-wide edges. (The same name is used in object detection for removing overlapping boxes.)</p>
+</div>
+<div class="callout callout-term" id="term-hysteresis"><div class="callout-title"><a href="#term-hysteresis">Hysteresis</a><span class="aliases">also: edge tracking by hysteresis, double threshold</span></div>
+<p>Using <strong>two</strong> thresholds instead of one. Strong pixels (≥ high) start edges; weak pixels (between low and high) are kept only if connected to a strong one. This keeps long edges continuous through faint stretches without accepting isolated noise.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ef_canny_hysteresis.png" alt="Hysteresis: the weak run on the left touches a strong seed, so it is kept; the weak run on the right does not, so it is removed." loading="lazy"><figcaption>Hysteresis: the weak run on the left touches a strong seed, so it is kept; the weak run on the right does not, so it is removed.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-14.png" alt="Slide 14: Canny&#x27;s five steps." loading="lazy"><figcaption>Slide 14: Canny's five steps. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-14">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 14</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-15.png" alt="Slide 15: Canny parameters change the error pattern." loading="lazy"><figcaption>Slide 15: Canny parameters change the error pattern. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-15">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 15</a></figcaption></figure></p>
+<div class="callout callout-exam"><div class="callout-title">Canny parameter effects (slide 15) and the slide 16 quiz</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thresholds <strong>too low</strong></td>
+<td>texture and sensor noise become edges; long false contours</td>
+</tr>
+<tr>
+<td>Useful range</td>
+<td>strong boundaries remain connected; weak edges survive only when supported</td>
+</tr>
+<tr>
+<td>Thresholds <strong>too high</strong></td>
+<td>low-contrast boundaries disappear; contours become fragmented</td>
+</tr>
+<tr>
+<td>Larger Gaussian <span class="math-inline">\sigma</span></td>
+<td>less detail and noise <strong>before</strong> thresholds act</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Slide 16:</strong> &quot;What happens when both thresholds are lowered?&quot; → <strong>B: more weak edges and more noise.</strong></p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-16.png" alt="Slide 16: check your understanding." loading="lazy"><figcaption>Slide 16: check your understanding. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-16">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 16</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-02-edges-features-flow.html#r-sobel-gradient"><span class="rl-kind">Code</span><span class="rl-title">image gradient by hand and with OpenCV: Sobel gx, gy, magnitude, orientation; Canny edge count</span><code>sobel_gradient.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="features-detection-description-matching">Features: detection, description, matching <a class="header-anchor" href="#features-detection-description-matching">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-18.png" alt="Slide 18: the three steps." loading="lazy"><figcaption>Slide 18: the three steps. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-18">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 18</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-feature-detection"><div class="callout-title"><a href="#term-feature-detection">Feature detection</a><span class="aliases">also: keypoint, interest point, keypoints</span></div>
+<p>Finding the most <strong>&quot;prominent&quot; points (areas)</strong> in an image: the ones likely to be detected <strong>again in other images</strong> of the same scene (slide 18). A good keypoint is <strong>repeatable</strong> (found again under viewpoint, scale, rotation and lighting change) and <strong>well localised</strong>. In OpenCV a <code>cv2.KeyPoint</code> has <code>.pt</code> (x, y), <code>.size</code> (scale), <code>.angle</code> (orientation) and <code>.response</code> (strength).</p>
+</div>
+<div class="callout callout-term" id="term-feature-description"><div class="callout-title"><a href="#term-feature-description">Feature description</a><span class="aliases">also: descriptors</span></div>
+<p>Creating a <strong>&quot;unique&quot; fingerprint</strong> for each keypoint (slide 18): a vector computed from the patch around it, so that the same physical point in two images gets similar vectors and different points get different vectors. (For 3D point clouds, see <a class="term" href="06-point-cloud-registration.html#term-feature-descriptor" data-term="feature descriptor">Feature descriptor</a>.)</p>
+</div>
+<div class="callout callout-term" id="term-feature-matching"><div class="callout-title"><a href="#term-feature-matching">Feature matching</a><span class="aliases">also: matching</span></div>
+<p>Finding <strong>correspondences</strong> among different images (slide 18) by comparing descriptors: for each descriptor in image 1, the closest descriptor in image 2. Raw matches always contain wrong ones (outliers), so they are filtered (ratio test, cross-check) and then verified geometrically (<a class="term" href="06-point-cloud-registration.html#term-ransac" data-term="ransac">RANSAC</a>).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-19.png" alt="Slide 19: features in a 3D RGB-D viewer." loading="lazy"><figcaption>Slide 19: features in a 3D RGB-D viewer. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-19">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 19</a></figcaption></figure></p>
+<h3 id="harris-corners">Harris corners <a class="header-anchor" href="#harris-corners">#</a></h3>
+<div class="callout callout-term" id="term-harris-corner-detector"><div class="callout-title"><a href="#term-harris-corner-detector">Harris corner detector</a><span class="aliases">also: Harris, cornerHarris, Harris corner</span></div>
+<p>Slides 20–22. Slide a small window over the image and ask how much the content changes when the window is shifted a little:</p>
+<ul>
+<li><strong>flat region</strong>: no change in any direction;</li>
+<li><strong>edge</strong>: no change <strong>along</strong> the edge direction;</li>
+<li><strong>corner</strong>: significant change in <strong>all</strong> directions.</li>
+</ul>
+<p>This is captured by the 2×2 <a class="term" href="02-edges-features-flow.html#term-structure-tensor" data-term="structure tensor">structure tensor</a> <span class="math-inline">M</span>. Its eigenvalues <span class="math-inline">\lambda_1, \lambda_2</span> say which case you have (both small → flat; one large → edge; both large → corner). Instead of computing eigenvalues, Harris scores
+<div class="math-block">R = \det M - k\,(\operatorname{trace} M)^2 = \lambda_1\lambda_2 - k(\lambda_1 + \lambda_2)^2, \quad k \approx 0.04\text{–}0.06</div>
+<span class="math-inline">R &gt; 0</span> large → corner; <span class="math-inline">R &lt; 0</span> → edge; <span class="math-inline">|R|</span> small → flat. Harris is <strong>rotation invariant</strong> (the ellipse rotates but its eigenvalues don't change, slide 21) but <strong>not scale invariant</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-structure-tensor"><div class="callout-title"><a href="#term-structure-tensor">Structure tensor</a><span class="aliases">also: second moment matrix, M matrix</span></div>
+<p>For a window <span class="math-inline">W</span> with weights <span class="math-inline">w</span> (box or Gaussian) and image gradients <span class="math-inline">I_x, I_y</span>:
+<div class="math-block">M = \sum_{(x,y)\in W} w(x,y)\begin{bmatrix} I_x^2 &amp; I_xI_y \\ I_xI_y &amp; I_y^2\end{bmatrix}</div>
+It describes how the gradients in the window are distributed. Think of it as an ellipse: the long axis is the direction of <strong>slowest</strong> change, the short axis the direction of <strong>fastest</strong> change, with axis lengths <span class="math-inline">\lambda_{\max}^{-1/2}</span> and <span class="math-inline">\lambda_{\min}^{-1/2}</span> (slide 21). The same matrix is <span class="math-inline">A^\top A</span> in <a class="term" href="10-visual-odometry-slam.html#term-lucas-kanade" data-term="lucas-kanade">Lucas-Kanade</a>.</p>
+</div>
+<div class="callout callout-term" id="term-hessian"><div class="callout-title"><a href="#term-hessian">Hessian</a><span class="aliases">also: Hessian matrix, second derivative matrix</span></div>
+<p>The 2×2 matrix of <strong>second</strong> derivatives of a function. For an image <span class="math-inline">I(x, y)</span>:
+<div class="math-block">H = \begin{bmatrix} I_{xx} &amp; I_{xy} \\ I_{xy} &amp; I_{yy}\end{bmatrix}</div>
+It describes <strong>curvature</strong>: how fast the slope itself changes. Its eigenvalues are the curvatures along the two principal directions. Where it shows up in this course:</p>
+<ul>
+<li><strong>Laplacian</strong> <span class="math-inline">\nabla^2 I = I_{xx} + I_{yy}</span> is the <strong>trace</strong> of the Hessian, so the <a class="term" href="02-edges-features-flow.html#term-laplacian-of-gaussian" data-term="laplacian of gaussian">Laplacian of Gaussian</a> and DoG are Hessian-based (blobs, zero crossings at edges).</li>
+<li><strong>SURF</strong> detects keypoints with the <strong>determinant of the Hessian</strong> (table below).</li>
+<li><strong>Optimisation</strong> (Week 10): Gauss-Newton replaces the true Hessian of the cost with <span class="math-inline">J^\top J</span>.</li>
+</ul>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Harris: structure tensor or Hessian?</div>
+<p><strong>Strictly, Harris uses the <a class="term" href="02-edges-features-flow.html#term-structure-tensor" data-term="structure tensor">structure tensor</a> <span class="math-inline">M</span> (products of FIRST derivatives <span class="math-inline">I_x^2, I_xI_y, I_y^2</span>), not the image Hessian (SECOND derivatives <span class="math-inline">I_{xx}, I_{xy}, I_{yy}</span>).</strong> The slides only say &quot;eigenvalues&quot; and never use the word Hessian.</p>
+<p><strong>Why it is still called a Hessian:</strong> Harris measures the change <span class="math-inline">E(u, v) = \sum_W w\,[I(x+u, y+v) - I(x, y)]^2</span> when the window shifts by <span class="math-inline">(u, v)</span>. A first-order Taylor expansion gives
+<div class="math-block">E(u, v) \approx \begin{bmatrix}u &amp; v\end{bmatrix} M \begin{bmatrix}u\\ v\end{bmatrix}</div>
+so <span class="math-inline">M</span> is (half) the <strong>Hessian of the error surface <span class="math-inline">E(u, v)</span></strong>: the curvature of &quot;how different the shifted window looks&quot;. It is not the Hessian of the image. Exam papers often word this loosely as &quot;Harris uses the eigenvalues of the Hessian&quot;, and the intended answer is <strong>Correct</strong>. Answer Wrong only if the statement explicitly says the <strong>second derivatives of the image</strong> (<span class="math-inline">I_{xx}, I_{yy}</span>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Structure tensor <span class="math-inline">M</span> (Harris, Shi-Tomasi, Lucas-Kanade)</th>
+<th>Image Hessian <span class="math-inline">H</span> (LoG/DoG, SURF)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Built from</td>
+<td><strong>first</strong> derivatives, squared and summed over a window</td>
+<td><strong>second</strong> derivatives at a point</td>
+</tr>
+<tr>
+<td>Eigenvalues mean</td>
+<td>amount of intensity <strong>change</strong> in two directions</td>
+<td><strong>curvature</strong> of the intensity in two directions</td>
+</tr>
+<tr>
+<td>Sign</td>
+<td>always ≥ 0 (positive semi-definite)</td>
+<td>can be negative</td>
+</tr>
+<tr>
+<td>On a straight step edge</td>
+<td><strong>one large</strong> eigenvalue (gradient is large)</td>
+<td>≈ 0 at the edge centre (the 2nd derivative crosses zero there)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Does Harris detect edges, or only corners?</div>
+<p><strong>Both: it classifies all three cases</strong> (slide 21: &quot;Harris can <strong>discriminate</strong> among edge, flat and corners&quot;). It is <em>named</em> a corner detector because corners are the points you keep. But the same response separates every case:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Eigenvalues of <span class="math-inline">M</span></th>
+<th>Response <span class="math-inline">R</span></th>
+<th>Classified as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\lambda_1 \approx \lambda_2</span>, both <strong>large</strong></td>
+<td>large <strong>positive</strong></td>
+<td><strong>corner</strong></td>
+</tr>
+<tr>
+<td><span class="math-inline">\lambda_1 \gg \lambda_2</span> <strong>or</strong> <span class="math-inline">\lambda_2 \gg \lambda_1</span> (one large, one small)</td>
+<td><strong>negative</strong></td>
+<td><strong>edge</strong> (either order: the labels 1 and 2 are arbitrary)</td>
+</tr>
+<tr>
+<td>both small</td>
+<td><span class="math-inline">\lvert R\rvert</span> small</td>
+<td><strong>flat</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>So &quot;corners score high, edges and flat score low&quot; is half right. Edges score <strong>negative</strong>, which is a distinct signal from flat (≈ 0), so Harris <em>can</em> be used to detect edges. A statement like &quot;Harris is used to detect edges&quot; is <strong>Correct</strong> in this course. &quot;<span class="math-inline">\lambda_1 \gg \lambda_2</span> is a corner&quot; is <strong>Wrong</strong>: that is an edge.</p>
+</div>
+<div class="callout callout-term" id="term-shi-tomasi"><div class="callout-title"><a href="#term-shi-tomasi">Shi-Tomasi</a><span class="aliases">also: good features to track, goodFeaturesToTrack, minimum eigenvalue</span></div>
+<p>A variant of Harris that scores a window by its <strong>smaller eigenvalue</strong> <span class="math-inline">\min(\lambda_1, \lambda_2)</span>: a corner if even the weaker direction has strong change. <code>cv2.goodFeaturesToTrack(gray, maxCorners, qualityLevel, minDistance)</code> returns up to <code>maxCorners</code> points (shape (N, 1, 2)) whose score is at least <code>qualityLevel</code> × the best score and at least <code>minDistance</code> pixels apart. Used to pick points for <a class="term" href="10-visual-odometry-slam.html#term-lucas-kanade" data-term="lucas-kanade">Lucas-Kanade</a> tracking.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in Harris</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">I_x, I_y</span></td>
+<td>image derivatives at each pixel in the window (e.g. Sobel)</td>
+</tr>
+<tr>
+<td><span class="math-inline">w(x, y)</span></td>
+<td>window weight: 1 inside a box, or a Gaussian</td>
+</tr>
+<tr>
+<td><span class="math-inline">M</span></td>
+<td>2×2 structure tensor, summed over the window</td>
+</tr>
+<tr>
+<td><span class="math-inline">\lambda_1, \lambda_2</span></td>
+<td>eigenvalues of <span class="math-inline">M</span>: the &quot;amount of change&quot; in the two principal directions</td>
+</tr>
+<tr>
+<td><span class="math-inline">\det M = \lambda_1\lambda_2</span></td>
+<td>product of eigenvalues = <span class="math-inline">M_{11}M_{22} - M_{12}^2</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\operatorname{trace} M = \lambda_1 + \lambda_2</span></td>
+<td>sum = <span class="math-inline">M_{11} + M_{22}</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">k</span></td>
+<td>sensitivity constant, 0.04–0.06 (<code>cv2.cornerHarris(gray, blockSize, ksize, k)</code>)</td>
+</tr>
+<tr>
+<td><span class="math-inline">R</span></td>
+<td>corner response</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ef_harris_regions.png" alt="The eigenvalue plane: Harris R separates flat, edge and corner." loading="lazy"><figcaption>The eigenvalue plane: Harris R separates flat, edge and corner.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-20.png" alt="Slide 20: flat, edge, corner." loading="lazy"><figcaption>Slide 20: flat, edge, corner. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-20">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 20</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-21.png" alt="Slide 21: rotation does not change the eigenvalues." loading="lazy"><figcaption>Slide 21: rotation does not change the eigenvalues. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-21">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 21</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-22.png" alt="Slide 22: so how are these eigenvalues useful? The Harris response in a real image." loading="lazy"><figcaption>Slide 22: so how are these eigenvalues useful? The Harris response in a real image. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-22">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 22</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: Harris R by hand</div>
+<p>Sums over a window: <span class="math-inline">\sum I_x^2 = 400</span>, <span class="math-inline">\sum I_y^2 = 400</span>, <span class="math-inline">\sum I_xI_y = 100</span>. So <span class="math-inline">M = \begin{bmatrix}400&amp;100\\100&amp;400\end{bmatrix}</span>.</p>
+<ul>
+<li><span class="math-inline">\det M = 400\cdot400 - 100^2 = 150\,000</span>; <span class="math-inline">\operatorname{trace} M = 800</span>.</li>
+<li><span class="math-inline">R = 150\,000 - 0.04\cdot800^2 = 150\,000 - 25\,600 = 124\,400 &gt; 0</span> → <strong>corner</strong>.</li>
+<li>Eigenvalues: 300 and 500 (both large).</li>
+</ul>
+<p>Edge case: <span class="math-inline">M = \begin{bmatrix}900&amp;0\\0&amp;0\end{bmatrix}</span>: <span class="math-inline">\det = 0</span>, trace <span class="math-inline">= 900</span>, <span class="math-inline">R = -0.04\cdot 810\,000 = -32\,400 &lt; 0</span> → <strong>edge</strong>.</p>
+</div>
+<div class="callout callout-why"><div class="callout-title">Why are corners good features and lines not? (slide 20)</div>
+<p>Along a line every patch looks the same, so a patch on a line can slide along it without changing: its position along the line is <strong>ambiguous</strong>. That is the <a class="term" href="10-visual-odometry-slam.html#term-aperture-problem" data-term="aperture problem">aperture problem</a> again. A corner changes whichever way you move, so it can be localised in both x and y.</p>
+</div>
+<div class="recipe-link"><a href="code-02-edges-features-flow.html#r-harris-corners"><span class="rl-kind">Code</span><span class="rl-title">Harris corner detector by hand (structure tensor M, eigenvalues, R) and with OpenCV</span><code>harris_corners.py</code><span class="rl-go">→</span></a></div>
+<h3 id="scale-space-and-difference-of-gaussians">Scale space and Difference of Gaussians <a class="header-anchor" href="#scale-space-and-difference-of-gaussians">#</a></h3>
+<div class="callout callout-term" id="term-scale-space"><div class="callout-title"><a href="#term-scale-space">Scale space</a><span class="aliases">also: scale-space, octave, octaves</span></div>
+<p>Slides 23–24 (Lindeberg). Corners are not very descriptive on their own (a roof and your desk both have corners), and a corner seen twice as large is not found by a fixed-size detector. A <strong>scale-space</strong> detector builds a stack of images with increasing Gaussian blur <span class="math-inline">\sigma, k\sigma, k^2\sigma, \ldots</span> (one <strong>octave</strong>); then halves the image size and repeats (the next octave). It searches the response across all blur levels and keeps the <strong>scale where the point is strongest</strong>. The same physical feature can then be found again after resizing, and its scale is known.</p>
+</div>
+<div class="callout callout-term" id="term-difference-of-gaussians"><div class="callout-title"><a href="#term-difference-of-gaussians">Difference of Gaussians</a><span class="aliases">also: DoG</span></div>
+<p>Subtracting two neighbouring blur levels of the scale space: <span class="math-inline">D(x, y, \sigma) = L(x, y, k\sigma) - L(x, y, \sigma)</span>, where <span class="math-inline">L = G_\sigma * I</span> (slide 26). DoG is a cheap approximation of the scale-normalised <a class="term" href="02-edges-features-flow.html#term-laplacian-of-gaussian" data-term="laplacian of gaussian">Laplacian of Gaussian</a>: it responds strongly to <strong>blobs</strong> and corners of the matching size. SIFT detects keypoints as <strong>extrema</strong> (maxima or minima) of the DoG over space <strong>and</strong> scale.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-24.png" alt="Slide 24: octaves with different blur levels." loading="lazy"><figcaption>Slide 24: octaves with different blur levels. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-24">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 24</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-26.png" alt="Slide 26: difference of Gaussians." loading="lazy"><figcaption>Slide 26: difference of Gaussians. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-26">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 26</a></figcaption></figure></p>
+<div class="callout callout-exam"><div class="callout-title">Slide 25 quiz: the same corner now appears twice as large</div>
+<p>→ <strong>B: a scale-space detector is needed.</strong> Harris at the original scale uses a fixed window and may miss it; scale space searches all blur levels and returns the point at its new size.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-25.png" alt="Slide 25." loading="lazy"><figcaption>Slide 25. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-25">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 25</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-23.png" alt="Slide 23: scale-space theory." loading="lazy"><figcaption>Slide 23: scale-space theory. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-23">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 23</a></figcaption></figure></p>
+<h3 id="sift">SIFT <a class="header-anchor" href="#sift">#</a></h3>
+<div class="callout callout-term" id="term-sift"><div class="callout-title"><a href="#term-sift">SIFT</a><span class="aliases">also: scale invariant feature transform</span></div>
+<p>Lowe (2004), &quot;the mother of features&quot; (slide 27, &gt;76 000 citations). It does <strong>detection, description and matching</strong> (slide 28), and is robust to changes in <strong>translation, scale, rotation, 3D viewpoint (moderate) and illumination</strong>.</p>
+<ul>
+<li><strong>Detection</strong> (slide 29): DoG on scale space; keep only points that are the max or min of their neighbourhood (26 neighbours: 8 in the same level, 9 above, 9 below); all octaves are searched (slide: groups of 3, 2 sets of points per octave, 4 octaves → 8 sets of points).</li>
+<li><strong>Orientation</strong> (slide 30): from gradients of the blurred image <span class="math-inline">L</span>, with magnitude <span class="math-inline">m(x,y) = \sqrt{(L(x+1,y)-L(x-1,y))^2 + (L(x,y+1)-L(x,y-1))^2}</span> and angle <span class="math-inline">\theta(x,y) = \tan^{-1}\frac{L(x,y+1)-L(x,y-1)}{L(x+1,y)-L(x-1,y)}</span>. Build a histogram of orientations with <strong>36 bins (every 10°)</strong>; the peak is the keypoint's orientation (other peaks above 80% give extra keypoints). Measuring the patch relative to this angle makes SIFT <strong>rotation invariant</strong>.</li>
+<li><strong>Descriptor / fingerprint</strong> (slide 31): take a <strong>16×16</strong> area around the keypoint, split it into <strong>4×4 cells</strong> of 4×4 pixels, make an <strong>8-bin</strong> orientation histogram per cell: <span class="math-inline">4\cdot4\cdot8 = </span> <strong>128 values</strong>. Values are weighted by a Gaussian for proximity to the centre, then normalised (illumination robustness).</li>
+<li><strong>Matching</strong> (slides 32–33): Euclidean (L2) distance between 128-D vectors, <span class="math-inline">d(p, q) = \sqrt{\sum_i (p_i - q_i)^2}</span>; all-to-all comparison is expensive (≈1000 features × 1000 × 128), so Lowe used <strong><a class="term" href="06-point-cloud-registration.html#term-k-d-tree" data-term="k-d tree">kd-trees</a></strong>.</li>
+</ul>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-30.png" alt="Slide 30: orientation from a 36-bin histogram." loading="lazy"><figcaption>Slide 30: orientation from a 36-bin histogram. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-30">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 30</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-31.png" alt="Slide 31: the 128-value fingerprint." loading="lazy"><figcaption>Slide 31: the 128-value fingerprint. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-31">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 31</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-32.png" alt="Slide 32: all-to-all Euclidean matching." loading="lazy"><figcaption>Slide 32: all-to-all Euclidean matching. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-32">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 32</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-33.png" alt="Slide 33: kd-trees for matching." loading="lazy"><figcaption>Slide 33: kd-trees for matching. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-33">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 33</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: SIFT numbers</div>
+<ul>
+<li>Orientation bins: 360° / 36 = <strong>10° each</strong>. A gradient at 47° falls in bin 4 (40°–50°, counting from 0).</li>
+<li>Descriptor length: 16×16 pixels → 4×4 cells → 16 cells × 8 bins = <strong>128</strong>.</li>
+<li>Brute-force matching: 1000 × 1000 pairs × 128 differences = 128 million subtractions per image pair.</li>
+</ul>
+</div>
+<div class="callout callout-steps"><div class="callout-title">kd-tree (slide 33)</div>
+<p><strong>Build:</strong> split the set of descriptors in half along one dimension (e.g. at the median), then split each half again along another dimension, and so on.
+<strong>Search:</strong> start at the root; at each node ask &quot;is my query on side 1 or side 2?&quot; and go down that branch; continue until you reach a leaf (a feature). (Exact search also backtracks to check neighbouring cells; approximate search, as in FLANN, stops early.)</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-29.png" alt="Slides 27–29: SIFT detection, description, matching." loading="lazy"><figcaption>Slides 27–29: SIFT detection, description, matching. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-29">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 29</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-27.png" alt="Slide 27." loading="lazy"><figcaption>Slide 27. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-27">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 27</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-28.png" alt="Slide 28." loading="lazy"><figcaption>Slide 28. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-28">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 28</a></figcaption></figure></p>
+<h3 id="other-features-orb-and-friends">Other features: ORB and friends <a class="header-anchor" href="#other-features-orb-and-friends">#</a></h3>
+<div class="callout callout-term" id="term-orb"><div class="callout-title"><a href="#term-orb">ORB</a><span class="aliases">also: oriented FAST and rotated BRIEF, BRIEF, FAST</span></div>
+<p>A fast free alternative to SIFT: <strong>FAST</strong> corner detection (a pixel is a corner if a contiguous arc of pixels on a circle around it are all brighter or darker) plus an orientation, plus <strong>rotated BRIEF</strong>: a <strong>binary</strong> descriptor of 256 bits, each bit the result of one brightness comparison between two pixels in the patch. Compare binary descriptors with the <strong><a class="term" href="02-edges-features-flow.html#term-hamming-distance" data-term="hamming distance">Hamming distance</a></strong>, not L2. <code>cv2.ORB_create(nfeatures)</code>; the descriptor array is <code>uint8</code> of shape (N, 32) (32 bytes = 256 bits).</p>
+</div>
+<div class="callout callout-term" id="term-hamming-distance"><div class="callout-title"><a href="#term-hamming-distance">Hamming distance</a></div>
+<p>The number of bit positions in which two binary strings differ. Example: <code>10110</code> vs <code>10011</code> differ in 2 positions → distance 2. Used for binary descriptors (ORB, BRIEF, BRISK, FREAK): <code>cv2.BFMatcher(cv2.NORM_HAMMING)</code>. It is computed with XOR + bit count, which is much faster than L2.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Use the right distance</div>
+<p>SIFT/SURF → <code>cv2.NORM_L2</code>. ORB/BRISK/BRIEF → <code>cv2.NORM_HAMMING</code>. The Week 2 exercise used <code>cv2.BFMatcher()</code> (default L2) for ORB too; it runs but compares bytes as numbers, which is wrong in principle and gives worse matches.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-34.png" alt="Slide 34: many features (SIFT, SURF, BRISK, FREAK, MSER, ORB, patches)." loading="lazy"><figcaption>Slide 34: many features (SIFT, SURF, BRISK, FREAK, MSER, ORB, patches). — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-34">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 34</a></figcaption></figure></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Detector</th>
+<th>Descriptor</th>
+<th>Size</th>
+<th>Distance</th>
+<th>Invariant to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SIFT</td>
+<td>DoG extrema</td>
+<td>gradient histograms</td>
+<td>128 floats</td>
+<td>L2</td>
+<td>scale, rotation, illumination, some viewpoint</td>
+</tr>
+<tr>
+<td>SURF</td>
+<td>Hessian (box filters)</td>
+<td>Haar responses</td>
+<td>64 floats</td>
+<td>L2</td>
+<td>scale, rotation; faster than SIFT</td>
+</tr>
+<tr>
+<td>ORB</td>
+<td>FAST + orientation</td>
+<td>rotated BRIEF</td>
+<td>256 bits</td>
+<td>Hamming</td>
+<td>rotation; scale via a pyramid; very fast</td>
+</tr>
+<tr>
+<td>BRISK / FREAK</td>
+<td>FAST-like</td>
+<td>binary sampling patterns</td>
+<td>512 bits</td>
+<td>Hamming</td>
+<td>rotation, scale</td>
+</tr>
+<tr>
+<td>MSER</td>
+<td>stable intensity regions (blobs)</td>
+<td>(region, not a descriptor)</td>
+<td>–</td>
+<td>–</td>
+<td>affine changes</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="matching-and-rejecting-bad-matches">Matching and rejecting bad matches <a class="header-anchor" href="#matching-and-rejecting-bad-matches">#</a></h3>
+<div class="callout callout-term" id="term-ratio-test"><div class="callout-title"><a href="#term-ratio-test">Ratio test</a><span class="aliases">also: Lowe&#x27;s ratio test, Lowe ratio</span></div>
+<p>For each query descriptor, find its <strong>two</strong> nearest neighbours with distances <span class="math-inline">d_1 \le d_2</span>. Accept the best match only if <span class="math-inline">d_1 &lt; r\cdot d_2</span> with <span class="math-inline">r \approx 0.7</span>–<span class="math-inline">0.8</span> (Lowe: 0.8; OpenCV tutorials: 0.75). If the best is <strong>not clearly better than the second best</strong>, the feature is ambiguous (e.g. a repeated pattern) and is rejected (slide 35). In OpenCV: <code>knnMatch(des1, des2, k=2)</code> and then filter the pairs.</p>
+</div>
+<div class="callout callout-term" id="term-cross-check"><div class="callout-title"><a href="#term-cross-check">Cross-check</a><span class="aliases">also: mutual check, crossCheck</span></div>
+<p>Keep a match <span class="math-inline">(i, j)</span> only if <span class="math-inline">j</span> is <span class="math-inline">i</span>'s best match <strong>and</strong> <span class="math-inline">i</span> is <span class="math-inline">j</span>'s best match (&quot;agreement in both directions&quot;, slide 35). <code>cv2.BFMatcher(norm, crossCheck=True).match(des1, des2)</code>. (Cannot be combined with <code>knnMatch(k=2)</code> in OpenCV.)</p>
+</div>
+<div class="callout callout-term" id="term-homography"><div class="callout-title"><a href="#term-homography">Homography</a><span class="aliases">also: findHomography</span></div>
+<p>A 3×3 matrix <span class="math-inline">H</span> (8 degrees of freedom, defined up to scale) mapping points of one image to another: <span class="math-inline">\lambda[x&#x27;\ y&#x27;\ 1]^\top = H[x\ y\ 1]^\top</span>. It is the exact relationship when the scene is a <strong>plane</strong> or when the camera only <strong>rotates</strong>. Needs <strong>4</strong> point pairs minimum. <code>H, mask = cv2.findHomography(src, dst, cv2.RANSAC, thresh_px)</code>; <code>mask</code> marks the inliers (<code>mask.sum()</code> = number of inliers).</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ef_ratio_test.png" alt="Ratio test: keep the match when the best is clearly better than the runner-up." loading="lazy"><figcaption>Ratio test: keep the match when the best is clearly better than the runner-up.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-35.png" alt="Slide 35: candidate → ratio check → mutual check → geometry." loading="lazy"><figcaption>Slide 35: candidate → ratio check → mutual check → geometry. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-35">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 35</a></figcaption></figure></p>
+<div class="callout callout-steps"><div class="callout-title">The matching chain (slide 35)</div>
+<ol>
+<li><strong>Candidate</strong>: find the nearest descriptors (brute force or kd-tree / FLANN).</li>
+<li><strong>Ratio check</strong>: reject ambiguous ones, <span class="math-inline">d_1 &lt; 0.75\,d_2</span>.</li>
+<li><strong>Mutual check</strong>: require agreement in both directions.</li>
+<li><strong>Geometry</strong>: fit a model (homography, fundamental / essential matrix) with <a class="term" href="06-point-cloud-registration.html#term-ransac" data-term="ransac">RANSAC</a> and <strong>count the inliers</strong>.</li>
+</ol>
+<p>Report: tentative matches, inlier count, inlier ratio and visual plausibility (slide 66).</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">queryIdx and trainIdx</div>
+<p><code>m.queryIdx</code> indexes the keypoints of the <strong>first</strong> argument of <code>match(des1, des2)</code>; <code>m.trainIdx</code> indexes the <strong>second</strong>. Swap them and every coordinate is wrong. <code>m.distance</code> is the descriptor distance (smaller = more similar). Sort with <code>sorted(matches, key=lambda m: m.distance)</code>.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: ratio test</div>
+<p>Query A: <span class="math-inline">d_1 = 120</span>, <span class="math-inline">d_2 = 300</span> → <span class="math-inline">120/300 = 0.40 &lt; 0.75</span> → keep. Query B: <span class="math-inline">d_1 = 210</span>, <span class="math-inline">d_2 = 240</span> → <span class="math-inline">0.875</span> → reject. Query C: <span class="math-inline">d_1 = 50</span>, <span class="math-inline">d_2 = 60</span> → <span class="math-inline">0.83</span> → reject, even though 50 is a small distance: what matters is how distinctive it is.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-36.png" alt="Slide 36: applications of features." loading="lazy"><figcaption>Slide 36: applications of features. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-36">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 36</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-37.png" alt="Slide 37: what did we learn?" loading="lazy"><figcaption>Slide 37: what did we learn? — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-37">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 37</a></figcaption></figure></p>
+<h3 id="recipe-detect-describe-match-verify">Recipe: detect, describe, match, verify <a class="header-anchor" href="#recipe-detect-describe-match-verify">#</a></h3>
+<div class="recipe-link"><a href="code-02-edges-features-flow.html#r-feature-matching"><span class="rl-kind">Code</span><span class="rl-title">detect + describe + match features (SIFT or ORB), ratio test, cross-check, RANSAC homography</span><code>feature_matching.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="optical-flow-slides-38-39">Optical flow (slides 38–39) <a class="header-anchor" href="#optical-flow-slides-38-39">#</a></h2>
+<p><a class="term" href="10-visual-odometry-slam.html#term-optical-flow" data-term="optical flow">Optical flow</a> is the <strong>apparent motion of objects due to the relative motion of the observer and the objects</strong> (slide 39). The full theory (<a class="term" href="10-visual-odometry-slam.html#term-brightness-constancy" data-term="brightness constancy">brightness constancy</a>, the equation <span class="math-inline">I_xu + I_yv + I_t = 0</span>, the 25-equation <a class="term" href="10-visual-odometry-slam.html#term-lucas-kanade" data-term="lucas-kanade">Lucas-Kanade</a> system, the <a class="term" href="10-visual-odometry-slam.html#term-aperture-problem" data-term="aperture problem">aperture problem</a>) is in <a href="10-visual-odometry-slam.html#tracking-features-between-frames-slides-9-12">chapter 10</a>; the Week 2 slide adds:</p>
+<div class="callout callout-term" id="term-sparse-optical-flow"><div class="callout-title"><a href="#term-sparse-optical-flow">Sparse optical flow</a><span class="aliases">also: sparse flow</span></div>
+<p>Flow computed only at <strong>selected points</strong> (usually corners from <a class="term" href="02-edges-features-flow.html#term-shi-tomasi" data-term="shi-tomasi">Shi-Tomasi</a>). Original Lucas-Kanade: assume the displacement is <strong>small and bounded</strong> and <strong>homogeneous</strong> (constant inside the window), form the normal equations for all pixels in the window, and solve by linear least squares (slide 39). <code>p1, status, err = cv2.calcOpticalFlowPyrLK(img1, img2, p0, None, winSize=(21,21), maxLevel=3)</code>. <code>status[i] == 1</code> means point i was found; <strong>drop the others</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-dense-optical-flow"><div class="callout-title"><a href="#term-dense-optical-flow">Dense optical flow</a><span class="aliases">also: Farneback, Gunnar Farneback, calcOpticalFlowFarneback</span></div>
+<p>Flow for <strong>every pixel</strong>. Farnebäck approximates each neighbourhood by a quadratic polynomial and estimates the displacement from how the polynomial moves, on an image <strong>pyramid</strong> (slide 39). <code>flow = cv2.calcOpticalFlowFarneback(f1, f2, None, 0.5, 3, 15, 3, 5, 1.2, 0)</code> returns an (H, W, 2) array: <code>flow[y, x] = (dx, dy)</code>. Use <code>cv2.cartToPolar(flow[...,0], flow[...,1])</code> for magnitude and angle.</p>
+</div>
+<div class="callout callout-term" id="term-image-pyramid"><div class="callout-title"><a href="#term-image-pyramid">Image pyramid</a><span class="aliases">also: pyramid</span></div>
+<p>The image repeatedly downsampled by 2 (level 0 = full size). Large motions become small at coarse levels, so LK solves at the top level and refines going down (<code>maxLevel=3</code> = 4 levels). Fixes LK's small-motion assumption.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ef_aperture.png" alt="The aperture problem: through a small window, only the motion across the edge can be measured." loading="lazy"><figcaption>The aperture problem: through a small window, only the motion across the edge can be measured.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-39.png" alt="Slide 39: sparse (Lucas-Kanade) vs dense (Farneback)." loading="lazy"><figcaption>Slide 39: sparse (Lucas-Kanade) vs dense (Farneback). — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-39">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 39</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: Lucas-Kanade by hand (5 pixels)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>pixel</th>
+<th><span class="math-inline">I_x</span></th>
+<th><span class="math-inline">I_y</span></th>
+<th><span class="math-inline">I_t</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>−1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>−2.5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+<td>2</td>
+<td>−1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>1</td>
+<td>−1.5</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>1</td>
+<td>−3.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each pixel gives one equation <span class="math-inline">I_x u + I_y v = -I_t</span>, so <span class="math-inline">A</span> has rows <span class="math-inline">[I_x\ I_y]</span> and <span class="math-inline">b = -I_t</span>.</p>
+<ul>
+<li><span class="math-inline">A^\top A = \begin{bmatrix}\sum I_x^2 &amp; \sum I_xI_y\\ \sum I_xI_y &amp; \sum I_y^2\end{bmatrix} = \begin{bmatrix}15 &amp; 6\\ 6 &amp; 7\end{bmatrix}</span></li>
+<li><span class="math-inline">A^\top b = -\begin{bmatrix}\sum I_xI_t\\ \sum I_yI_t\end{bmatrix} = \begin{bmatrix}1 + 5 + 0 + 1.5 + 10.5\\ 0 + 2.5 + 2 + 1.5 + 3.5\end{bmatrix} = \begin{bmatrix}18\\ 9.5\end{bmatrix}</span></li>
+<li>2×2 inverse: <span class="math-inline">\det = 15\cdot7 - 6\cdot6 = 69</span>; <span class="math-inline">u = (7\cdot18 - 6\cdot9.5)/69 = 69/69 = 1</span>; <span class="math-inline">v = (15\cdot9.5 - 6\cdot18)/69 = 34.5/69 = 0.5</span>.</li>
+<li><strong><span class="math-inline">(u, v) = (1, 0.5)</span></strong>. Check pixel 2: <span class="math-inline">2\cdot1 + 1\cdot0.5 - 2.5 = 0</span> ✓. Both eigenvalues of <span class="math-inline">A^\top A</span> (3.8 and 18.2) are well above 0, so the window is not an edge and the solution is stable.</li>
+</ul>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Flow direction and sign</div>
+<p>Displacement = <strong>new − old</strong> position. Image y grows <strong>downward</strong>, so a negative <span class="math-inline">dy</span> means the point moved <strong>up</strong>. The Week 2 exercise draws only points that moved more than 10 pixels: compute the length <span class="math-inline">\sqrt{dx^2 + dy^2}</span> first, then threshold.</p>
+</div>
+<h3 id="recipe-lucas-kanade-by-hand-sparse-and-dense-flow">Recipe: Lucas-Kanade by hand, sparse and dense flow <a class="header-anchor" href="#recipe-lucas-kanade-by-hand-sparse-and-dense-flow">#</a></h3>
+<div class="recipe-link"><a href="code-02-edges-features-flow.html#r-optical-flow-lk"><span class="rl-kind">Code</span><span class="rl-title">optical flow. Lucas-Kanade BY HAND for one window, then sparse LK and dense Farneback in OpenCV</span><code>optical_flow_lk.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="learned-features-and-matching-slides-56-68">Learned features and matching (slides 56–68) <a class="header-anchor" href="#learned-features-and-matching-slides-56-68">#</a></h2>
+<p>The learned methods replace one block of the classical pipeline each, but <strong>geometry still verifies</strong> the result (slide 65: &quot;learning proposes, geometry verifies&quot;).</p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-57.png" alt="Slide 57: classical pipeline vs learning-based pipeline." loading="lazy"><figcaption>Slide 57: classical pipeline vs learning-based pipeline. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-57">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 57</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-learned-edge-detector"><div class="callout-title"><a href="#term-learned-edge-detector">Learned edge detector</a><span class="aliases">also: learned edges, learned boundaries</span></div>
+<p>A network trained to output a <strong>boundary probability per pixel</strong> (slide 58). Training decides which image structures matter, and multi-scale features can <strong>suppress texture edges</strong> that Canny would report. Needs training data, compute depends on the model, and performance can change under <strong>domain shift</strong> (new sensor or scene), so validate on the target sensor (slide 59).</p>
+</div>
+<div class="callout callout-term" id="term-superpoint"><div class="callout-title"><a href="#term-superpoint">SuperPoint</a></div>
+<p>One network that predicts <strong>both keypoints and descriptors</strong> from the full image (slide 60): a keypoint score map and a descriptor map. Training: (1) <strong>synthetic pre-training</strong> on simple shapes with unambiguous corner labels; (2) <strong>homographic adaptation</strong>: warp real images with random homographies and require keypoints to be repeatable, which creates labels without manual annotation; (3) joint prediction. Same objective as SIFT: repeatable locations and discriminative descriptors.</p>
+</div>
+<div class="callout callout-term" id="term-homographic-adaptation"><div class="callout-title"><a href="#term-homographic-adaptation">Homographic adaptation</a></div>
+<p>Self-supervised labelling for SuperPoint: apply many random homographies to an unlabelled image, detect on each warped copy, warp the detections back and aggregate them. Points found consistently become the training targets (repeatability without manual labels).</p>
+</div>
+<div class="callout callout-term" id="term-lightglue"><div class="callout-title"><a href="#term-lightglue">LightGlue</a></div>
+<p>A learned <strong>matcher</strong> (slide 61) that replaces nearest-neighbour matching plus hand-tuned filtering (ratio test). Input: two sets of keypoints and descriptors. <strong>Self-attention</strong> adds context within each image; <strong>cross-attention</strong> exchanges information between the images; it predicts correspondences <strong>and which points have no match</strong>. <strong>Adaptive computation</strong> stops early on easy image pairs. It can match SIFT or learned features (e.g. SuperPoint).</p>
+</div>
+<div class="callout callout-term" id="term-self-attention"><div class="callout-title"><a href="#term-self-attention">Self-attention</a><span class="aliases">also: cross-attention, attention</span></div>
+<p>Transformer operations. <strong>Self-attention</strong>: every feature updates itself using all other features <strong>in the same image</strong> (context). <strong>Cross-attention</strong>: every feature updates itself using the features <strong>of the other image</strong> (where might my match be?).</p>
+</div>
+<div class="callout callout-term" id="term-loftr"><div class="callout-title"><a href="#term-loftr">LoFTR</a><span class="aliases">also: detector-free matching</span></div>
+<p>Detector-free local feature matching with transformers (slide 62). Instead of &quot;detect, describe, then match&quot;, it <strong>matches coarsely on dense feature maps, then refines</strong>, using self- and cross-attention. It finds correspondences where explicit detectors struggle: <strong>low texture, repeated patterns, difficult viewpoint change</strong>. Typical failure: occlusion or weak calibration (slide 67).</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Learned methods: what goes in, what comes out</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Input</th>
+<th>Output</th>
+<th>Replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SuperPoint</strong></td>
+<td>one <strong>image</strong></td>
+<td>keypoints <strong>+</strong> descriptors</td>
+<td>the detector and descriptor (Harris/SIFT)</td>
+</tr>
+<tr>
+<td><strong>LightGlue</strong></td>
+<td>two <strong>sets of keypoints + descriptors</strong> (from SuperPoint <strong>or SIFT</strong>, or others)</td>
+<td>matches <strong>+ which points have no match</strong></td>
+<td>nearest neighbour + ratio test</td>
+</tr>
+<tr>
+<td><strong>LoFTR</strong></td>
+<td>two <strong>images</strong> (no keypoints, no detector)</td>
+<td>matches, coarse → fine on dense feature maps</td>
+<td>detector + descriptor + matcher together</td>
+</tr>
+<tr>
+<td><strong>RAFT</strong></td>
+<td>two <strong>images</strong></td>
+<td>a <strong>dense</strong> flow vector for every pixel</td>
+<td>Lucas–Kanade / Farneback</td>
+</tr>
+</tbody>
+</table></div>
+<p>Quick test: &quot;already have SIFT keypoints and descriptors, want matches&quot; → <strong>LightGlue</strong>. &quot;No keypoints, give me matches from the raw images&quot; → <strong>LoFTR</strong>. &quot;Need keypoints and descriptors&quot; → <strong>SuperPoint</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-raft"><div class="callout-title"><a href="#term-raft">RAFT</a></div>
+<p>Recurrent All-pairs Field Transforms: <strong>learned dense optical flow</strong> (slide 63). Extract a feature vector for every pixel, compare <strong>all pairs</strong> of feature locations, store the similarities in <strong>correlation volumes</strong>, and <strong>iteratively refine</strong> one dense flow field. Lucas-Kanade starts from brightness constancy and small motion; RAFT learns features and motion priors from data. Typical failure: large motion or unseen imagery.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-58.png" alt="Slide 58: fixed vs learned edge detection." loading="lazy"><figcaption>Slide 58: fixed vs learned edge detection. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-58">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 58</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-59.png" alt="Slide 59: Canny vs learned detector." loading="lazy"><figcaption>Slide 59: Canny vs learned detector. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-59">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 59</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-60.png" alt="Slide 60: SuperPoint." loading="lazy"><figcaption>Slide 60: SuperPoint. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-60">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 60</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-61.png" alt="Slide 61: LightGlue." loading="lazy"><figcaption>Slide 61: LightGlue. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-61">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 61</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-62.png" alt="Slide 62: LoFTR." loading="lazy"><figcaption>Slide 62: LoFTR. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-62">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 62</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-63.png" alt="Slide 63: RAFT." loading="lazy"><figcaption>Slide 63: RAFT. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-63">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 63</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-64.png" alt="Slide 64: sparse, detector-free and dense correspondence." loading="lazy"><figcaption>Slide 64: sparse, detector-free and dense correspondence. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-64">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 64</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-65.png" alt="Slide 65: learning proposes, geometry verifies." loading="lazy"><figcaption>Slide 65: learning proposes, geometry verifies. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-65">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 65</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-66.png" alt="Slide 66: exercise, choose and defend a pipeline." loading="lazy"><figcaption>Slide 66: exercise, choose and defend a pipeline. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-66">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 66</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-67.png" alt="Slide 67: method selection and failure modes." loading="lazy"><figcaption>Slide 67: method selection and failure modes. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-67">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 67</a></figcaption></figure></p>
+<div class="callout callout-exam"><div class="callout-title">Canny vs learned edge detector (slide 59)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Canny</th>
+<th>Learned detector</th>
+<th>Teaching point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training data</td>
+<td>none</td>
+<td>usually required</td>
+<td>classical methods start immediately</td>
+</tr>
+<tr>
+<td>Semantic boundaries</td>
+<td>limited</td>
+<td>often stronger</td>
+<td>learning can suppress texture edges</td>
+</tr>
+<tr>
+<td>Domain shift</td>
+<td>predictable parameters</td>
+<td>performance may change</td>
+<td>validate on the target sensor</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>low</td>
+<td>model dependent</td>
+<td>Canny remains useful on constrained systems</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Sparse vs detector-free vs dense (slide 64)</div>
+<ul>
+<li><strong>Sparse keypoints</strong> (SuperPoint + LightGlue): selected locations; efficient for pose and mapping.</li>
+<li><strong>Detector-free</strong> (LoFTR): correspondences without a separate detector; useful in weakly textured scenes.</li>
+<li><strong>Dense optical flow</strong> (RAFT): a displacement for nearly every pixel; useful for motion and temporal propagation.</li>
+</ul>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Method selection and typical failures (slide 67)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Classical</th>
+<th>Learned</th>
+<th>Geometry check</th>
+<th>Typical failure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Object boundaries</td>
+<td>Canny</td>
+<td>learned edge detector</td>
+<td>contour or shape model</td>
+<td>texture, blur, domain shift</td>
+</tr>
+<tr>
+<td>Sparse keypoints</td>
+<td>Harris and SIFT</td>
+<td>SuperPoint</td>
+<td>repeatability across views</td>
+<td>low texture or large viewpoint change</td>
+</tr>
+<tr>
+<td>Sparse matching</td>
+<td>nearest neighbour + ratio test</td>
+<td>LightGlue</td>
+<td>epipolar model with RANSAC</td>
+<td>repeated patterns</td>
+</tr>
+<tr>
+<td>Detector-free matching</td>
+<td>dense descriptor search</td>
+<td>LoFTR</td>
+<td>epipolar model with RANSAC</td>
+<td>occlusion or weak calibration</td>
+</tr>
+<tr>
+<td>Dense motion</td>
+<td>variational optical flow</td>
+<td>RAFT</td>
+<td>temporal or scene constraints</td>
+<td>large motion or unseen imagery</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-trap"><div class="callout-title">A learned matcher&#x27;s confidence is not a geometric check</div>
+<p>LightGlue and LoFTR output <strong>candidate matches with confidence scores</strong>. A high confidence means the <strong>appearance</strong> looks alike, not that the match agrees with the camera geometry. On <strong>repeated patterns</strong> (facades, fences, tiles), a wrong repetition can look exactly as good. Note the &quot;Geometry check&quot; column above: every learned matcher is <strong>still followed by a robust model fit</strong> (RANSAC on F, E or a homography), and only the <strong>inliers</strong> of that model count as verified.</p>
+<ul>
+<li>Wrong fix: raise the confidence threshold and treat the survivors as inliers. Confidence ≠ geometry.</li>
+<li>Wrong fix: switch to a different learned matcher and trust its output directly. It still needs the geometry check.</li>
+<li>Right fix: fit the two-view model robustly (RANSAC) and keep the consistent subset.</li>
+</ul>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-68.png" alt="Slide 68: learning summary." loading="lazy"><figcaption>Slide 68: learning summary. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-68">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 68</a></figcaption></figure></p>
+<hr />
+<h2 id="theory-checklist">Theory checklist <a class="header-anchor" href="#theory-checklist">#</a></h2>
+<ul>
+<li>[ ] Edge = sharp intensity change = extremum of the first derivative = zero crossing of the second.</li>
+<li>[ ] Gradient <span class="math-inline">[\partial f/\partial x, \partial f/\partial y]</span> points across the edge, dark → bright; magnitude <span class="math-inline">\sqrt{g_x^2+g_y^2}</span>, orientation <span class="math-inline">\tan^{-1}(g_y/g_x)</span>.</li>
+<li>[ ] Sobel kernels by heart; Prewitt (1,1,1), Scharr (3,10,3), Roberts (2×2 diagonal).</li>
+<li>[ ] Derivatives amplify noise → smooth first. LoG: edges at zero crossings.</li>
+<li>[ ] Canny: smoothing → gradient → non-maximum suppression → double threshold → hysteresis. Lower thresholds → more edges and noise.</li>
+<li>[ ] Detection (repeatable points) → description (fingerprint) → matching (correspondences).</li>
+<li>[ ] Harris: structure tensor <span class="math-inline">M</span>; flat / edge / corner from eigenvalues; <span class="math-inline">R = \det M - k\,\mathrm{tr}(M)^2</span>; rotation invariant, <strong>not</strong> scale invariant. Shi-Tomasi = min eigenvalue.</li>
+<li>[ ] Scale space: octaves and blur levels; pick the scale where the response is strongest. DoG ≈ LoG.</li>
+<li>[ ] SIFT: DoG extrema; 36-bin orientation histogram (10°); 16×16 → 4×4 cells × 8 bins = 128; L2; kd-tree. Invariant to translation, scale, rotation, illumination, moderate viewpoint.</li>
+<li>[ ] ORB: FAST + rotated BRIEF, binary, Hamming.</li>
+<li>[ ] Matching chain: candidate → ratio test → mutual check → RANSAC geometry.</li>
+<li>[ ] Sparse LK (small, constant motion in a window; least squares) vs dense Farneback (pyramid; every pixel). Aperture problem.</li>
+<li>[ ] SuperPoint (keypoints + descriptors; homographic adaptation), LightGlue (attention matcher), LoFTR (detector-free), RAFT (dense flow, correlation volumes). Learning proposes, geometry verifies.</li>
+</ul>
+<nav class="prevnext"><a class="prev" href="01-image-processing.html"><span>← Previous</span>01 · Image processing</a><a class="next" href="03-robust-fitting.html"><span>Next →</span>03 · Robust fitting</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#edges">Edges</a></li><li class="toc-l3"><a href="#sobel-and-the-other-derivative-kernels">Sobel and the other derivative kernels</a></li><li class="toc-l3"><a href="#smoothing-first-noise-and-the-laplacian-of-gaussian">Smoothing first: noise and the Laplacian of Gaussian</a></li><li class="toc-l3"><a href="#canny">Canny</a></li><li class="toc-l2"><a href="#features-detection-description-matching">Features: detection, description, matching</a></li><li class="toc-l3"><a href="#harris-corners">Harris corners</a></li><li class="toc-l3"><a href="#scale-space-and-difference-of-gaussians">Scale space and Difference of Gaussians</a></li><li class="toc-l3"><a href="#sift">SIFT</a></li><li class="toc-l3"><a href="#other-features-orb-and-friends">Other features: ORB and friends</a></li><li class="toc-l3"><a href="#matching-and-rejecting-bad-matches">Matching and rejecting bad matches</a></li><li class="toc-l3"><a href="#recipe-detect-describe-match-verify">Recipe: detect, describe, match, verify</a></li><li class="toc-l2"><a href="#optical-flow-slides-38-39">Optical flow (slides 38–39)</a></li><li class="toc-l3"><a href="#recipe-lucas-kanade-by-hand-sparse-and-dense-flow">Recipe: Lucas-Kanade by hand, sparse and dense flow</a></li><li class="toc-l2"><a href="#learned-features-and-matching-slides-56-68">Learned features and matching (slides 56–68)</a></li><li class="toc-l2"><a href="#theory-checklist">Theory checklist</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

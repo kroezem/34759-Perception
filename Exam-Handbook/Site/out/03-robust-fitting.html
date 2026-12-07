@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Least squares, Hough transform &amp; RANSAC · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="03-robust-fitting">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html" class="active">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Topics</div><h1>Least squares, Hough transform &amp; RANSAC</h1><p class="summary">Week 2, second half (slides 40–55). Fitting a model to data with outliers: least squares (closed form, RSS, vertical vs perpendicular residuals), the Hough transform (polar line form, accumulator, voting, circles), and RANSAC (algorithm, threshold, minimal sample, iteration formula, parameter failure modes), and when to use which.</p><p class="code-pointer"><a href="code-03-robust-fitting.html">⌨ All code for this chapter →</a></p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>This is the fitting part of the Week 2 deck. RANSAC is used again for 3D point clouds (<a href="06-point-cloud-registration.html">chapter 06</a>), homographies (<a href="02-edges-features-flow.html#matching-and-rejecting-bad-matches">chapter 02</a>) and PnP (<a href="10-visual-odometry-slam.html#3d-2d-perspective-n-point-pnp">chapter 10</a>). For numbers, go to <strong><a href="code-03-robust-fitting.html">Which recipe?</a></strong>.</p>
+</div>
+<h2 id="at-a-glance">At a glance <a class="header-anchor" href="#at-a-glance">#</a></h2>
+<p>You have measurements (points, matches) and want the <strong>model</strong> (a line, circle, plane, homography, pose) that explains them. Some measurements are <strong>outliers</strong>: they don't belong to the model at all. Three ways to fit (slide 41):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Idea</th>
+<th>Good when</th>
+<th>Bad when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><a class="term" href="03-robust-fitting.html#term-least-squares" data-term="least squares">Least squares</a></strong></td>
+<td>minimise the sum of squared residuals over <strong>all</strong> points</td>
+<td>no (or very few) outliers; closed form, fast</td>
+<td>any gross outlier: it pulls the fit</td>
+</tr>
+<tr>
+<td><strong><a class="term" href="03-robust-fitting.html#term-hough-transform" data-term="hough transform">Hough transform</a></strong></td>
+<td>every point <strong>votes</strong> for all models it fits; find peaks in the vote grid</td>
+<td>few parameters (≤ 3–4), several instances (many lines), broken edges</td>
+<td>many parameters: the grid grows exponentially</td>
+</tr>
+<tr>
+<td><strong><a class="term" href="06-point-cloud-registration.html#term-ransac" data-term="ransac">RANSAC</a></strong></td>
+<td>fit to random <strong>minimal</strong> samples; keep the model with the most <strong>inliers</strong>; refit</td>
+<td>minimal model easy to fit; high-dimensional models; up to ~50%+ outliers</td>
+<td>very low inlier ratio (iterations explode); several models at once</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-41.png" alt="Slide 41: fitting data to a model, handling outliers." loading="lazy"><figcaption>Slide 41: fitting data to a model, handling outliers. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-41">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 41</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-52.png" alt="Slide 52: Hough vs RANSAC: both search for agreement among measurements that contain outliers." loading="lazy"><figcaption>Slide 52: Hough vs RANSAC: both search for agreement among measurements that contain outliers. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-52">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 52</a></figcaption></figure></p>
+<div class="callout callout-exam"><div class="callout-title">Hough vs RANSAC (slide 52)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Hough transform</th>
+<th>RANSAC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>every measurement <strong>votes in parameter space</strong></td>
+<td>small random samples <strong>generate hypotheses</strong></td>
+</tr>
+<tr>
+<td>strong vote clusters reveal likely models</td>
+<td>an inlier test scores each hypothesis</td>
+</tr>
+<tr>
+<td>useful for a <strong>limited, discretised</strong> model space</td>
+<td>useful when <strong>minimal models are easy to fit</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Least squares assumes most residuals are measurement noise; <strong>outliers violate that assumption</strong>.</p>
+</div>
+<hr />
+<h2 id="least-squares">Least squares <a class="header-anchor" href="#least-squares">#</a></h2>
+<div class="callout callout-term" id="term-least-squares"><div class="callout-title"><a href="#term-least-squares">Least squares</a><span class="aliases">also: least-squares, ordinary least squares, OLS, linear regression</span></div>
+<p>Choose the model parameters that <strong>minimise the sum of squared residuals</strong>. For a line <span class="math-inline">\hat y = \beta_0 + \beta_1 x</span> (slide 43):
+<div class="math-block">\text{RSS} = \sum_{i=1}^n (y_i - \hat y_i)^2 = \sum_{i=1}^n \big(y_i - (\beta_0 + \beta_1x_i)\big)^2</div>
+with the closed-form solution
+<div class="math-block">\beta_1 = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}{\sum_i (x_i - \bar x)^2}, \qquad \beta_0 = \bar y - \beta_1\bar x.</div>
+For more parameters (multiple regression) it becomes the <strong>normal equations</strong> <span class="math-inline">\beta = (X^\top X)^{-1}X^\top y</span>, which needs a matrix inversion and becomes slow for very large data (slide 43). In code: <code>np.polyfit(x, y, 1)</code> (returns slope first!) or <code>np.linalg.lstsq</code>.</p>
+</div>
+<div class="callout callout-term" id="term-rss"><div class="callout-title"><a href="#term-rss">RSS</a><span class="aliases">also: residuals, residual sum of squares</span></div>
+<p>A <strong>residual</strong> is the difference between a measured value and the model's prediction, <span class="math-inline">y_i - \hat y_i</span>. <strong>RSS</strong> is the sum of their squares, the quantity least squares minimises. Squaring makes large residuals dominate: one outlier 10 units off counts as much as 100 points 1 unit off.</p>
+</div>
+<div class="callout callout-term" id="term-total-least-squares"><div class="callout-title"><a href="#term-total-least-squares">Total least squares</a><span class="aliases">also: TLS, orthogonal regression, perpendicular distance</span></div>
+<p>Fitting a line written as <span class="math-inline">ax + by + c = 0</span> (with <span class="math-inline">a^2 + b^2 = 1</span>) by minimising the <strong>perpendicular</strong> distances <span class="math-inline">|ax_i + by_i + c|</span> (slide 42: <span class="math-inline">E = \sum_i (ax_i + by_i + c)^2</span>). It treats x and y symmetrically and can represent <strong>vertical lines</strong> (where <span class="math-inline">y = mx + b</span> fails). Solution: centre the points, take the SVD; the normal <span class="math-inline">(a, b)</span> is the direction of <strong>least</strong> spread, and <span class="math-inline">c = -(a\bar x + b\bar y)</span>.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol on slides 42–43</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">(x_i, y_i)</span></td>
+<td>the <span class="math-inline">i</span>-th observed point, <span class="math-inline">i = 1..n</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\beta_0</span> (or <span class="math-inline">b_0</span>)</td>
+<td>intercept: <span class="math-inline">\hat y</span> at <span class="math-inline">x = 0</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\beta_1</span> (or <span class="math-inline">b_1</span>)</td>
+<td>slope</td>
+</tr>
+<tr>
+<td><span class="math-inline">\hat y_i</span></td>
+<td>the model's prediction at <span class="math-inline">x_i</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\bar x, \bar y</span></td>
+<td>mean of the x values, mean of the y values</td>
+</tr>
+<tr>
+<td><span class="math-inline">a, b, c</span></td>
+<td>implicit line <span class="math-inline">ax + by + c = 0</span>; if <span class="math-inline">a^2 + b^2 = 1</span>, $</td>
+</tr>
+<tr>
+<td><span class="math-inline">E</span></td>
+<td>the total squared error being minimised</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ef_ls_tls_outlier.png" alt="Vertical residuals (OLS) vs perpendicular distances (TLS), and how one outlier drags the least-squares line." loading="lazy"><figcaption>Vertical residuals (OLS) vs perpendicular distances (TLS), and how one outlier drags the least-squares line.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-42.png" alt="Slide 42: point-to-line distance and the error E." loading="lazy"><figcaption>Slide 42: point-to-line distance and the error E. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-42">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 42</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-43.png" alt="Slide 43: RSS and the closed-form slope and intercept." loading="lazy"><figcaption>Slide 43: RSS and the closed-form slope and intercept. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-43">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 43</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: least-squares line by hand</div>
+<p>Points <span class="math-inline">x = [0, 1, 2, 3, 4]</span>, <span class="math-inline">y = [1, 3, 4, 6, 8]</span>.</p>
+<ul>
+<li><span class="math-inline">\bar x = 2</span>, <span class="math-inline">\bar y = 22/5 = 4.4</span>.</li>
+<li><span class="math-inline">x - \bar x = [-2, -1, 0, 1, 2]</span>; <span class="math-inline">y - \bar y = [-3.4, -1.4, -0.4, 1.6, 3.6]</span>.</li>
+<li><span class="math-inline">\sum (x-\bar x)(y-\bar y) = 6.8 + 1.4 + 0 + 1.6 + 7.2 = 17</span>; <span class="math-inline">\sum (x-\bar x)^2 = 4 + 1 + 0 + 1 + 4 = 10</span>.</li>
+<li><span class="math-inline">\beta_1 = 17/10 = 1.7</span>; <span class="math-inline">\beta_0 = 4.4 - 1.7\cdot2 = 1.0</span>. Line: <span class="math-inline">\hat y = 1 + 1.7x</span>.</li>
+<li>Predictions <span class="math-inline">[1, 2.7, 4.4, 6.1, 7.8]</span>; residuals <span class="math-inline">[0, 0.3, -0.4, -0.1, 0.2]</span>; RSS <span class="math-inline">= 0 + 0.09 + 0.16 + 0.01 + 0.04 = 0.30</span>.</li>
+</ul>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: perpendicular distance</div>
+<p>Line <span class="math-inline">3x + 4y - 10 = 0</span>, point <span class="math-inline">(4, 2)</span>. <span class="math-inline">\sqrt{3^2 + 4^2} = 5</span>, so normalise: distance <span class="math-inline">= |3\cdot4 + 4\cdot2 - 10| / 5 = 10/5 = 2</span>.</p>
+</div>
+<h3 id="recipe-least-squares-line">Recipe: least-squares line <a class="header-anchor" href="#recipe-least-squares-line">#</a></h3>
+<div class="recipe-link"><a href="code-03-robust-fitting.html#r-least-squares-line"><span class="rl-kind">Code</span><span class="rl-title">fit a line by least squares: closed form (slide 43), np.polyfit/lstsq, and total least squares</span><code>least_squares_line.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="hough-transform">Hough transform <a class="header-anchor" href="#hough-transform">#</a></h2>
+<div class="callout callout-term" id="term-hough-transform"><div class="callout-title"><a href="#term-hough-transform">Hough transform</a><span class="aliases">also: Hough, Hough voting</span></div>
+<p>Fitting by <strong>voting</strong> (slide 44):</p>
+<ol>
+<li>formulate the problem as a <strong>bounded</strong> one (choose a parameterisation with finite ranges);</li>
+<li>create a <strong>grid</strong> of parameter values (the <a class="term" href="03-robust-fitting.html#term-hough-accumulator" data-term="hough accumulator">accumulator</a>);</li>
+<li><strong>each data point votes</strong> on the grid for every parameter combination it is consistent with;</li>
+<li>find <strong>local maxima</strong> in the grid and track them back to lines in the image.</li>
+</ol>
+<p>Outliers vote too, but their votes are scattered, while the inliers' votes pile up in one cell. Multiple lines give multiple peaks. Input is usually an <strong>edge map</strong> (e.g. Canny output).</p>
+</div>
+<div class="callout callout-term" id="term-polar-line-representation"><div class="callout-title"><a href="#term-polar-line-representation">Polar line representation</a><span class="aliases">also: rho theta, normal form of a line</span></div>
+<p><span class="math-inline">y = mx + b</span> is <strong>unbounded</strong> (<span class="math-inline">m \to \infty</span> for vertical lines), so Hough uses (slide 45)
+<div class="math-block">x\cos\theta + y\sin\theta = \rho</div>
+where <strong><span class="math-inline">\rho</span></strong> is the perpendicular distance from the origin to the line and <strong><span class="math-inline">\theta</span></strong> the angle that perpendicular makes with the x-axis. <span class="math-inline">\theta \in [0°, 180°)</span>, <span class="math-inline">\rho \in [-D, D]</span> with <span class="math-inline">D</span> = image diagonal: bounded. A single image <strong>point</strong> <span class="math-inline">(x_0, y_0)</span> corresponds to a <strong>sinusoid</strong> <span class="math-inline">\rho(\theta) = x_0\cos\theta + y_0\sin\theta</span> in <span class="math-inline">(\theta, \rho)</span> space; points on one line give sinusoids that <strong>intersect in one point</strong> <span class="math-inline">(\theta^*, \rho^*)</span>.</p>
+</div>
+<div class="callout callout-term" id="term-hough-accumulator"><div class="callout-title"><a href="#term-hough-accumulator">Hough accumulator</a><span class="aliases">also: accumulator, accumulator array, vote grid</span></div>
+<p>The 2D array <span class="math-inline">H[\rho, \theta]</span> of vote counts (slide 46), with bin sizes <span class="math-inline">\Delta\rho</span> (e.g. 1 px) and <span class="math-inline">\Delta\theta</span> (e.g. 1°). Finer bins: more precise but votes split between neighbouring cells. Coarser bins: robust but less precise, and nearby lines merge. A <strong>vote threshold</strong> decides which peaks count as lines.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in the Hough line transform</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">(x, y)</span></td>
+<td>an edge pixel in the image</td>
+</tr>
+<tr>
+<td><span class="math-inline">m, b</span></td>
+<td>slope and intercept in <span class="math-inline">y = mx + b</span> (slide 46's &quot;Hough parameter space&quot; uses these first)</td>
+</tr>
+<tr>
+<td><span class="math-inline">\rho</span></td>
+<td>signed perpendicular distance from the image origin (top-left corner in OpenCV) to the line, in pixels</td>
+</tr>
+<tr>
+<td><span class="math-inline">\theta</span></td>
+<td>angle of that perpendicular (the line's <strong>normal</strong>) from the x-axis</td>
+</tr>
+<tr>
+<td><span class="math-inline">H(\rho, \theta)</span></td>
+<td>number of votes for the line <span class="math-inline">(\rho, \theta)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ef_hough_duality.png" alt="Each image point becomes a sinusoid in (θ, ρ) space; collinear points&#x27; sinusoids cross in one cell." loading="lazy"><figcaption>Each image point becomes a sinusoid in (θ, ρ) space; collinear points' sinusoids cross in one cell.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-44.png" alt="Slide 44: the Hough recipe." loading="lazy"><figcaption>Slide 44: the Hough recipe. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-44">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 44</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-45.png" alt="Slide 45: the polar line form." loading="lazy"><figcaption>Slide 45: the polar line form. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-45">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 45</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-46.png" alt="Slide 46: image space ↔ parameter space, and the accumulator." loading="lazy"><figcaption>Slide 46: image space ↔ parameter space, and the accumulator. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-46">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 46</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-47.png" alt="Slide 47: populating the grid." loading="lazy"><figcaption>Slide 47: populating the grid. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-47">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 47</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-48.png" alt="Slide 48: from the accumulator back to lines in the image." loading="lazy"><figcaption>Slide 48: from the accumulator back to lines in the image. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-48">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 48</a></figcaption></figure></p>
+<div class="callout callout-trap"><div class="callout-title">The sign in the line equation</div>
+<p>Slide 45 writes <span class="math-inline">x\cos\theta - y\sin\theta = \rho</span> (y measured <strong>up</strong> in its drawing); OpenCV and most textbooks use <strong><span class="math-inline">x\cos\theta + y\sin\theta = \rho</span></strong> with image y pointing <strong>down</strong>. Use whichever form the question states. In OpenCV's convention: <span class="math-inline">\theta = 0</span> → vertical line <span class="math-inline">x = \rho</span>; <span class="math-inline">\theta = 90°</span> → horizontal line <span class="math-inline">y = \rho</span>.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: which (ρ, θ)?</div>
+<ul>
+<li>Vertical line <span class="math-inline">x = 30</span>: normal points along x → <span class="math-inline">\theta = 0°</span>, <span class="math-inline">\rho = 30</span>.</li>
+<li>Horizontal line <span class="math-inline">y = 20</span>: <span class="math-inline">\theta = 90°</span>, <span class="math-inline">\rho = 20</span>.</li>
+<li>The point <span class="math-inline">(3, 4)</span> votes for <span class="math-inline">\rho = 3\cos\theta + 4\sin\theta</span>: at <span class="math-inline">\theta = 0°</span> → 3; at 45° → <span class="math-inline">(3 + 4)\cdot0.707 = 4.95</span>; at 90° → 4.</li>
+<li>Line <span class="math-inline">x + y = 4</span>: normal <span class="math-inline">(1, 1)/\sqrt2</span> → <span class="math-inline">\theta = 45°</span>, <span class="math-inline">\rho = 4/\sqrt2 = 2.83</span>.</li>
+</ul>
+</div>
+<div class="callout callout-term" id="term-circle-hough-transform"><div class="callout-title"><a href="#term-circle-hough-transform">Circle Hough transform</a><span class="aliases">also: HoughCircles</span></div>
+<p>A circle <span class="math-inline">(x - x_0)^2 + (y - y_0)^2 = r^2</span> has <strong>3 parameters</strong> <span class="math-inline">(x_0, y_0, r)</span>, so the accumulator is 3D (slide 49). The complexity grows <strong>exponentially</strong> with the number of parameters (usually <strong>up to 4</strong> is advised); RANSAC handles higher-order models better. OpenCV's <code>cv2.HoughCircles(gray, cv2.HOUGH_GRADIENT, dp, minDist, param1, param2, minRadius, maxRadius)</code> uses the gradient direction to vote only along the normal (faster). <code>param1</code> = Canny high threshold, <code>param2</code> = accumulator threshold (<strong>smaller → more circles, including false ones</strong>), <code>minDist</code> = minimum distance between centres.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-49.png" alt="Slide 49: data not in a line, circles need 3 parameters." loading="lazy"><figcaption>Slide 49: data not in a line, circles need 3 parameters. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-49">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 49</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: grid size explosion</div>
+<p>100 bins per parameter: a line (2 parameters) needs <span class="math-inline">100^2 = 10\,000</span> cells; a circle (3) needs <span class="math-inline">10^6</span>; an ellipse (5) needs <span class="math-inline">10^{10}</span>. That's why Hough is limited to ≤ 3–4 parameters.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">OpenCV Hough output shapes</div>
+<ul>
+<li><code>cv2.HoughLines(edges, rho_res, theta_res, threshold)</code> → <code>None</code> or shape <strong>(N, 1, 2)</strong> with <code>(rho, theta)</code>, theta in <strong>radians</strong>. Infinite lines.</li>
+<li><code>cv2.HoughLinesP(edges, 1, np.pi/180, threshold, minLineLength, maxLineGap)</code> → <code>None</code> or <strong>(N, 1, 4)</strong> with segment end points <code>(x1, y1, x2, y2)</code>.</li>
+<li><code>cv2.HoughCircles(...)</code> → <code>None</code> or <strong>(1, N, 3)</strong> with <code>(x, y, r)</code>. Count circles with <code>circles.shape[1]</code>.</li>
+<li>A thick line produces <strong>two</strong> nearly identical lines (Canny finds both sides). Check before counting.</li>
+</ul>
+</div>
+<div class="recipe-link"><a href="code-03-robust-fitting.html#r-hough-lines-circles"><span class="rl-kind">Code</span><span class="rl-title">Hough transform for lines and circles (OpenCV) + a hand-made line accumulator to see the voting</span><code>hough_lines_circles.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="ransac">RANSAC <a class="header-anchor" href="#ransac">#</a></h2>
+<p><a class="term" href="06-point-cloud-registration.html#term-ransac" data-term="ransac">RANSAC</a> (RANdom SAmple Consensus) is defined fully in chapter 06; here is the Week 2 version for lines.</p>
+<div class="callout callout-steps"><div class="callout-title">RANSAC algorithm (slides 50–51)</div>
+<ol>
+<li><strong>Sample</strong> (randomly) the minimal number of points required to fit the model (a line: 2).</li>
+<li><strong>Solve</strong> for the model parameters using only those samples (fit one hypothesis).</li>
+<li><strong>Score</strong>: measure every point's residual to the model and count the <strong>inliers</strong>: points within the threshold <span class="math-inline">\delta</span>.</li>
+<li><strong>Repeat</strong> 1–3 until the best model is found with high confidence (N iterations).</li>
+<li><strong>Keep the best and refit</strong> using <strong>all inliers</strong> of the strongest hypothesis (e.g. least squares on the inliers).</li>
+</ol>
+<p><span class="math-inline">\delta</span> is the threshold beyond which a point is considered <strong>not</strong> to fit the model (slide 50). Three controls matter most: <strong>the inlier threshold, the minimal sample size and the number of iterations</strong> (slide 51).</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ef_ransac_line.png" alt="A bad hypothesis (an outlier was sampled) gets few inliers; a good one gets many. RANSAC keeps the one with the most." loading="lazy"><figcaption>A bad hypothesis (an outlier was sampled) gets few inliers; a good one gets many. RANSAC keeps the one with the most.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-50.png" alt="Slide 50: the algorithm." loading="lazy"><figcaption>Slide 50: the algorithm. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-50">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 50</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-51.png" alt="Slide 51: RANSAC as an operational loop." loading="lazy"><figcaption>Slide 51: RANSAC as an operational loop. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-51">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 51</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-55.png" alt="Slide 55: select the models with the most inliers." loading="lazy"><figcaption>Slide 55: select the models with the most inliers. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-55">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 55</a></figcaption></figure></p>
+<h3 id="how-many-iterations">How many iterations? <a class="header-anchor" href="#how-many-iterations">#</a></h3>
+<div class="callout callout-term" id="term-ransac-iterations"><div class="callout-title"><a href="#term-ransac-iterations">RANSAC iterations</a><span class="aliases">also: number of iterations, RANSAC iteration formula</span></div>
+<p>To be confident with probability <span class="math-inline">p</span> that <strong>at least one</strong> of the <span class="math-inline">N</span> random samples contains <strong>only inliers</strong>:
+<div class="math-block">N = \frac{\log(1 - p)}{\log\big(1 - w^s\big)} \quad \text{(round up)}</div>
+<strong>Derivation:</strong> one sample of <span class="math-inline">s</span> points is all-inlier with probability <span class="math-inline">w^s</span>; it fails with <span class="math-inline">1 - w^s</span>; all <span class="math-inline">N</span> samples fail with <span class="math-inline">(1 - w^s)^N</span>. Set that equal to <span class="math-inline">1 - p</span> and solve for <span class="math-inline">N</span>.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in the iteration formula</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Typical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">N</span></td>
+<td>number of iterations (samples) needed</td>
+<td>–</td>
+</tr>
+<tr>
+<td><span class="math-inline">p</span></td>
+<td>desired probability of drawing at least one clean sample</td>
+<td>0.99</td>
+</tr>
+<tr>
+<td><span class="math-inline">w</span></td>
+<td><strong>inlier</strong> ratio = fraction of points that are inliers (<span class="math-inline">w = 1 - e</span>, with <span class="math-inline">e</span> the <strong>outlier</strong> ratio)</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td><span class="math-inline">s</span></td>
+<td><strong>minimal sample size</strong> of the model</td>
+<td>line 2</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Minimal sample <span class="math-inline">s</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2D line</td>
+<td>2</td>
+</tr>
+<tr>
+<td>circle, plane, rigid 3D transform (Kabsch), P3P, 2D affine</td>
+<td>3</td>
+</tr>
+<tr>
+<td>homography</td>
+<td>4</td>
+</tr>
+<tr>
+<td>essential matrix</td>
+<td>5</td>
+</tr>
+<tr>
+<td>fundamental matrix</td>
+<td>7 (8 for the linear 8-point)</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ef_ransac_iterations.png" alt="The iteration count explodes for large samples and low inlier ratios." loading="lazy"><figcaption>The iteration count explodes for large samples and low inlier ratios.</figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: N by hand</div>
+<p><span class="math-inline">p = 0.99</span>, 50% outliers (<span class="math-inline">w = 0.5</span>), line (<span class="math-inline">s = 2</span>): <span class="math-inline">w^s = 0.25</span>; <span class="math-inline">N = \log(0.01)/\log(0.75) = -4.605 / -0.2877 = 16.01</span> → <strong>17</strong> (round <strong>up</strong>).
+Same for a homography (<span class="math-inline">s = 4</span>): <span class="math-inline">w^s = 0.0625</span>; <span class="math-inline">N = -4.605/\log(0.9375) = -4.605/-0.0645 = 71.4</span> → <strong>72</strong>.
+With 30% outliers (<span class="math-inline">w = 0.7</span>), <span class="math-inline">s = 2</span>: <span class="math-inline">w^s = 0.49</span>; <span class="math-inline">N = -4.605/\log(0.51) = -4.605/-0.673 = 6.8</span> → <strong>7</strong>.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Inlier ratio vs outlier ratio</div>
+<p>&quot;20% outliers&quot; means <span class="math-inline">w = 0.8</span>, not 0.2. Use natural log or log10, but the same in numerator and denominator. Always round <strong>up</strong>.</p>
+</div>
+<h3 id="parameter-effects-slides-53-54">Parameter effects (slides 53–54) <a class="header-anchor" href="#parameter-effects-slides-53-54">#</a></h3>
+<div class="callout callout-exam"><div class="callout-title">RANSAC failure mechanisms (slide 53 and the slide 54 quiz)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Failure mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Threshold too small</strong></td>
+<td>correct matches fall outside the inlier band; the consensus set becomes too small (good models look bad)</td>
+</tr>
+<tr>
+<td>(Threshold too large)</td>
+<td>outliers count as inliers; wrong models get support and the refit is biased</td>
+</tr>
+<tr>
+<td><strong>Too few iterations</strong></td>
+<td>the algorithm may never draw an all-inlier minimal sample; a poor hypothesis can remain the best one tested</td>
+</tr>
+<tr>
+<td><strong>Sample larger than necessary</strong></td>
+<td>every extra point must also be an inlier, so the chance of drawing a clean sample (<span class="math-inline">w^s</span>) decreases</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rule (slide 53): <strong>use the smallest valid sample, enough iterations and a threshold matched to the measurement noise.</strong></p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-53.png" alt="Slide 53: RANSAC parameter effects." loading="lazy"><figcaption>Slide 53: RANSAC parameter effects. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-53">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 53</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w02-edges-features-optical-flow-and-robust-fitting/p-54.png" alt="Slide 54: check your understanding." loading="lazy"><figcaption>Slide 54: check your understanding. — <a class="slide-ref" href="slides-w02-edges-features-optical-flow-and-robust-fitting.html#p-54">Week 2 · Edges Features Optical Flow And Robust Fitting · slide 54</a></figcaption></figure></p>
+<div class="callout callout-tip"><div class="callout-title">Modern counterpart (slide 55)</div>
+<p>Learned matches (SuperPoint + LightGlue, LoFTR) improve the <strong>measurements</strong> and raise the inlier ratio, which makes RANSAC need fewer iterations. RANSAC still <strong>checks geometric consistency</strong>.</p>
+</div>
+<h3 id="recipe-ransac-line-and-the-iteration-table">Recipe: RANSAC line and the iteration table <a class="header-anchor" href="#recipe-ransac-line-and-the-iteration-table">#</a></h3>
+<div class="recipe-link"><a href="code-03-robust-fitting.html#r-ransac-line"><span class="rl-kind">Code</span><span class="rl-title">RANSAC line fit with outliers + the number-of-iterations formula</span><code>ransac_line.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="theory-checklist">Theory checklist <a class="header-anchor" href="#theory-checklist">#</a></h2>
+<ul>
+<li>[ ] Three ways to fit: least squares (no outliers), Hough voting, RANSAC.</li>
+<li>[ ] Least squares: RSS <span class="math-inline">= \sum(y_i - \hat y_i)^2</span>; <span class="math-inline">\beta_1 = \sum(x-\bar x)(y-\bar y)/\sum(x-\bar x)^2</span>, <span class="math-inline">\beta_0 = \bar y - \beta_1\bar x</span>. Vertical residuals; one outlier has a huge influence. Multiple regression → normal equations, matrix inversion.</li>
+<li>[ ] Total least squares: perpendicular distance <span class="math-inline">|ax + by + c|</span> with <span class="math-inline">a^2 + b^2 = 1</span>.</li>
+<li>[ ] Hough: bounded parameterisation <span class="math-inline">(\rho, \theta)</span> → grid → every point votes → local maxima → lines. A point ↔ a sinusoid. Circle: 3 parameters; complexity grows exponentially (≤ 4 advised).</li>
+<li>[ ] RANSAC: sample minimal set → fit → count inliers within δ → repeat → refit on all inliers of the best.</li>
+<li>[ ] <span class="math-inline">N = \log(1-p)/\log(1-w^s)</span>, round up; <span class="math-inline">p = 0.99</span>, <span class="math-inline">w = 0.5</span>, <span class="math-inline">s = 2</span> → 17.</li>
+<li>[ ] Threshold too small / too few iterations / sample larger than necessary: know each failure mechanism.</li>
+<li>[ ] Hough for a limited, discretised model space; RANSAC when minimal models are easy to fit and for higher-order models.</li>
+</ul>
+<nav class="prevnext"><a class="prev" href="02-edges-features-flow.html"><span>← Previous</span>02 · Edges, features &amp; flow</a><a class="next" href="04-stereo-vision.html"><span>Next →</span>04 · Stereo vision</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#least-squares">Least squares</a></li><li class="toc-l3"><a href="#recipe-least-squares-line">Recipe: least-squares line</a></li><li class="toc-l2"><a href="#hough-transform">Hough transform</a></li><li class="toc-l2"><a href="#ransac">RANSAC</a></li><li class="toc-l3"><a href="#how-many-iterations">How many iterations?</a></li><li class="toc-l3"><a href="#parameter-effects-slides-53-54">Parameter effects (slides 53–54)</a></li><li class="toc-l3"><a href="#recipe-ransac-line-and-the-iteration-table">Recipe: RANSAC line and the iteration table</a></li><li class="toc-l2"><a href="#theory-checklist">Theory checklist</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code · Visual odometry, VIO, bundle adjustment &amp; SLAM · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="code-10-visual-odometry-slam">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html" class="active">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Code</div><h1>Code · Visual odometry, VIO, bundle adjustment &amp; SLAM</h1><p class="summary">Runnable Python for this chapter, nothing else. Theory: <a href="10-visual-odometry-slam.html">Visual odometry, VIO, bundle adjustment &amp; SLAM</a>.</p></header><div class="callout callout-tip"><div class="callout-title">Code only</div>
+<p>The runnable recipes for <strong><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></strong>. No theory here: every recipe links back to the section that explains it. To use one: copy it, change the <code>INPUT</code> block, run it with <code>../.venv/bin/python file.py</code>, read the printed lines.</p>
+</div>
+<h2 id="which-recipe-for-which-question">Which recipe for which question? <a class="header-anchor" href="#which-recipe-for-which-question">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The question gives you…</th>
+<th>…and asks</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3D points + their pixels + K</td>
+<td>camera pose / position, inlier count</td>
+<td><a href="#r-pnp-camera-center">PnP recipe</a></td>
+</tr>
+<tr>
+<td>Matched pixels in two images + K</td>
+<td>relative R, translation direction</td>
+<td><a href="#r-essential-recover-pose">essential matrix recipe</a></td>
+</tr>
+<tr>
+<td>Matched 3D points in two frames</td>
+<td>relative R, t</td>
+<td><a href="06-point-cloud-registration.html#recipe-ransac-kabsch-on-pairs-with-outliers">Kabsch / RANSAC</a></td>
+</tr>
+<tr>
+<td>A list of relative transforms</td>
+<td>final pose / trajectory</td>
+<td><a href="#r-vo-accumulate">chaining recipe</a></td>
+</tr>
+<tr>
+<td>Poses / landmarks on a line with distances</td>
+<td>positions by least squares</td>
+<td><a href="#r-slam-1d">1D SLAM recipe</a></td>
+</tr>
+<tr>
+<td>A rotation in one representation</td>
+<td>another representation, angle</td>
+<td><a href="#r-rotations">rotations recipe</a></td>
+</tr>
+<tr>
+<td>A nonlinear fit / &quot;one GN step&quot;</td>
+<td>parameters, behaviour</td>
+<td><a href="#r-gauss-newton-lm">optimiser recipe</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="all-recipes-on-this-page">All recipes on this page <a class="header-anchor" href="#all-recipes-on-this-page">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Recipe</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#r-rotations">convert between rotation representations: matrix, axis-angle (rvec), quaternion, Euler angles</a></td>
+<td><code>rotations.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-pnp-camera-center">3D-2D pose (PnP) with RANSAC + refinement, then the CAMERA CENTRE in world coordinates</a></td>
+<td><code>pnp_camera_center.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-essential-recover-pose">2D-2D relative pose (monocular VO step): essential matrix -&gt; R, t (UP TO SCALE) -&gt; triangulate</a></td>
+<td><code>essential_recover_pose.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-vo-accumulate">chain relative motions into a trajectory (C_k = C_{k-1} T_k), and get positions / final pose</a></td>
+<td><code>vo_accumulate.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-slam-1d">1D linear (graph) SLAM by weighted least squares, exactly like Week 10 slides 18-25</a></td>
+<td><code>slam_1d.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-gauss-newton-lm">nonlinear least squares by Gauss-Newton, gradient descent and Levenberg-Marquardt (Week 10 slides 26-35)</a></td>
+<td><code>gauss_newton_lm.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="r-rotations">convert between rotation representations: matrix, axis-angle (rvec), quaternion, Euler angles</h2>
+<p class="recipe-from">Theory: <a href="10-visual-odometry-slam.html#orientation-attitude-representations">Orientation (attitude) representations</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: convert between rotation representations: matrix, axis-angle (rvec), quaternion, Euler angles</span>
+<span class="c1"># Use when: "rotation vector", "Rodrigues", "quaternion", "roll/pitch/yaw", "rotation angle", gimbal lock.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rotation</span> <span class="k">as</span> <span class="n">Rot</span>     <span class="c1"># scipy ships with scikit-learn</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT ===================================================================</span>
+<span class="n">rvec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mi">90</span><span class="p">)])</span>            <span class="c1"># axis-angle: axis = rvec/|rvec|, angle = |rvec| (radians)</span>
+<span class="c1"># =====================================================================================</span>
+
+<span class="n">R</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">rvec</span><span class="p">)</span>                              <span class="c1"># axis-angle -&gt; 3x3 matrix (OpenCV)</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">Rot</span><span class="o">.</span><span class="n">from_matrix</span><span class="p">(</span><span class="n">R</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"R =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">R</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"axis-angle rvec:"</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">R</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">" angle(deg) ="</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">rvec</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"quaternion [x, y, z, w] (scipy order!):"</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">as_quat</span><span class="p">())</span>     <span class="c1"># w is LAST in scipy, FIRST in many textbooks</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Euler ZYX = (yaw, pitch, roll) in deg:"</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">as_euler</span><span class="p">(</span><span class="s2">"ZYX"</span><span class="p">,</span> <span class="n">degrees</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"angle from trace:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">R</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))))</span>
+
+<span class="c1"># Gimbal lock demo: at pitch = 90° a change in yaw and a change in roll move the body the same way.</span>
+<span class="k">for</span> <span class="n">pitch</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">90</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">pitch = </span><span class="si">{</span><span class="n">pitch</span><span class="si">}</span><span class="s2">°   (Euler order ZYX: yaw about z, then pitch about y, then roll about x)"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">yaw</span><span class="p">,</span> <span class="n">roll</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]:</span>
+        <span class="n">Rm</span> <span class="o">=</span> <span class="n">Rot</span><span class="o">.</span><span class="n">from_euler</span><span class="p">(</span><span class="s2">"ZYX"</span><span class="p">,</span> <span class="p">[</span><span class="n">yaw</span><span class="p">,</span> <span class="n">pitch</span><span class="p">,</span> <span class="n">roll</span><span class="p">],</span> <span class="n">degrees</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">as_matrix</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  yaw=</span><span class="si">{</span><span class="n">yaw</span><span class="si">:</span><span class="s2">3d</span><span class="si">}</span><span class="s2"> roll=</span><span class="si">{</span><span class="n">roll</span><span class="si">:</span><span class="s2">3d</span><span class="si">}</span><span class="s2">:  body x-axis -&gt; </span><span class="si">{</span><span class="n">Rm</span><span class="p">[:,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">   body y-axis -&gt; </span><span class="si">{</span><span class="n">Rm</span><span class="p">[:,</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># At pitch 90 the (yaw 20) and (roll 20) rows differ only by the SIGN of one component of the y-axis:</span>
+<span class="c1"># both spin the body about the same world axis -&gt; one degree of freedom is lost.</span>
+
+<span class="c1"># Interpolating halfway between two orientations (smooth, only possible cleanly with quaternions):</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Slerp</span>
+<span class="n">key</span> <span class="o">=</span> <span class="n">Rot</span><span class="o">.</span><span class="n">from_euler</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="p">[[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">90</span><span class="p">]],</span> <span class="n">degrees</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">SLERP halfway between 0° and 90° about z:"</span><span class="p">,</span> <span class="n">Slerp</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">key</span><span class="p">)(</span><span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">as_euler</span><span class="p">(</span><span class="s2">"ZYX"</span><span class="p">,</span> <span class="n">degrees</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</code></pre></div>
+</div>
+<h2 id="r-pnp-camera-center">3D-2D pose (PnP) with RANSAC + refinement, then the CAMERA CENTRE in world coordinates</h2>
+<p class="recipe-from">Theory: <a href="10-visual-odometry-slam.html#where-is-the-camera-camera-centre-vs-t">Where is the camera? Camera centre vs t</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: 3D-2D pose (PnP) with RANSAC + refinement, then the CAMERA CENTRE in world coordinates</span>
+<span class="c1"># Use when: known 3D points (world / reference / map frame) + their pixel positions in a new image + K.</span>
+<span class="c1"># "solvePnP", "solvePnPRansac", "camera pose", "camera position", "camera centre", "3D-to-2D VO".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT: replace with the exam's data ====================================</span>
+<span class="n">K</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">700.0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">320</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">700.0</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>        <span class="c1"># 3x3 intrinsics</span>
+<span class="n">dist</span> <span class="o">=</span> <span class="kc">None</span>                                                          <span class="c1"># "undistorted" -&gt; None (or np.zeros(5))</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">([</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.5</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>                 <span class="c1"># (N,3) 3D points in the WORLD frame</span>
+<span class="n">R_true</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.05</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">]))[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">t_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>                                  <span class="c1"># world -&gt; camera translation</span>
+<span class="n">uv</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">projectPoints</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">R_true</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t_true</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="n">uv</span> <span class="o">=</span> <span class="n">uv</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>                 <span class="c1"># (N,2) pixels, with noise</span>
+<span class="n">uv</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span> <span class="o">+=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>                               <span class="c1"># 6 bad matches (outliers)</span>
+<span class="c1"># data = np.loadtxt("landmarks.csv", delimiter=","); X, uv = data[:, :3], data[:, 3:5]</span>
+<span class="c1"># K = np.loadtxt("intrinsics.csv", delimiter=",")</span>
+<span class="n">REPROJ_ERR</span> <span class="o">=</span> <span class="mf">2.0</span>          <span class="c1"># px: a point is an inlier if it reprojects within this many pixels (default 8.0!)</span>
+<span class="n">ITERATIONS</span> <span class="o">=</span> <span class="mi">200</span>          <span class="c1"># default 100</span>
+<span class="n">CONFIDENCE</span> <span class="o">=</span> <span class="mf">0.999</span>        <span class="c1"># default 0.99</span>
+<span class="n">SEED</span> <span class="o">=</span> <span class="mi">0</span>                  <span class="c1"># cv2.setRNGSeed: RANSAC is random; same seed -&gt; same result</span>
+<span class="c1"># =====================================================================================</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>     <span class="c1"># OpenCV wants contiguous float arrays;</span>
+<span class="n">uv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">uv</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>   <span class="c1"># a column slice of a bigger array is NOT contiguous</span>
+<span class="n">cv2</span><span class="o">.</span><span class="n">setRNGSeed</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
+<span class="n">ok</span><span class="p">,</span> <span class="n">rvec</span><span class="p">,</span> <span class="n">tvec</span><span class="p">,</span> <span class="n">inliers</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">solvePnPRansac</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">uv</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">dist</span><span class="p">,</span>
+    <span class="n">iterationsCount</span><span class="o">=</span><span class="n">ITERATIONS</span><span class="p">,</span> <span class="n">reprojectionError</span><span class="o">=</span><span class="n">REPROJ_ERR</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="n">CONFIDENCE</span><span class="p">,</span>
+    <span class="n">flags</span><span class="o">=</span><span class="n">cv2</span><span class="o">.</span><span class="n">SOLVEPNP_EPNP</span><span class="p">)</span>                      <span class="c1"># EPnP inside RANSAC (needs &gt;= 4 points)</span>
+<span class="n">idx</span> <span class="o">=</span> <span class="n">inliers</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>                             <span class="c1"># inliers = (M,1) array of row INDICES, not a count</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"RANSAC ok:"</span><span class="p">,</span> <span class="n">ok</span><span class="p">,</span> <span class="s2">"| inlier COUNT ="</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">idx</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"inlier indices:"</span><span class="p">,</span> <span class="n">idx</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
+<span class="c1"># Refine on the inliers only, starting from the RANSAC pose (Levenberg-Marquardt on reprojection error)</span>
+<span class="n">ok</span><span class="p">,</span> <span class="n">rvec</span><span class="p">,</span> <span class="n">tvec</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">solvePnP</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="n">uv</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="n">K</span><span class="p">,</span> <span class="n">dist</span><span class="p">,</span> <span class="n">rvec</span><span class="p">,</span> <span class="n">tvec</span><span class="p">,</span>
+                              <span class="n">useExtrinsicGuess</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">cv2</span><span class="o">.</span><span class="n">SOLVEPNP_ITERATIVE</span><span class="p">)</span>
+<span class="n">R</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">rvec</span><span class="p">)</span>                        <span class="c1"># rvec (axis-angle) -&gt; 3x3 rotation matrix</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">tvec</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+
+<span class="n">C</span> <span class="o">=</span> <span class="o">-</span><span class="n">R</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">t</span>                                      <span class="c1"># CAMERA CENTRE in world coordinates</span>
+<span class="n">proj</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">projectPoints</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="n">rvec</span><span class="p">,</span> <span class="n">tvec</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">dist</span><span class="p">)</span>
+<span class="n">err</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">proj</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">uv</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"R (world -&gt; camera) =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">R</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"t (world origin seen from the camera) ="</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"CAMERA CENTRE C = -R.T @ t ="</span><span class="p">,</span> <span class="n">C</span><span class="p">,</span> <span class="s2">"   &lt;- 'where is the camera'"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"camera orientation in the world = R.T; its viewing direction (camera z-axis) ="</span><span class="p">,</span> <span class="n">R</span><span class="o">.</span><span class="n">T</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"mean reprojection error on inliers (px) ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">err</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span> <span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"true C (demo only) ="</span><span class="p">,</span> <span class="o">-</span><span class="n">R_true</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">t_true</span><span class="p">)</span>
+<span class="c1"># HOW TO READ: x_cam = R @ X_world + t. Camera position = C. Inlier count = len(inliers), never inliers[-1].</span>
+</code></pre></div>
+</div>
+<h2 id="r-essential-recover-pose">2D-2D relative pose (monocular VO step): essential matrix -&gt; R, t (UP TO SCALE) -&gt; triangulate</h2>
+<p class="recipe-from">Theory: <a href="10-visual-odometry-slam.html#the-scale-problem">The scale problem</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: 2D-2D relative pose (monocular VO step): essential matrix -&gt; R, t (UP TO SCALE) -&gt; triangulate</span>
+<span class="c1"># Use when: matched pixels in two images from ONE calibrated camera, no 3D points known.</span>
+<span class="c1"># "findEssentialMat", "recoverPose", "relative rotation", "translation direction", "2D-to-2D".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT: replace with the exam's data ====================================</span>
+<span class="n">K</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">700.0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">320</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">700.0</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">([</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">12</span><span class="p">],</span> <span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>                    <span class="c1"># demo scene (unknown in a real problem)</span>
+<span class="n">R_true</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]))[</span><span class="mi">0</span><span class="p">]</span>                 <span class="c1"># camera 2 turned 0.1 rad about y</span>
+<span class="n">t_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">])</span>                                  <span class="c1"># and moved (true length ~1.005 m)</span>
+<span class="n">p1</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">projectPoints</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">K</span><span class="p">,</span> <span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">p2</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">projectPoints</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">R_true</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t_true</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">p1</span> <span class="o">+=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">.3</span><span class="p">,</span> <span class="n">p1</span><span class="o">.</span><span class="n">shape</span><span class="p">);</span> <span class="n">p2</span> <span class="o">+=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">.3</span><span class="p">,</span> <span class="n">p2</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="c1"># p1, p2 = (N,2) float arrays of matched pixels: row i of p1 matches row i of p2</span>
+<span class="c1"># =====================================================================================</span>
+
+<span class="n">E</span><span class="p">,</span> <span class="n">mask</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">findEssentialMat</span><span class="p">(</span><span class="n">p1</span><span class="p">,</span> <span class="n">p2</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">cv2</span><span class="o">.</span><span class="n">RANSAC</span><span class="p">,</span> <span class="n">prob</span><span class="o">=</span><span class="mf">0.999</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="c1"># recoverPose: tries the 4 (R, t) decompositions of E and keeps the one with points IN FRONT of both cameras</span>
+<span class="n">n_good</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">mask_pose</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">recoverPose</span><span class="p">(</span><span class="n">E</span><span class="p">,</span> <span class="n">p1</span><span class="p">,</span> <span class="n">p2</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">)</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"E =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">E</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">E</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"inliers of E (RANSAC):"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="s2">" points passing cheirality:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_good</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"R (camera-1 coords -&gt; camera-2 coords) =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">R</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"t direction ="</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="s2">" |t| ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">t</span><span class="p">)),</span> <span class="mi">6</span><span class="p">),</span> <span class="s2">" &lt;- ALWAYS 1: scale is unknown"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"rotation angle (deg) ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">R</span><span class="p">)[</span><span class="mi">0</span><span class="p">]))),</span> <span class="mi">3</span><span class="p">))</span>
+
+<span class="c1"># Triangulate the inliers. The depths are in units of |t| (= 1), i.e. also UP TO SCALE.</span>
+<span class="n">P1</span> <span class="o">=</span> <span class="n">K</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">))])</span>              <span class="c1"># camera 1 = reference: [I | 0]</span>
+<span class="n">P2</span> <span class="o">=</span> <span class="n">K</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">R</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span>                         <span class="c1"># camera 2 = [R | t]</span>
+<span class="n">good</span> <span class="o">=</span> <span class="n">mask_pose</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<span class="n">Xh</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">triangulatePoints</span><span class="p">(</span><span class="n">P1</span><span class="p">,</span> <span class="n">P2</span><span class="p">,</span> <span class="n">p1</span><span class="p">[</span><span class="n">good</span><span class="p">]</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">p2</span><span class="p">[</span><span class="n">good</span><span class="p">]</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>       <span class="c1"># 4xN homogeneous</span>
+<span class="n">X_rec</span> <span class="o">=</span> <span class="p">(</span><span class="n">Xh</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">/</span> <span class="n">Xh</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span><span class="o">.</span><span class="n">T</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"first triangulated point (scale-free units):"</span><span class="p">,</span> <span class="n">X_rec</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+<span class="c1"># Fix the scale when you know ONE real distance, e.g. the true baseline (from wheel odometry / IMU / GPS):</span>
+<span class="n">true_baseline</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">t_true</span><span class="p">)</span>                           <span class="c1"># &lt;- in a real problem this is GIVEN</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">true_baseline</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"metric t ="</span><span class="p">,</span> <span class="n">t</span> <span class="o">*</span> <span class="n">s</span><span class="p">,</span> <span class="s2">"  metric first point ="</span><span class="p">,</span> <span class="n">X_rec</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">s</span><span class="p">,</span> <span class="s2">"  (true:"</span><span class="p">,</span> <span class="n">X</span><span class="p">[</span><span class="n">good</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="s2">")"</span><span class="p">)</span>
+<span class="c1"># HOW TO READ: R and the DIRECTION of t are observable; |t| and all depths are only known up to one common scale.</span>
+</code></pre></div>
+</div>
+<h2 id="r-vo-accumulate">chain relative motions into a trajectory (C_k = C_{k-1} T_k), and get positions / final pose</h2>
+<p class="recipe-from">Theory: <a href="10-visual-odometry-slam.html#drift-what-happens-over-time">Drift: what happens over time</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: chain relative motions into a trajectory (C_k = C_{k-1} T_k), and get positions / final pose</span>
+<span class="c1"># Use when: "a list of relative transforms", "compute the final pose / position", "concatenate".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT ===================================================================</span>
+<span class="c1"># Each T_k = relative pose of camera k expressed in camera k-1's frame (4x4), e.g. built from recoverPose/PnP.</span>
+<span class="c1"># Demo: drive forward 1 m (along camera z) and turn 10 degrees about the camera y axis at every step.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_T</span><span class="p">(</span><span class="n">rvec</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">rvec</span><span class="p">,</span> <span class="nb">float</span><span class="p">))[</span><span class="mi">0</span><span class="p">];</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span>
+    <span class="k">return</span> <span class="n">T</span>
+<span class="n">relative</span> <span class="o">=</span> <span class="p">[</span><span class="n">make_T</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">9</span><span class="p">)]</span>
+<span class="n">C0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>            <span class="c1"># starting pose (camera 0 = world)</span>
+<span class="c1"># NOTE on direction: recoverPose / solvePnP give the transform that maps points from frame k-1 INTO frame k</span>
+<span class="c1"># (x_k = R x_{k-1} + t). The POSE of camera k in frame k-1 is the INVERSE of that: use invert(T) first.</span>
+<span class="c1"># =====================================================================================</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">invert</span><span class="p">(</span><span class="n">T</span><span class="p">):</span>
+    <span class="n">Ti</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">Ti</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">T</span><span class="p">;</span> <span class="n">Ti</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">Ti</span>
+
+
+<span class="n">C</span> <span class="o">=</span> <span class="n">C0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">positions</span> <span class="o">=</span> <span class="p">[</span><span class="n">C</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()]</span>
+<span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">relative</span><span class="p">:</span>
+    <span class="n">C</span> <span class="o">=</span> <span class="n">C</span> <span class="o">@</span> <span class="n">T</span>                         <span class="c1"># C_k = C_{k-1} T_k: compose in order, right-multiplying</span>
+    <span class="n">positions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">C</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
+<span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"positions (x, y, z) of every camera in the world frame:</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">positions</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"final pose C_n =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">C</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"final position:"</span><span class="p">,</span> <span class="n">C</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="s2">" total heading change (deg):"</span><span class="p">,</span>
+      <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">C</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">])[</span><span class="mi">0</span><span class="p">]))),</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"distance travelled:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))),</span> <span class="mi">3</span><span class="p">))</span>
+<span class="c1"># Errors in each T_k are multiplied along the chain -&gt; DRIFT, which grows with distance travelled.</span>
+</code></pre></div>
+</div>
+<h2 id="r-slam-1d">1D linear (graph) SLAM by weighted least squares, exactly like Week 10 slides 18-25</h2>
+<p class="recipe-from">Theory: <a href="10-visual-odometry-slam.html#1d-linear-slam-slides-18-25">1D linear SLAM (slides 18–25)</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: 1D linear (graph) SLAM by weighted least squares, exactly like Week 10 slides 18-25</span>
+<span class="c1"># Use when: poses X0, X1, ... and landmarks L0, ... on a line; odometry "Xj - Xi = d"; landmark</span>
+<span class="c1"># observations "Xi sees L at distance d"; an anchor "X0 = value"; maybe weights / variances.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT: the slides' case 3 / case 4 ======================================</span>
+<span class="n">unknowns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"X0"</span><span class="p">,</span> <span class="s2">"X1"</span><span class="p">,</span> <span class="s2">"X2"</span><span class="p">,</span> <span class="s2">"L0"</span><span class="p">]</span>
+<span class="c1"># Each constraint: (coefficients {name: coef}, measured value, weight)</span>
+<span class="c1">#   anchor          X0 = -3               -&gt; ({"X0": 1}, -3)</span>
+<span class="c1">#   odometry        X1 - X0 = 5           -&gt; ({"X1": 1, "X0": -1}, 5)</span>
+<span class="c1">#   landmark obs    "X0 sees L0 at 10"    -&gt; L0 - X0 = 10. The slides write it as X0 - L0 = -10: same thing.</span>
+<span class="n">constraints</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">({</span><span class="s2">"X0"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="p">({</span><span class="s2">"X0"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"X1"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="mi">5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="p">({</span><span class="s2">"X1"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"X2"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="mi">3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="p">({</span><span class="s2">"X0"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"L0"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span> <span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="p">({</span><span class="s2">"X1"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"L0"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span> <span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+    <span class="p">({</span><span class="s2">"X2"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"L0"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">),</span>     <span class="c1"># weight 5 = "trust this 5x more" (slide case 4 uses W = diag(1,1,1,1,1,5))</span>
+<span class="p">]</span>
+<span class="c1"># Weight = 1/variance. Slide 25 says "variance is 5" but its W matrix (and its answer) use WEIGHT 5.</span>
+<span class="c1"># If a question really means variance 5, use weight 1/5 = 0.2 instead.</span>
+<span class="c1"># =====================================================================================</span>
+
+<span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">constraints</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">unknowns</span><span class="p">)))</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">constraints</span><span class="p">))</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">constraints</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="p">(</span><span class="n">coefs</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">constraints</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">coefs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">A</span><span class="p">[</span><span class="n">r</span><span class="p">,</span> <span class="n">unknowns</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">name</span><span class="p">)]</span> <span class="o">=</span> <span class="n">c</span>
+    <span class="n">b</span><span class="p">[</span><span class="n">r</span><span class="p">],</span> <span class="n">w</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span><span class="p">,</span> <span class="n">weight</span>
+<span class="n">W</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">W</span> <span class="o">@</span> <span class="n">A</span><span class="p">,</span> <span class="n">A</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">W</span> <span class="o">@</span> <span class="n">b</span><span class="p">)</span>      <span class="c1"># x = (Aᵀ W A)^-1 Aᵀ W b   (W = I for plain least squares)</span>
+<span class="n">residual</span> <span class="o">=</span> <span class="n">A</span> <span class="o">@</span> <span class="n">x</span> <span class="o">-</span> <span class="n">b</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"A =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">b ="</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">W diag ="</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"solution:"</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">unknowns</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">4</span><span class="p">))))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"residuals (A x - b):"</span><span class="p">,</span> <span class="n">residual</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"rank of A ="</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">matrix_rank</span><span class="p">(</span><span class="n">A</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">unknowns</span><span class="p">),</span> <span class="s2">"unknowns (rank &lt; unknowns -&gt; no unique solution: add an anchor)"</span><span class="p">)</span>
+<span class="c1"># Slide answers: case 2 (last b = -2, W = I) -&gt; [-3, 2, 5, 7]; case 3 (b = -1, W = I) -&gt; [-3, 2.125, 5.5, 6.875];</span>
+<span class="c1"># case 4 (b = -1, weight 5 on the last row) -&gt; [-3, 2.18, 5.71, 6.82].</span>
+</code></pre></div>
+</div>
+<h2 id="r-gauss-newton-lm">nonlinear least squares by Gauss-Newton, gradient descent and Levenberg-Marquardt (Week 10 slides 26-35)</h2>
+<p class="recipe-from">Theory: <a href="10-visual-odometry-slam.html#nonlinear-least-squares-gauss-newton-gradient-descent-levenberg-marquardt">Nonlinear least squares: Gauss-Newton, gradient descent, Levenberg-Marquardt</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: nonlinear least squares by Gauss-Newton, gradient descent and Levenberg-Marquardt (Week 10 slides 26-35)</span>
+<span class="c1"># Use when: you need to see / compute what one GN or LM step does, or fit a nonlinear model.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT: fit y = a * exp(b * x) to data (theta = [a, b]) =================</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.9</span><span class="p">,</span> <span class="mf">4.4</span><span class="p">,</span> <span class="mf">6.8</span><span class="p">,</span> <span class="mf">9.9</span><span class="p">,</span> <span class="mf">15.1</span><span class="p">])</span>
+<span class="n">theta0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">])</span>          <span class="c1"># initial guess. GN/LM only find the minimum NEAR the start.</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>                          <span class="c1"># residual vector f(theta) = model - measurement (slide: f(θ) = h(θ) - X)</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">theta</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">b</span> <span class="o">*</span> <span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="n">y</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">J</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>                          <span class="c1"># Jacobian: d f_i / d theta_j   (one row per residual, one column per parameter)</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">theta</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">b</span> <span class="o">*</span> <span class="n">x</span><span class="p">),</span> <span class="n">a</span> <span class="o">*</span> <span class="n">x</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">b</span> <span class="o">*</span> <span class="n">x</span><span class="p">)]</span>
+<span class="c1"># =====================================================================================</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gauss_newton</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">iters</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iters</span><span class="p">):</span>
+        <span class="n">Jm</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">J</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">f</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+        <span class="n">delta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">Jm</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">Jm</span><span class="p">,</span> <span class="o">-</span><span class="n">Jm</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">r</span><span class="p">)</span>       <span class="c1"># JᵀJ Δ = -Jᵀ f   (slide 27)</span>
+        <span class="n">theta</span> <span class="o">=</span> <span class="n">theta</span> <span class="o">+</span> <span class="n">delta</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"GN </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: theta=</span><span class="si">{</span><span class="n">theta</span><span class="si">}</span><span class="s2">, cost=</span><span class="si">{</span><span class="n">cost</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">theta</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gradient_descent</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">iters</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iters</span><span class="p">):</span>
+        <span class="n">theta</span> <span class="o">=</span> <span class="n">theta</span> <span class="o">-</span> <span class="n">step</span> <span class="o">*</span> <span class="p">(</span><span class="n">J</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">f</span><span class="p">(</span><span class="n">theta</span><span class="p">))</span>       <span class="c1"># λΔ = -Jᵀ f  (slide 30): go straight downhill</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"GD after </span><span class="si">{</span><span class="n">iters</span><span class="si">}</span><span class="s2"> steps: theta=</span><span class="si">{</span><span class="n">theta</span><span class="si">}</span><span class="s2">, cost=</span><span class="si">{</span><span class="n">cost</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">theta</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">levenberg_marquardt</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">iters</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iters</span><span class="p">):</span>
+        <span class="n">Jm</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">J</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">f</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+        <span class="n">A</span> <span class="o">=</span> <span class="n">Jm</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">Jm</span>
+        <span class="n">delta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">A</span> <span class="o">+</span> <span class="n">lam</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">theta</span><span class="p">)),</span> <span class="o">-</span><span class="n">Jm</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">r</span><span class="p">)</span>   <span class="c1"># (JᵀJ + λI) Δ = -Jᵀ f</span>
+        <span class="k">if</span> <span class="n">cost</span><span class="p">(</span><span class="n">theta</span> <span class="o">+</span> <span class="n">delta</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">cost</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>
+            <span class="n">theta</span><span class="p">,</span> <span class="n">lam</span> <span class="o">=</span> <span class="n">theta</span> <span class="o">+</span> <span class="n">delta</span><span class="p">,</span> <span class="n">lam</span> <span class="o">/</span> <span class="mi">10</span>    <span class="c1"># improvement: trust the quadratic model more (-&gt; Gauss-Newton)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">lam</span> <span class="o">*=</span> <span class="mi">10</span>                               <span class="c1"># got worse: reject step, take smaller gradient-like steps</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"LM </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: theta=</span><span class="si">{</span><span class="n">theta</span><span class="si">}</span><span class="s2">, cost=</span><span class="si">{</span><span class="n">cost</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">, lambda=</span><span class="si">{</span><span class="n">lam</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">theta</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"start cost:"</span><span class="p">,</span> <span class="n">cost</span><span class="p">(</span><span class="n">theta0</span><span class="p">))</span>
+<span class="c1"># From this (poor) start pure Gauss-Newton OVERSHOOTS and wanders (slide 29 "Gauss-Newton failure");</span>
+<span class="c1"># gradient descent creeps downhill slowly; LM first rejects bad steps (λ grows), then converges fast.</span>
+<span class="n">gauss_newton</span><span class="p">(</span><span class="n">theta0</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="mi">6</span><span class="p">)</span>
+<span class="n">gradient_descent</span><span class="p">(</span><span class="n">theta0</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
+<span class="n">levenberg_marquardt</span><span class="p">(</span><span class="n">theta0</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="mi">8</span><span class="p">)</span>
+<span class="c1"># Small λ -&gt; LM ≈ Gauss-Newton (fast near the minimum). Large λ -&gt; LM ≈ short gradient-descent steps (safe far away).</span>
+</code></pre></div>
+</div>
+
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#which-recipe-for-which-question">Which recipe for which question?</a></li><li class="toc-l2"><a href="#all-recipes-on-this-page">All recipes on this page</a></li><li class="toc-l2"><a href="#r-rotations">convert between rotation representations: matrix, axis-angle (rvec), quaternion, Euler angles</a></li><li class="toc-l2"><a href="#r-pnp-camera-center">3D-2D pose (PnP) with RANSAC + refinement, then the CAMERA CENTRE in world coordinates</a></li><li class="toc-l2"><a href="#r-essential-recover-pose">2D-2D relative pose (monocular VO step): essential matrix -&gt; R, t (UP TO SCALE) -&gt; triangulate</a></li><li class="toc-l2"><a href="#r-vo-accumulate">chain relative motions into a trajectory (C_k = C_{k-1} T_k), and get positions / final pose</a></li><li class="toc-l2"><a href="#r-slam-1d">1D linear (graph) SLAM by weighted least squares, exactly like Week 10 slides 18-25</a></li><li class="toc-l2"><a href="#r-gauss-newton-lm">nonlinear least squares by Gauss-Newton, gradient descent and Levenberg-Marquardt (Week 10 slides 26-35)</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

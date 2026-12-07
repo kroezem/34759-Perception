@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DTU Reference Exams · DTU 34759</title>
+<style>
+  :root { color-scheme: light; --paper: #f5f2e9; --ink: #202b29; --accent: #28604e; --rule: #a7afa1; --muted: #465752; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 Georgia, serif; }
+  h1, h2, p { margin: 0 0 .7em; }
+  h1 { font-size: clamp(2.4rem, 6vw, 4.7rem); letter-spacing: -.06em; line-height: 1; margin: .18em 0; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.2; margin: 0; }
+  header { background: #193830; color: #fffdf4; padding: 2rem max(1rem, calc((100% - 68rem)/2)); border-bottom: .35rem solid #c09b5f; }
+  header p { margin: 0; }
+  .meta, button, nav, .status, th { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+  .meta { letter-spacing: .04em; }
+  .layout { max-width: 70rem; margin: auto; padding: 1.5rem 1rem; display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: clamp(1rem, 4vw, 3rem); align-items: start; }
+  aside { position: sticky; top: 1rem; }
+  #progress { font-weight: bold; }
+  nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .28rem; margin: .6rem 0 1.15rem; }
+  nav a { border: 1px solid var(--rule); text-decoration: none; color: var(--ink); text-align: center; padding: .3rem 0; }
+  nav a[data-complete="true"] { background: var(--accent); color: white; border-color: var(--accent); }
+  button { background: transparent; color: var(--ink); border: 1px solid var(--rule); padding: .5rem .65rem; cursor: pointer; }
+  button:hover, nav a:hover { outline: 1px solid var(--accent); }
+  :focus-visible { outline: 3px solid #3b735e; outline-offset: 3px; }
+  .export { display: grid; gap: .45rem; }
+  .primary { color: white; background: var(--accent); border-color: var(--accent); }
+  .status { color: var(--muted); margin: .6rem 0; }
+  article { border-top: 1px solid var(--rule); background: #fffdf7; padding: clamp(1rem, 4vw, 2rem); margin-bottom: 1.25rem; scroll-margin-top: 1rem; }
+  article .meta { color: var(--accent); margin: 0 0 .3em; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; width: 100%; margin-bottom: 1rem; }
+  .option { display: flex; gap: .65rem; align-items: baseline; padding: .45rem .6rem; border: 1px solid #dbded4; margin: .33rem 0; cursor: pointer; }
+  .option:has(input:checked) { background: #e7f0e9; border-color: var(--accent); }
+  input { accent-color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; margin-bottom: .8rem; }
+  th, td { padding: .45rem .4rem; border-bottom: 1px solid #dbded4; text-align: left; }
+  .grid th:not(:first-child), .grid td:not(:first-child) { text-align: center; }
+  .grid label { display: flex; justify-content: center; align-items: center; min-height: 2rem; cursor: pointer; }
+  .grid label:has(input:checked) { background: #e7f0e9; }
+  pre { margin: 0 0 1rem; overflow-x: auto; padding: .75rem; background: #e8eee6; font-size: .88rem; }
+  .code button { margin-bottom: .3rem; }
+  .copy-status { color: var(--muted); font-size: .85rem; }
+  .clear { margin: .6rem 0 1rem; }
+  .comment { display: block; font-weight: bold; }
+  textarea { display: block; width: 100%; min-height: 4.5rem; resize: vertical; font: inherit; margin-top: .3rem; padding: .55rem; background: #fffdf7; color: var(--ink); border: 1px solid var(--rule); }
+  @media (max-width: 675px) {
+    .layout { grid-template-columns: 1fr; gap: .8rem; }
+    aside { position: static; }
+    nav { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .export { grid-template-columns: 1fr 1fr; }
+    .grid th, .grid td { padding-inline: .24rem; }
+  }
+  .source-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .figures { display:flex; flex-wrap:wrap; gap:.75rem; }
+  figure { margin:.5rem 0 1rem; max-width:100%; }
+  figure img { max-width:100%; height:auto; }
+  .figures img { max-height:18rem; }
+  @media (max-height: 760px) and (min-width: 676px) { aside { max-height:calc(100vh - 2rem); overflow:auto; } }
+</style>
+</head>
+<body>
+<header><div class="meta">DTU · Perception for Autonomous Systems</div><h1>Reference exams</h1></header>
+<main style="max-width:48rem;margin:2rem auto;padding:0 1rem">
+  <article>
+    <h2>Choose a paper</h2>
+    <ul>
+      <li><a href="2020.html">May 2020 exam</a></li>
+      <li><a href="2021.html">May 2021 exam</a></li>
+      <li><a href="Sample.html">DTU sample exam</a></li>
+    </ul>
+    <p>Each page opens offline and saves answers and comments in the current browser when local storage is available. Export your work before closing.</p>
+    <p>The older papers use external datasets for some numerical exercises. The local copies include the figures embedded in the PDFs. The sample includes the original circle image and regression files.</p>
+    <p>When you finish, open <a href="SPOILERS-OPEN-AFTER.zip">SPOILERS-OPEN-AFTER.zip</a> for the keys and annotated sources.</p>
+  </article>
+</main></body></html>

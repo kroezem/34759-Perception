@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code · State estimation — histogram, Gaussian, Kalman and particle filters · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="code-08-state-estimation">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html" class="active">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Code</div><h1>Code · State estimation — histogram, Gaussian, Kalman and particle filters</h1><p class="summary">Runnable Python for this chapter, nothing else. Theory: <a href="08-state-estimation.html">State estimation — histogram, Gaussian, Kalman and particle filters</a>.</p></header><div class="callout callout-tip"><div class="callout-title">Code only</div>
+<p>The runnable recipes for <strong><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></strong>. No theory here: every recipe links back to the section that explains it. To use one: copy it, change the <code>INPUT</code> block, run it with <code>../.venv/bin/python file.py</code>, read the printed lines.</p>
+</div>
+<h2 id="which-recipe-for-which-question">Which recipe for which question? <a class="header-anchor" href="#which-recipe-for-which-question">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The question gives you…</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cells, colours, P(hit)/P(miss), moves of U cells</td>
+<td><a href="#r-histogram-filter">Histogram filter recipe</a></td>
+</tr>
+<tr>
+<td>One mean + variance, measurements with a variance, displacements</td>
+<td><a href="#r-kalman-1d">1D recipe</a></td>
+</tr>
+<tr>
+<td>A current state + covariance, &quot;the next predicted state&quot;</td>
+<td><a href="#r-kalman-single-steps">Single-step recipe</a> (predict part)</td>
+</tr>
+<tr>
+<td>A predicted state, a measurement, R, &quot;only the update step&quot;</td>
+<td><a href="#r-kalman-single-steps">Single-step recipe</a> (update part)</td>
+</tr>
+<tr>
+<td>A sequence of measurements, some <code>nan</code>, matrices F, H, Q, R</td>
+<td><a href="#r-kalman-filter">Sequence recipe</a></td>
+</tr>
+<tr>
+<td>&quot;Why/what happens when…&quot; (theory)</td>
+<td><a href="08-state-estimation.html#theory-checklist-read-before-the-exam">Theory checklist</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="all-recipes-on-this-page">All recipes on this page <a class="header-anchor" href="#all-recipes-on-this-page">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Recipe</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#r-histogram-filter">histogram (discrete Bayes) filter: robot in a row of cells, sense colours, move left/right</a></td>
+<td><code>histogram_filter.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-kalman-1d">1D (scalar) Kalman filter = Gaussian update + Gaussian predict, exactly the slide formulas</a></td>
+<td><code>kalman_1d.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-kalman-single-steps">ONE predict step and/or ONE update step with given matrices (4D state [x, x', y, y'])</a></td>
+<td><code>kalman_single_steps.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-kalman-filter">matrix Kalman filter over a sequence, WITH missing measurements (nan / None)</a></td>
+<td><code>kalman_filter.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-particle-filter">minimal 1D particle filter (to understand / check the sample-weight-resample loop)</a></td>
+<td><code>particle_filter.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="r-histogram-filter">histogram (discrete Bayes) filter: robot in a row of cells, sense colours, move left/right</h2>
+<p class="recipe-from">Theory: <a href="08-state-estimation.html#move-prediction">Move (prediction)</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: histogram (discrete Bayes) filter: robot in a row of cells, sense colours, move left/right</span>
+<span class="c1"># Use when: "cells", "grid", "probability of being in each cell", "P(hit)", "P(miss)", "move U cells".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ndimage</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT: replace with the exam's data ====================================</span>
+<span class="n">world</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"green"</span><span class="p">,</span> <span class="s2">"red"</span><span class="p">,</span> <span class="s2">"red"</span><span class="p">,</span> <span class="s2">"green"</span><span class="p">,</span> <span class="s2">"green"</span><span class="p">]</span>   <span class="c1"># what each cell looks like</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">world</span><span class="p">),</span> <span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">world</span><span class="p">))</span>            <span class="c1"># prior: uniform unless told otherwise</span>
+<span class="n">p_hit</span><span class="p">,</span> <span class="n">p_miss</span> <span class="o">=</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.2</span>       <span class="c1"># P(sensor says colour c | cell IS c) and P(says c | cell is NOT c)</span>
+<span class="n">measurements</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"red"</span><span class="p">,</span> <span class="s2">"green"</span><span class="p">]</span>  <span class="c1"># sensed in this order</span>
+<span class="n">motions</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>                 <span class="c1"># after each measurement, move this many cells to the right (+) / left (-)</span>
+<span class="n">kernel</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]</span>         <span class="c1"># motion uncertainty: undershoot by 1, exact, overshoot by 1. [0,1,0] = exact</span>
+<span class="n">CYCLIC</span> <span class="o">=</span> <span class="kc">True</span>                    <span class="c1"># world wraps around (last cell -&gt; first). Slides and exercise: True</span>
+<span class="n">ORDER</span> <span class="o">=</span> <span class="s2">"sense_then_move"</span>        <span class="c1"># slides/exercise: sense, then move. Use "move_then_sense" if the question says so</span>
+<span class="c1"># =====================================================================================</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sense</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">z</span><span class="p">):</span>
+    <span class="n">likelihood</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">p_hit</span> <span class="k">if</span> <span class="n">cell</span> <span class="o">==</span> <span class="n">z</span> <span class="k">else</span> <span class="n">p_miss</span> <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">world</span><span class="p">])</span>  <span class="c1"># p(z | x) for every cell</span>
+    <span class="n">unnormalised</span> <span class="o">=</span> <span class="n">p</span> <span class="o">*</span> <span class="n">likelihood</span>                                              <span class="c1"># prior × likelihood</span>
+    <span class="n">evidence</span> <span class="o">=</span> <span class="n">unnormalised</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                                              <span class="c1"># p(z) = sum over cells</span>
+    <span class="k">return</span> <span class="n">unnormalised</span> <span class="o">/</span> <span class="n">evidence</span><span class="p">,</span> <span class="n">likelihood</span><span class="p">,</span> <span class="n">evidence</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">move</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">U</span><span class="p">):</span>
+    <span class="n">shifted</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">U</span><span class="p">)</span>                       <span class="c1"># exact move: cell i -&gt; cell i+U (wraps around)</span>
+    <span class="k">if</span> <span class="n">CYCLIC</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">ndimage</span><span class="o">.</span><span class="n">convolve1d</span><span class="p">(</span><span class="n">shifted</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"wrap"</span><span class="p">)</span>   <span class="c1"># spread by the motion uncertainty</span>
+    <span class="k">return</span> <span class="n">ndimage</span><span class="o">.</span><span class="n">convolve1d</span><span class="p">(</span><span class="n">shifted</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"constant"</span><span class="p">)</span>   <span class="c1"># walls: probability falling off is lost (renormalise if asked)</span>
+
+
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">U</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">measurements</span><span class="p">,</span> <span class="n">motions</span><span class="p">)):</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"sense"</span><span class="p">,</span> <span class="n">z</span><span class="p">),</span> <span class="p">(</span><span class="s2">"move"</span><span class="p">,</span> <span class="n">U</span><span class="p">)]</span> <span class="k">if</span> <span class="n">ORDER</span> <span class="o">==</span> <span class="s2">"sense_then_move"</span> <span class="k">else</span> <span class="p">[(</span><span class="s2">"move"</span><span class="p">,</span> <span class="n">U</span><span class="p">),</span> <span class="p">(</span><span class="s2">"sense"</span><span class="p">,</span> <span class="n">z</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">what</span><span class="p">,</span> <span class="n">arg</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">what</span> <span class="o">==</span> <span class="s2">"sense"</span><span class="p">:</span>
+            <span class="n">p</span><span class="p">,</span> <span class="n">lik</span><span class="p">,</span> <span class="n">ev</span> <span class="o">=</span> <span class="n">sense</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">arg</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"step </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: sense '</span><span class="si">{</span><span class="n">arg</span><span class="si">}</span><span class="s2">'  likelihood=</span><span class="si">{</span><span class="n">lik</span><span class="si">}</span><span class="s2">  evidence p(z)=</span><span class="si">{</span><span class="n">ev</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">  posterior=</span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="n">move</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">arg</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"step </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: move </span><span class="si">{</span><span class="n">arg</span><span class="si">:</span><span class="s2">+d</span><span class="si">}</span><span class="s2">      belief=</span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"final belief:"</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="s2">" sum ="</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"most likely cell (0-based):"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">p</span><span class="p">)),</span> <span class="s2">" probability:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span> <span class="mi">4</span><span class="p">))</span>
+<span class="c1"># HOW TO READ: entry i = probability the robot is in cell i. It always sums to 1.</span>
+</code></pre></div>
+</div>
+<h2 id="r-kalman-1d">1D (scalar) Kalman filter = Gaussian update + Gaussian predict, exactly the slide formulas</h2>
+<p class="recipe-from">Theory: <a href="08-state-estimation.html#the-full-1d-filter-slide-23-exercise">The full 1D filter (slide 23 exercise)</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: 1D (scalar) Kalman filter = Gaussian update + Gaussian predict, exactly the slide formulas</span>
+<span class="c1"># Use when: one number (a position) with a mean and a VARIANCE; "measurement variance", "motion variance".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># ============ INPUT: replace with the exam's data (this is slide 23's exercise) ======</span>
+<span class="n">mu</span><span class="p">,</span> <span class="n">var</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">10000.0</span>               <span class="c1"># belief before the first measurement: mean, VARIANCE (σ², not σ!)</span>
+<span class="n">measurements</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>      <span class="c1"># z_k</span>
+<span class="n">R</span> <span class="o">=</span> <span class="mf">4.0</span>                              <span class="c1"># measurement VARIANCE (r²). Given a std dev s? use R = s**2</span>
+<span class="n">motions</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>            <span class="c1"># displacement u_k applied after measurement k</span>
+<span class="n">Q</span> <span class="o">=</span> <span class="mf">2.0</span>                              <span class="c1"># motion (process) VARIANCE</span>
+<span class="c1"># =====================================================================================</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">var</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">R</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Fuse belief N(mu, var) with measurement N(z, R). Same as K = var/(var+R); mu + K(z-mu); (1-K)var."""</span>
+    <span class="n">new_mu</span> <span class="o">=</span> <span class="p">(</span><span class="n">R</span> <span class="o">*</span> <span class="n">mu</span> <span class="o">+</span> <span class="n">var</span> <span class="o">*</span> <span class="n">z</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">var</span> <span class="o">+</span> <span class="n">R</span><span class="p">)</span>
+    <span class="n">new_var</span> <span class="o">=</span> <span class="n">var</span> <span class="o">*</span> <span class="n">R</span> <span class="o">/</span> <span class="p">(</span><span class="n">var</span> <span class="o">+</span> <span class="n">R</span><span class="p">)</span>       <span class="c1"># = 1 / (1/var + 1/R): always smaller than both</span>
+    <span class="k">return</span> <span class="n">new_mu</span><span class="p">,</span> <span class="n">new_var</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">var</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">Q</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Move by u with uncertainty Q: means add, variances add."""</span>
+    <span class="k">return</span> <span class="n">mu</span> <span class="o">+</span> <span class="n">u</span><span class="p">,</span> <span class="n">var</span> <span class="o">+</span> <span class="n">Q</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'k'</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'z'</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'K'</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'mu after update'</span><span class="si">:</span><span class="s2">&gt;15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'var'</span><span class="si">:</span><span class="s2">&gt;8</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'mu after predict'</span><span class="si">:</span><span class="s2">&gt;16</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'var'</span><span class="si">:</span><span class="s2">&gt;8</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">measurements</span><span class="p">,</span> <span class="n">motions</span><span class="p">)):</span>
+    <span class="n">K</span> <span class="o">=</span> <span class="n">var</span> <span class="o">/</span> <span class="p">(</span><span class="n">var</span> <span class="o">+</span> <span class="n">R</span><span class="p">)</span>                 <span class="c1"># Kalman gain: 0 = ignore measurement, 1 = trust it fully</span>
+    <span class="n">mu</span><span class="p">,</span> <span class="n">var</span> <span class="o">=</span> <span class="n">update</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">var</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">R</span><span class="p">)</span>
+    <span class="n">mu_u</span><span class="p">,</span> <span class="n">var_u</span> <span class="o">=</span> <span class="n">mu</span><span class="p">,</span> <span class="n">var</span>
+    <span class="n">mu</span><span class="p">,</span> <span class="n">var</span> <span class="o">=</span> <span class="n">predict</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">var</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">Q</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">z</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">K</span><span class="si">:</span><span class="s2">7.4f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">mu_u</span><span class="si">:</span><span class="s2">15.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">var_u</span><span class="si">:</span><span class="s2">8.4f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">mu</span><span class="si">:</span><span class="s2">16.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">var</span><span class="si">:</span><span class="s2">8.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"final belief: mean"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">" variance"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">var</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="c1"># Slide 23 answer: after the last update (10.000, 2.006); after the last predict (11.000, 4.006).</span>
+</code></pre></div>
+</div>
+<h2 id="r-kalman-single-steps">ONE predict step and/or ONE update step with given matrices (4D state [x, x&#x27;, y, y&#x27;])</h2>
+<p class="recipe-from">Theory: <a href="08-state-estimation.html#one-step-at-a-time">One step at a time</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: ONE predict step and/or ONE update step with given matrices (4D state [x, x', y, y'])</span>
+<span class="c1"># Use when: "the current state is … covariance is … what is the next predicted state / covariance",</span>
+<span class="c1">#           "you have just predicted … measured … what is the state after the update (only the update step)".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT (predict) ========================================================</span>
+<span class="n">dt</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">])</span>                 <span class="c1"># state ORDER as printed: [x, x', y, y']</span>
+<span class="n">P</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.</span><span class="p">]])</span>
+<span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>                                <span class="c1"># "no process noise"</span>
+<span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>                                     <span class="c1"># "no external forces / no control input"</span>
+<span class="c1"># =====================================================================================</span>
+<span class="c1"># Constant-velocity F for state order [x, x', y, y']. If the order is [x, y, x', y'] instead, use F_xyvv below.</span>
+<span class="n">F</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+              <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+              <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dt</span><span class="p">],</span>
+              <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="nb">float</span><span class="p">)</span>
+<span class="n">F_xyvv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">dt</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">dt</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="nb">float</span><span class="p">)</span>
+
+<span class="n">x_pred</span> <span class="o">=</span> <span class="n">F</span> <span class="o">@</span> <span class="n">x</span> <span class="o">+</span> <span class="n">u</span>
+<span class="n">P_pred</span> <span class="o">=</span> <span class="n">F</span> <span class="o">@</span> <span class="n">P</span> <span class="o">@</span> <span class="n">F</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">Q</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"PREDICT  x- ="</span><span class="p">,</span> <span class="n">x_pred</span><span class="p">)</span>                      <span class="c1"># [2, 2, -0.5, -1]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"P- =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">P_pred</span><span class="p">)</span>                             <span class="c1"># each block [[2+0.5+0.25, 0.5+0.5],[1, 1]] = [[2.75, 1],[1, 1]]</span>
+
+<span class="c1"># ============ INPUT (update only) ====================================================</span>
+<span class="n">x_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
+<span class="n">P_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.</span><span class="p">]])</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.4</span><span class="p">,</span> <span class="mf">2.6</span><span class="p">])</span>                            <span class="c1"># measured [x, y]</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>                             <span class="c1"># measurement noise covariance (variances)</span>
+<span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>                         <span class="c1"># picks x out of [x, x', y, y']</span>
+              <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.</span><span class="p">]])</span>                       <span class="c1"># picks y</span>
+<span class="c1"># =====================================================================================</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">z</span> <span class="o">-</span> <span class="n">H</span> <span class="o">@</span> <span class="n">x_pred</span>                                  <span class="c1"># innovation: [0.4, -0.4]</span>
+<span class="n">S</span> <span class="o">=</span> <span class="n">H</span> <span class="o">@</span> <span class="n">P_pred</span> <span class="o">@</span> <span class="n">H</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">R</span>                            <span class="c1"># [[2, 0], [0, 2]]</span>
+<span class="n">K</span> <span class="o">=</span> <span class="n">P_pred</span> <span class="o">@</span> <span class="n">H</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">S</span><span class="p">)</span>                 <span class="c1"># x gets 0.5 of the surprise, x' gets 0.25</span>
+<span class="n">x_new</span> <span class="o">=</span> <span class="n">x_pred</span> <span class="o">+</span> <span class="n">K</span> <span class="o">@</span> <span class="n">y</span>
+<span class="n">P_new</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="o">-</span> <span class="n">K</span> <span class="o">@</span> <span class="n">H</span><span class="p">)</span> <span class="o">@</span> <span class="n">P_pred</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">UPDATE  innovation y ="</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"S =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">K =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">K</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"x+ ="</span><span class="p">,</span> <span class="n">x_new</span><span class="p">)</span>                                <span class="c1"># [2.2, 1.1, 2.8, 0.4]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"P+ =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">P_new</span><span class="p">)</span>
+</code></pre></div>
+</div>
+<h2 id="r-kalman-filter">matrix Kalman filter over a sequence, WITH missing measurements (nan / None)</h2>
+<p class="recipe-from">Theory: <a href="08-state-estimation.html#missing-measurements-occlusion-and-order-of-steps">Missing measurements, occlusion and order of steps</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: matrix Kalman filter over a sequence, WITH missing measurements (nan / None)</span>
+<span class="c1"># Use when: state vector (e.g. [x, v]), matrices F, H, Q, R given, a list of measurements, some missing.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT: replace with the exam's data ====================================</span>
+<span class="c1"># Each row: time, measured position. nan = no measurement at that time (occluded / detector missed).</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.9</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mf">7.1</span><span class="p">],</span> <span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mf">7.8</span><span class="p">]])</span>
+<span class="c1"># data = np.loadtxt("measurements.csv", delimiter=",", ndmin=2)         # 'nan' in the CSV loads as np.nan</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>                       <span class="c1"># initial state mean [position, velocity]</span>
+<span class="n">P</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]])</span>         <span class="c1"># initial covariance (use EXACTLY what is printed, even if odd)</span>
+<span class="n">dt</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="n">F</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="n">dt</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>                <span class="c1"># constant velocity: x_new = x + v*dt, v_new = v</span>
+<span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>                     <span class="c1"># we measure position only</span>
+<span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">])</span>                      <span class="c1"># process noise covariance</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.04</span><span class="p">]])</span>                         <span class="c1"># measurement noise covariance (VARIANCE: 0.2 std -&gt; 0.04)</span>
+<span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>                                <span class="c1"># known control increment (B·u); zero if none</span>
+<span class="n">FIRST_ROW_IS</span> <span class="o">=</span> <span class="s2">"measurement_on_prior"</span>          <span class="c1"># "measurement_on_prior": row 0 is an UPDATE of the given prior</span>
+                                               <span class="c1">#   (the prior is 'before its measurement').</span>
+                                               <span class="c1"># "predict_first": predict once before EVERY row, including row 0.</span>
+<span class="c1"># =====================================================================================</span>
+<span class="n">I</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">P</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">F</span> <span class="o">@</span> <span class="n">x</span> <span class="o">+</span> <span class="n">u</span><span class="p">,</span> <span class="n">F</span> <span class="o">@</span> <span class="n">P</span> <span class="o">@</span> <span class="n">F</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">Q</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">z</span><span class="p">):</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">z</span> <span class="o">-</span> <span class="n">H</span> <span class="o">@</span> <span class="n">x</span>                       <span class="c1"># innovation: measurement minus what we expected to measure</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="n">H</span> <span class="o">@</span> <span class="n">P</span> <span class="o">@</span> <span class="n">H</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">R</span>                 <span class="c1"># innovation covariance</span>
+    <span class="n">K</span> <span class="o">=</span> <span class="n">P</span> <span class="o">@</span> <span class="n">H</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">S</span><span class="p">)</span>      <span class="c1"># Kalman gain</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">+</span> <span class="n">K</span> <span class="o">@</span> <span class="n">y</span><span class="p">,</span> <span class="p">(</span><span class="n">I</span> <span class="o">-</span> <span class="n">K</span> <span class="o">@</span> <span class="n">H</span><span class="p">)</span> <span class="o">@</span> <span class="n">P</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">y</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'row'</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'t'</span><span class="si">:</span><span class="s2">&gt;4</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'z'</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> | step              | x (state)                 P[0,0]"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">FIRST_ROW_IS</span> <span class="o">==</span> <span class="s2">"predict_first"</span><span class="p">:</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">P</span> <span class="o">=</span> <span class="n">predict</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">P</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">&gt;4g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">''</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> | predict           | </span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">P</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">&gt;4g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'nan'</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> | NO update (missing)"</span><span class="p">)</span>
+        <span class="k">continue</span>                        <span class="c1"># never update with nan, never invent z = 0</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">update</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">&gt;4g</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">z</span><span class="si">:</span><span class="s2">&gt;7g</span><span class="si">}</span><span class="s2"> | update K=</span><span class="si">{</span><span class="n">K</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">P</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">FINAL after consuming the last row: state ="</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="s2">" P[0,0] ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">P</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="mi">6</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"full P =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">P</span><span class="p">)</span>
+</code></pre></div>
+</div>
+<h2 id="r-particle-filter">minimal 1D particle filter (to understand / check the sample-weight-resample loop)</h2>
+<p class="recipe-from">Theory: <a href="08-state-estimation.html#particle-filter-slide-32">Particle filter (slide 32)</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: minimal 1D particle filter (to understand / check the sample-weight-resample loop)</span>
+<span class="c1"># Use when: a question asks what happens in each particle-filter step, or to simulate one on a small example.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># ============ INPUT ===================================================================</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">N</span> <span class="o">=</span> <span class="mi">500</span>                                   <span class="c1"># number of particles</span>
+<span class="n">particles</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span>         <span class="c1"># initial guesses of position (no idea where we are)</span>
+<span class="n">doors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">7.0</span><span class="p">])</span>              <span class="c1"># the robot's sensor says "door" near these positions</span>
+<span class="n">moves</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]</span>                   <span class="c1"># commanded motion each step</span>
+<span class="n">motion_std</span> <span class="o">=</span> <span class="mf">0.2</span>                          <span class="c1"># motion noise (std dev)</span>
+<span class="n">sensor</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"door"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">]</span>         <span class="c1"># what the sensor reports after each move</span>
+<span class="n">sensor_std</span> <span class="o">=</span> <span class="mf">0.4</span>
+<span class="c1"># =====================================================================================</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">likelihood</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">reading</span><span class="p">):</span>
+    <span class="n">near</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">((</span><span class="n">x</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">doors</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">sensor_std</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>   <span class="c1"># 1 at a door, ~0 far away</span>
+    <span class="k">return</span> <span class="n">near</span> <span class="k">if</span> <span class="n">reading</span> <span class="o">==</span> <span class="s2">"door"</span> <span class="k">else</span> <span class="mf">1.05</span> <span class="o">-</span> <span class="n">near</span>
+
+
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">reading</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">moves</span><span class="p">,</span> <span class="n">sensor</span><span class="p">)):</span>
+    <span class="n">particles</span> <span class="o">=</span> <span class="n">particles</span> <span class="o">+</span> <span class="n">u</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">motion_std</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span>     <span class="c1"># 1. sample motion for every particle</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">likelihood</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">reading</span><span class="p">)</span>                           <span class="c1"># 2. weight by measurement likelihood</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">w</span> <span class="o">/</span> <span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                                              <span class="c1"># 3. normalise</span>
+    <span class="n">n_eff</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">w</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>                                   <span class="c1">#    effective sample size</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">w</span><span class="p">)</span>                                  <span class="c1"># 4. resample in proportion to weight</span>
+    <span class="n">particles</span> <span class="o">=</span> <span class="n">particles</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+    <span class="n">hist</span><span class="p">,</span> <span class="n">edges</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="nb">range</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"step </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: sensed </span><span class="si">{</span><span class="n">reading</span><span class="si">:</span><span class="s2">5s</span><span class="si">}</span><span class="s2">  N_eff=</span><span class="si">{</span><span class="n">n_eff</span><span class="si">:</span><span class="s2">6.1f</span><span class="si">}</span><span class="s2">  histogram over [0,12]: </span><span class="si">{</span><span class="n">hist</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># HOW TO READ: after "door" the particles split into TWO clusters (multimodal) — a Kalman filter cannot do that.</span>
+</code></pre></div>
+</div>
+
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#which-recipe-for-which-question">Which recipe for which question?</a></li><li class="toc-l2"><a href="#all-recipes-on-this-page">All recipes on this page</a></li><li class="toc-l2"><a href="#r-histogram-filter">histogram (discrete Bayes) filter: robot in a row of cells, sense colours, move left/right</a></li><li class="toc-l2"><a href="#r-kalman-1d">1D (scalar) Kalman filter = Gaussian update + Gaussian predict, exactly the slide formulas</a></li><li class="toc-l2"><a href="#r-kalman-single-steps">ONE predict step and/or ONE update step with given matrices (4D state [x, x&#x27;, y, y&#x27;])</a></li><li class="toc-l2"><a href="#r-kalman-filter">matrix Kalman filter over a sequence, WITH missing measurements (nan / None)</a></li><li class="toc-l2"><a href="#r-particle-filter">minimal 1D particle filter (to understand / check the sample-weight-resample loop)</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

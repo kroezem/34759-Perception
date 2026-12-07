@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code · Least squares, Hough transform &amp; RANSAC · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="code-03-robust-fitting">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html" class="active">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Code</div><h1>Code · Least squares, Hough transform &amp; RANSAC</h1><p class="summary">Runnable Python for this chapter, nothing else. Theory: <a href="03-robust-fitting.html">Least squares, Hough transform &amp; RANSAC</a>.</p></header><div class="callout callout-tip"><div class="callout-title">Code only</div>
+<p>The runnable recipes for <strong><a href="03-robust-fitting.html">03 · Robust fitting</a></strong>. No theory here: every recipe links back to the section that explains it. To use one: copy it, change the <code>INPUT</code> block, run it with <code>../.venv/bin/python file.py</code>, read the printed lines.</p>
+</div>
+<h2 id="which-recipe-for-which-question">Which recipe for which question? <a class="header-anchor" href="#which-recipe-for-which-question">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The question gives you…</th>
+<th>…and asks</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>points <span class="math-inline">(x_i, y_i)</span>, no outliers</td>
+<td>slope, intercept, RSS, predicted value</td>
+<td><a href="#r-least-squares-line">least-squares recipe</a></td>
+</tr>
+<tr>
+<td><span class="math-inline">p</span>, outlier ratio, model type</td>
+<td>number of RANSAC iterations</td>
+<td><a href="#r-ransac-line">RANSAC recipe</a> or the formula by hand</td>
+</tr>
+<tr>
+<td>points with outliers</td>
+<td>robust line, number of inliers</td>
+<td><a href="#r-ransac-line">RANSAC recipe</a></td>
+</tr>
+<tr>
+<td>an image / edge map</td>
+<td>lines (ρ, θ), segments, circles, count</td>
+<td><a href="#r-hough-lines-circles">Hough recipe</a></td>
+</tr>
+<tr>
+<td>a point and θ</td>
+<td>ρ, or which line it votes for</td>
+<td>by hand: <span class="math-inline">\rho = x\cos\theta + y\sin\theta</span></td>
+</tr>
+<tr>
+<td>3D point pairs with outliers</td>
+<td>R, t, inliers</td>
+<td><a href="06-point-cloud-registration.html#recipe-ransac-kabsch-on-pairs-with-outliers">RANSAC + Kabsch</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="all-recipes-on-this-page">All recipes on this page <a class="header-anchor" href="#all-recipes-on-this-page">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Recipe</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#r-least-squares-line">fit a line by least squares: closed form (slide 43), np.polyfit/lstsq, and total least squares</a></td>
+<td><code>least_squares_line.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-hough-lines-circles">Hough transform for lines and circles (OpenCV) + a hand-made line accumulator to see the voting</a></td>
+<td><code>hough_lines_circles.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-ransac-line">RANSAC line fit with outliers + the number-of-iterations formula</a></td>
+<td><code>ransac_line.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="r-least-squares-line">fit a line by least squares: closed form (slide 43), np.polyfit/lstsq, and total least squares</h2>
+<p class="recipe-from">Theory: <a href="03-robust-fitting.html#recipe-least-squares-line">Recipe: least-squares line</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: fit a line by least squares: closed form (slide 43), np.polyfit/lstsq, and total least squares</span>
+<span class="c1"># Use when: "fit y = b0 + b1 x", "slope and intercept", "RSS", "regression line", "perpendicular distance".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT ===================================================================</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">])</span>
+<span class="c1"># =====================================================================================</span>
+
+<span class="n">xm</span><span class="p">,</span> <span class="n">ym</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">y</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">b1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="n">xm</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">y</span> <span class="o">-</span> <span class="n">ym</span><span class="p">))</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="n">xm</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>     <span class="c1"># slope β1</span>
+<span class="n">b0</span> <span class="o">=</span> <span class="n">ym</span> <span class="o">-</span> <span class="n">b1</span> <span class="o">*</span> <span class="n">xm</span>                                            <span class="c1"># intercept β0</span>
+<span class="n">rss</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">y</span> <span class="o">-</span> <span class="p">(</span><span class="n">b0</span> <span class="o">+</span> <span class="n">b1</span> <span class="o">*</span> <span class="n">x</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>                       <span class="c1"># residual sum of squares (VERTICAL errors)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"closed form: y = </span><span class="si">{</span><span class="n">b0</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> + </span><span class="si">{</span><span class="n">b1</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> x,  RSS = </span><span class="si">{</span><span class="n">rss</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"np.polyfit (slope, intercept):"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">x</span><span class="p">]</span>                                <span class="c1"># design matrix [1, x]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"lstsq [b0, b1]:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+
+<span class="c1"># Total least squares: minimise PERPENDICULAR distances |a x + b y + c| with a²+b²=1 (works for vertical lines)</span>
+<span class="n">P</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">];</span> <span class="n">c</span> <span class="o">=</span> <span class="n">P</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">P</span> <span class="o">-</span> <span class="n">c</span><span class="p">)[</span><span class="mi">2</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>                              <span class="c1"># normal = direction of least spread</span>
+<span class="n">a_</span><span class="p">,</span> <span class="n">b_</span> <span class="o">=</span> <span class="n">n</span><span class="p">;</span> <span class="n">c_</span> <span class="o">=</span> <span class="o">-</span><span class="n">n</span> <span class="o">@</span> <span class="n">c</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TLS line: </span><span class="si">{</span><span class="n">a_</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> x + </span><span class="si">{</span><span class="n">b_</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> y + </span><span class="si">{</span><span class="n">c_</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> = 0,  perpendicular distances:"</span><span class="p">,</span>
+      <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">P</span> <span class="o">@</span> <span class="n">n</span> <span class="o">+</span> <span class="n">c_</span><span class="p">))</span>
+</code></pre></div>
+</div>
+<h2 id="r-hough-lines-circles">Hough transform for lines and circles (OpenCV) + a hand-made line accumulator to see the voting</h2>
+<p class="recipe-from">Theory: <a href="03-robust-fitting.html#hough-transform">Hough transform</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: Hough transform for lines and circles (OpenCV) + a hand-made line accumulator to see the voting</span>
+<span class="c1"># Use when: "find lines", "rho/theta", "accumulator", "votes", "HoughLines", "HoughCircles", "number of circles".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT ===================================================================</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>              <span class="c1"># synthetic test image; replace with cv2.imread(..., 0)</span>
+<span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">180</span><span class="p">),</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>        <span class="c1"># vertical line x = 50</span>
+<span class="n">cv2</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="mi">150</span><span class="p">),</span> <span class="p">(</span><span class="mi">280</span><span class="p">,</span> <span class="mi">150</span><span class="p">),</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>      <span class="c1"># horizontal line y = 150</span>
+<span class="n">cv2</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">70</span><span class="p">),</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>            <span class="c1"># circle centre (200, 70), radius 30</span>
+<span class="c1"># img = cv2.imread("image.png", cv2.IMREAD_GRAYSCALE)</span>
+<span class="n">RHO_RES</span><span class="p">,</span> <span class="n">THETA_RES</span><span class="p">,</span> <span class="n">VOTES</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">100</span>   <span class="c1"># accumulator bin sizes (pixels, radians) + vote threshold</span>
+<span class="c1"># =====================================================================================</span>
+
+<span class="n">edges</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Canny</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">150</span><span class="p">)</span>                   <span class="c1"># Hough lines votes with EDGE pixels, not the raw image</span>
+
+<span class="c1"># --- Standard Hough: infinite lines as (rho, theta) -----------------------------------</span>
+<span class="n">lines</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">HoughLines</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">RHO_RES</span><span class="p">,</span> <span class="n">THETA_RES</span><span class="p">,</span> <span class="n">VOTES</span><span class="p">)</span>     <span class="c1"># shape (N, 1, 2) or None!</span>
+<span class="k">if</span> <span class="n">lines</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"no lines: lower VOTES"</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span><span class="si">}</span><span class="s2"> lines (rho px, theta deg); OpenCV convention: x*cos(theta) + y*sin(theta) = rho"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">rho</span><span class="p">,</span> <span class="n">th</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  rho=</span><span class="si">{</span><span class="n">rho</span><span class="si">:</span><span class="s2">7.1f</span><span class="si">}</span><span class="s2">  theta=</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">th</span><span class="p">)</span><span class="si">:</span><span class="s2">6.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="c1"># theta=0 -&gt; vertical line x = rho.  theta=90 -&gt; horizontal line y = rho (y grows DOWN in images).</span>
+    <span class="c1"># Two nearly identical entries = the same line voted into neighbouring bins.</span>
+
+<span class="c1"># --- Probabilistic Hough: finite segments (x1, y1, x2, y2) ----------------------------</span>
+<span class="n">segs</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">HoughLinesP</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="n">minLineLength</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">maxLineGap</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"segments:"</span><span class="p">,</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">segs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">segs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
+<span class="c1"># --- Circles: works on the GRAY image (it runs its own Canny with param1 as the high threshold) --</span>
+<span class="n">blur</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">GaussianBlur</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="mf">1.5</span><span class="p">)</span>
+<span class="n">circles</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">HoughCircles</span><span class="p">(</span><span class="n">blur</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">HOUGH_GRADIENT</span><span class="p">,</span> <span class="n">dp</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">minDist</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span>
+                           <span class="n">param1</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">param2</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">minRadius</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">maxRadius</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+<span class="c1"># param2 = accumulator threshold for centres: SMALLER -&gt; more (also false) circles</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"circles (x, y, r):"</span><span class="p">,</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">circles</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">circles</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
+<span class="c1"># --- Hand-made accumulator for a few points (what the algorithm does inside) -----------</span>
+<span class="n">pts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">]])</span>    <span class="c1"># four points on y = 2 plus one stray</span>
+<span class="n">thetas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">rho_max</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="o">*</span><span class="n">pts</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">0</span><span class="p">))))</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">2</span> <span class="o">*</span> <span class="n">rho_max</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">thetas</span><span class="p">)),</span> <span class="nb">int</span><span class="p">)</span>           <span class="c1"># rows: rho from -rho_max..rho_max, cols: theta</span>
+<span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">pts</span><span class="p">:</span>
+    <span class="n">rhos</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">thetas</span><span class="p">)</span> <span class="o">+</span> <span class="n">y</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">thetas</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>   <span class="c1"># each point votes on a sinusoid</span>
+    <span class="n">H</span><span class="p">[</span><span class="n">rhos</span> <span class="o">+</span> <span class="n">rho_max</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">thetas</span><span class="p">))]</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="n">peak</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argwhere</span><span class="p">(</span><span class="n">H</span> <span class="o">==</span> <span class="n">H</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>                           <span class="c1"># all bins sharing the top vote count</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"hand accumulator: max </span><span class="si">{</span><span class="n">H</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">}</span><span class="s2"> votes, rho = </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">((</span><span class="n">peak</span><span class="p">[:,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">rho_max</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span><span class="si">}</span><span class="s2">,"</span>
+      <span class="sa">f</span><span class="s2">" theta from </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">thetas</span><span class="p">[</span><span class="n">peak</span><span class="p">[:,</span><span class="w"> </span><span class="mi">1</span><span class="p">]]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">thetas</span><span class="p">[</span><span class="n">peak</span><span class="p">[:,</span><span class="w"> </span><span class="mi">1</span><span class="p">]]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> deg"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  -&gt; the line theta = 90 deg, rho = 2, i.e. y = 2. Coarse rho bins (1 px) make neighbouring thetas tie:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"     finer bins = more precise but votes split; coarser bins = robust but less precise."</span><span class="p">)</span>
+</code></pre></div>
+</div>
+<h2 id="r-ransac-line">RANSAC line fit with outliers + the number-of-iterations formula</h2>
+<p class="recipe-from">Theory: <a href="03-robust-fitting.html#recipe-ransac-line-and-the-iteration-table">Recipe: RANSAC line and the iteration table</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: RANSAC line fit with outliers + the number-of-iterations formula</span>
+<span class="c1"># Use when: "RANSAC line", "how many iterations", "probability p", "outlier ratio", "inliers within δ".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT ===================================================================</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">x_in</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">);</span> <span class="n">y_in</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">x_in</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>   <span class="c1"># 30 points on y = 2x + 1</span>
+<span class="n">x_out</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">);</span> <span class="n">y_out</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>               <span class="c1"># 10 random outliers</span>
+<span class="n">pts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">x_in</span><span class="p">,</span> <span class="n">x_out</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">y_in</span><span class="p">,</span> <span class="n">y_out</span><span class="p">]]</span>
+<span class="c1"># pts = np.loadtxt("points.csv", delimiter=",")</span>
+<span class="n">DELTA</span> <span class="o">=</span> <span class="mf">0.5</span>        <span class="c1"># δ: inlier threshold = max perpendicular distance to the line (same units as data)</span>
+<span class="n">P_SUCCESS</span> <span class="o">=</span> <span class="mf">0.99</span>   <span class="c1"># wanted probability that at least one sample is all inliers</span>
+<span class="n">S</span> <span class="o">=</span> <span class="mi">2</span>              <span class="c1"># minimal sample size: line 2, circle 3, homography 4, fundamental 8 (or 7), rigid 3D 3</span>
+<span class="c1"># =====================================================================================</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">n_iterations</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">s</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""N = log(1-p) / log(1 - w^s), w = inlier fraction. Round UP."""</span>
+    <span class="k">if</span> <span class="n">w</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span> <span class="k">return</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">w</span> <span class="o">**</span> <span class="n">s</span><span class="p">))</span>
+
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"iterations for w = 0.5, 0.75 with p = 0.99:"</span><span class="p">,</span> <span class="n">n_iterations</span><span class="p">(</span><span class="mf">0.99</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">S</span><span class="p">),</span> <span class="n">n_iterations</span><span class="p">(</span><span class="mf">0.99</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="n">S</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"table N(p=0.99):  s  | w=0.9  0.8  0.7  0.6  0.5"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"                  </span><span class="si">{</span><span class="n">s</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2"> |"</span><span class="p">,</span> <span class="s2">"  "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_iterations</span><span class="p">(</span><span class="mf">0.99</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="si">:</span><span class="s2">4d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)))</span>
+
+<span class="n">N</span> <span class="o">=</span> <span class="n">n_iterations</span><span class="p">(</span><span class="n">P_SUCCESS</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="n">S</span><span class="p">)</span>       <span class="c1"># assume (pessimistically) 60% inliers</span>
+<span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">):</span>
+    <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pts</span><span class="p">),</span> <span class="mi">2</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>        <span class="c1"># 1. sample the minimal set</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">pts</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">-</span> <span class="n">pts</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="o">*</span><span class="n">d</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">:</span> <span class="k">continue</span>
+    <span class="n">nrm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="o">*</span><span class="n">d</span><span class="p">)</span>         <span class="c1"># 2. fit: unit normal of the line through both points</span>
+    <span class="n">dist</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">((</span><span class="n">pts</span> <span class="o">-</span> <span class="n">pts</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">@</span> <span class="n">nrm</span><span class="p">)</span>                  <span class="c1"># 3. perpendicular distance of every point</span>
+    <span class="n">inl</span> <span class="o">=</span> <span class="n">dist</span> <span class="o">&lt;</span> <span class="n">DELTA</span>                                   <span class="c1">#    score = number of inliers</span>
+    <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">inl</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">best</span><span class="o">.</span><span class="n">sum</span><span class="p">():</span> <span class="n">best</span> <span class="o">=</span> <span class="n">inl</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ran N = </span><span class="si">{</span><span class="n">N</span><span class="si">}</span><span class="s2"> iterations; best consensus: </span><span class="si">{</span><span class="n">best</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pts</span><span class="p">)</span><span class="si">}</span><span class="s2"> points"</span><span class="p">)</span>
+
+<span class="n">slope</span><span class="p">,</span> <span class="n">icpt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span><span class="n">pts</span><span class="p">[</span><span class="n">best</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">pts</span><span class="p">[</span><span class="n">best</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># 4. refit on ALL inliers of the best model</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"refit on inliers: y = </span><span class="si">{</span><span class="n">slope</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> x + </span><span class="si">{</span><span class="n">icpt</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">   (truth: y = 2x + 1)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"plain least squares on everything (pulled by outliers):"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span><span class="n">pts</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">pts</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+</div>
+
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#which-recipe-for-which-question">Which recipe for which question?</a></li><li class="toc-l2"><a href="#all-recipes-on-this-page">All recipes on this page</a></li><li class="toc-l2"><a href="#r-least-squares-line">fit a line by least squares: closed form (slide 43), np.polyfit/lstsq, and total least squares</a></li><li class="toc-l2"><a href="#r-hough-lines-circles">Hough transform for lines and circles (OpenCV) + a hand-made line accumulator to see the voting</a></li><li class="toc-l2"><a href="#r-ransac-line">RANSAC line fit with outliers + the number-of-iterations formula</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

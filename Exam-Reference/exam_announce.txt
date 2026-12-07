@@ -1,0 +1,107 @@
+Dear students of 34759,
+many of you asked some more examples of how the exam questions will look like.
+Here are a few more details and examples:
+
+The exam is a 2-hour, on-campus, online multiple-choice test.
+
+    There are 38 questions, with weights ranging from 2% up to 6%. Each question shows its weight, e.g. "(2% of the test grade)". The weights below are indicative. The weights of aLL 38 questions in your exam will sum to 100%.
+    One best answer. Every question has exactly one correct option. A wrong answer gives 0 points; no points are subtracted.
+    Python questions. Some questions are solved in Python. They include a short code block that creates the data: copy it into your own Python environment and continue from there.
+    No internet. There is no internet access during the exam, so pip install will not work. Install numpy, opencv-python and scikit-learn beforehand, and check offline that import numpy, cv2, sklearn works.
+
+Questions
+Question 1 · Hough transform (3% of the test grade)
+
+In the Hough transform for lines, each edge point (x, y) votes for every (θ, ρ) that satisfies
+
+\rho = x\cos\theta + y\sin\theta
+
+The edge points (2, 2) and (4, 0) both vote for one common cell. Which cell is it?
+
+    A) θ = 0°, ρ = 2
+    B) θ = 45°, ρ ≈ 2.83
+    C) θ = 135°, ρ = 0
+
+Question 2 · Stereo baseline (3% of the test grade) — matrix question
+
+A rectified stereo rig estimates depth from disparity. Mark each statement as Correct or Wrong.
+
+Statement
+	
+
+Correct
+	
+
+Wrong
+
+For a point at a fixed depth, a larger baseline gives a larger disparity, so a one-pixel matching error causes a smaller depth error.
+	
+
+	
+
+A very distant point has a disparity close to zero.
+	
+
+	
+
+A larger baseline makes matching easier, because the two views look more alike and there are fewer occlusions.
+	
+
+	
+
+Question 3 · Fitting a ground plane (2% of the test grade)
+
+A robot fits the ground plane to a LiDAR scan in which about 30% of the points belong to obstacles such as cars and poles.
+
+Which approach gives a reliable plane?
+
+    A) RANSAC: repeatedly fit a plane to 3 random points, keep the plane with the most inliers, then refit it to those inliers with least squares.
+    B) A least-squares plane fit to all points, since the obstacle points average out.
+    C) PCA on all points, taking the eigenvector with the smallest eigenvalue as the plane normal.
+
+Question 4 · Kalman update (3% of the test grade)
+
+In a 1D Kalman filter, the predicted state is x⁻ = 10 with variance P⁻ = 4. A measurement z = 14 arrives with variance R = 12. Use the Kalman gain
+
+K = \frac{P^-}{P^- + R}
+
+What are the updated state and variance?
+
+    A) x = 13, P = 1
+    B) x = 11, P = 16
+    C) x = 11, P = 3
+
+Question 5 · Orientation representations (2% of the test grade)
+
+Why are quaternions often preferred over Euler angles to represent and interpolate the orientation of a drone in visual-inertial odometry?
+
+    A) Quaternions need fewer numbers than Euler angles.
+    B) Quaternions avoid gimbal lock and give smooth interpolation between orientations.
+    C) Euler angles can only represent a rotation about one axis at a time.
+
+Question 6 · Thresholding and morphology (Python) (6% of the test grade)
+
+Run the following code:
+
+import numpy as np
+import cv2
+
+rs = np.random.RandomState(2026)
+img = np.full((100, 100), 60.0)
+img[20:60, 30:80] = 170
+img = np.clip(img + rs.normal(0, 25, img.shape), 0, 255).astype(np.uint8)
+
+img is a noisy greyscale image of a bright rectangle on a dark background.
+
+    Threshold img with Otsu's method: cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU).
+    Apply a morphological opening with a 3×3 square structuring element (cv2.morphologyEx with cv2.MORPH_OPEN).
+    Count the 8-connected foreground components, not counting the background.
+
+How many foreground pixels are there after step 1, and how many components remain after step 3?
+
+    A) 2106 pixels; 121 components
+    B) 1943 pixels; 1 component
+    C) 2106 pixels; 1 component
+    D) 3498 pixels; 1 component
+
+================= o =====================

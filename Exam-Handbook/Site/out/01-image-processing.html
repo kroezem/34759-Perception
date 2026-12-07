@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image processing — pixels, colour, filters, masks · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="01-image-processing">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html" class="active">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Topics</div><h1>Image processing — pixels, colour, filters, masks</h1><p class="summary">Week 1. What a digital image is (matrix, quantisation, BGR vs RGB, (x, y) vs [row, col]), the Bayer filter, RGB/HSV/Lab colour spaces, linear filtering (mean, weighted kernels, cross-correlation vs convolution, sharpening), non-linear filters (thresholding, Otsu, ReLU, median), morphology (erosion, dilation, opening, closing) and connected components (4 vs 8 connectivity).</p><p class="code-pointer"><a href="code-01-image-processing.html">⌨ All code for this chapter →</a></p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Week 1, &quot;Image Processing&quot; deck (Lazaros Nalpantidis). The course-introduction deck from the same week is summarised on the <a href="index.html#about-the-course">home page</a>. Hand calculations (filter output at one pixel, Otsu threshold, component counts) are in the <strong><a href="code-01-image-processing.html">recipes</a></strong>.</p>
+</div>
+<h2 id="at-a-glance">At a glance <a class="header-anchor" href="#at-a-glance">#</a></h2>
+<div class="callout callout-term" id="term-image-processing"><div class="callout-title"><a href="#term-image-processing">Image processing</a></div>
+<p>The operations we perform on an image to <strong>change or enhance it</strong> and make it suitable for further analysis, so that useful information can be <strong>highlighted or extracted</strong> (slide 5).</p>
+</div>
+<p>The deck's outline (slides 3–4): what image processing is → <strong>colour</strong> → <strong>linear filtering</strong> → <strong>non-linear filters / thresholding</strong> → <strong>morphology</strong> → <strong>connected components</strong>. Summary (slide 60): RGB and other colour spaces; convolution and cross-correlation; non-linear filters and thresholding; morphology; connected components analysis.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Tool</th>
+<th>One-line rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remove Gaussian-like noise</td>
+<td>mean or Gaussian filter (linear)</td>
+<td>blurs edges too</td>
+</tr>
+<tr>
+<td>Remove salt-and-pepper noise</td>
+<td><strong>median</strong> filter (non-linear)</td>
+<td>keeps edges</td>
+</tr>
+<tr>
+<td>Sharpen</td>
+<td><span class="math-inline">f + \alpha(f - f_{blur})</span></td>
+<td>adds back the detail blurring removed</td>
+</tr>
+<tr>
+<td>Separate objects from background</td>
+<td><strong>threshold</strong> (fixed, Otsu, adaptive, HSV range)</td>
+<td>output is a binary mask</td>
+</tr>
+<tr>
+<td>Remove specks</td>
+<td><strong>opening</strong> (erode → dilate)</td>
+<td>keeps the size of big objects</td>
+</tr>
+<tr>
+<td>Fill small holes</td>
+<td><strong>closing</strong> (dilate → erode)</td>
+<td>keeps the size of objects</td>
+</tr>
+<tr>
+<td>Count objects</td>
+<td><strong>connected components</strong> / contours</td>
+<td>skip label 0 (background); 4- vs 8-connectivity</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-03.png" alt="Slide 3: outline." loading="lazy"><figcaption>Slide 3: outline. — <a class="slide-ref" href="slides-w01-image-processing.html#p-3">Week 1 · Image Processing · slide 3</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-05.png" alt="Slide 5: what is image processing?" loading="lazy"><figcaption>Slide 5: what is image processing? — <a class="slide-ref" href="slides-w01-image-processing.html#p-5">Week 1 · Image Processing · slide 5</a></figcaption></figure></p>
+<hr />
+<h2 id="what-is-a-digital-image">What is a digital image? <a class="header-anchor" href="#what-is-a-digital-image">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-07.png" alt="Slide 7: the pinhole model." loading="lazy"><figcaption>Slide 7: the pinhole model. — <a class="slide-ref" href="slides-w01-image-processing.html#p-7">Week 1 · Image Processing · slide 7</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-08.png" alt="Slide 8: image formation through a lens onto a grid of sensor cells." loading="lazy"><figcaption>Slide 8: image formation through a lens onto a grid of sensor cells. — <a class="slide-ref" href="slides-w01-image-processing.html#p-8">Week 1 · Image Processing · slide 8</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-digital-image"><div class="callout-title"><a href="#term-digital-image">Digital image</a><span class="aliases">also: image, pixel, pixels</span></div>
+<p>A <strong>matrix / table</strong> (a discretised 2D space) in which each cell, a <strong>pixel</strong>, takes <strong>discrete integer values</strong> (quantised samples) (slides 9–10). A grey image is an <span class="math-inline">H \times W</span> array; a colour image is <span class="math-inline">H \times W \times 3</span>. In 8-bit images (<code>uint8</code>) each value is 0 (black) … 255 (white). Image formation is modelled by the pinhole camera (slide 7; see the <a class="term" href="04-stereo-vision.html#term-pinhole-camera-model" data-term="pinhole camera model">pinhole camera model</a> and <a href="05-camera-calibration-epipolar.html">chapter 05</a>).</p>
+</div>
+<div class="callout callout-term" id="term-quantisation"><div class="callout-title"><a href="#term-quantisation">Quantisation</a><span class="aliases">also: quantization, sampling</span></div>
+<p><strong>Sampling</strong> = measuring the continuous light pattern only at grid points (the pixels: discretised <strong>space</strong>). <strong>Quantisation</strong> = rounding each measured value to one of a fixed set of levels (discretised <strong>values</strong>), e.g. 256 levels for 8 bits.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-09.png" alt="Slide 9: an image is a matrix of quantised samples." loading="lazy"><figcaption>Slide 9: an image is a matrix of quantised samples. — <a class="slide-ref" href="slides-w01-image-processing.html#p-9">Week 1 · Image Processing · slide 9</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-10.png" alt="Slide 10." loading="lazy"><figcaption>Slide 10. — <a class="slide-ref" href="slides-w01-image-processing.html#p-10">Week 1 · Image Processing · slide 10</a></figcaption></figure></p>
+<div class="callout callout-trap"><div class="callout-title">(x, y) vs [row, col], and width vs height</div>
+<ul>
+<li>A pixel <strong>coordinate</strong> is written <span class="math-inline">(x, y)</span> = (column, row), but NumPy indexes <code>img[y, x]</code> = <code>img[row, col]</code>.</li>
+<li><code>img.shape</code> is <code>(height, width, channels)</code>, but <code>cv2.resize(img, (width, height))</code> takes <strong>width first</strong>.</li>
+<li>Crop: <code>img[y0:y1, x0:x1]</code> (end excluded).</li>
+<li>y grows <strong>downward</strong>: (0, 0) is the <strong>top-left</strong> corner.</li>
+</ul>
+</div>
+<div class="callout callout-trap"><div class="callout-title">uint8 arithmetic wraps around</div>
+<p><code>np.uint8(200) + np.uint8(100)</code> = <strong>44</strong> (300 − 256), and <code>np.uint8(10) - np.uint8(20)</code> = <strong>246</strong>. <code>cv2.add</code> / <code>cv2.subtract</code> <strong>saturate</strong> instead (→ 255 / 0). Convert to <code>int</code> or <code>float</code> before subtracting images or computing gradients.</p>
+</div>
+<hr />
+<h2 id="colour">Colour <a class="header-anchor" href="#colour">#</a></h2>
+<div class="callout callout-term" id="term-bayer-filter"><div class="callout-title"><a href="#term-bayer-filter">Bayer filter</a><span class="aliases">also: Bayer colour filter array, Bayer pattern, demosaicing</span></div>
+<p>Each sensor cell (also called a <strong>photosite</strong>, sensel or sensor pixel) can only measure <strong>light intensity</strong>, so a mosaic of red, green and blue filters is placed over the cells: every pixel sees only <strong>one</strong> colour (slides 11–12). The pattern has <strong>twice as many green</strong> as red or blue cells (2×2 block: G R / B G), because the eye is most sensitive to green. The full RGB image is <strong>reproduced by interpolating</strong> the two missing colours at every pixel from its neighbours (<strong>demosaicing</strong>).</p>
+</div>
+<div class="callout callout-term" id="term-rgb"><div class="callout-title"><a href="#term-rgb">RGB</a><span class="aliases">also: RGB colour space, colour image, color image</span></div>
+<p>A colour image is made of <strong>three 2D images</strong> <span class="math-inline">R(x,y)</span>, <span class="math-inline">G(x,y)</span>, <span class="math-inline">B(x,y)</span>, each with values <strong>0–255</strong> (8-bit). The values of one pixel in the three images describe its red-ness, green-ness and blue-ness (slides 13–14). <strong>All colours can be reproduced by mixing</strong> red, green and blue (slide 15): the RGB cube with black at (0, 0, 0), white at (1, 1, 1), and <strong>grey levels on the diagonal</strong> where R = G = B. Yellow = R + G, cyan = G + B, magenta = R + B.</p>
+</div>
+<div class="callout callout-term" id="term-bgr"><div class="callout-title"><a href="#term-bgr">BGR</a></div>
+<p>OpenCV's channel order: <code>cv2.imread</code> returns <strong>B, G, R</strong>. <code>img[y, x]</code> gives <code>[B, G, R]</code>. Convert once with <code>cv2.cvtColor(img, cv2.COLOR_BGR2RGB)</code> for Matplotlib or RGB questions. The Week 1 exercises did <code>b, g, r = cv2.split(img); img = cv2.merge([r, g, b])</code>, which does the same thing.</p>
+</div>
+<div class="callout callout-term" id="term-hsv"><div class="callout-title"><a href="#term-hsv">HSV</a><span class="aliases">also: HSI, hue, saturation, value</span></div>
+<p>A colour space that separates <strong>colour</strong> from <strong>brightness</strong> (slide 16): <strong>Hue</strong> = the colour itself (chromatic information, an angle around the colour wheel); <strong>Saturation</strong> = purity (how far from white/grey); <strong>Value / Intensity</strong> = brightness. Thresholding on hue is much more robust to lighting changes than thresholding R, G, B. In OpenCV 8-bit images, <strong>H is 0–179</strong> (degrees ÷ 2) and S, V are 0–255.</p>
+</div>
+<div class="callout callout-term" id="term-lab"><div class="callout-title"><a href="#term-lab">Lab</a><span class="aliases">also: L*a*b*, CIELAB</span></div>
+<p>A colour space (slide 16) with <strong>L*</strong> = lightness and two colour-opponent axes, <strong>a*</strong> (green ↔ red) and <strong>b*</strong> (blue ↔ yellow). Designed to be roughly <strong>perceptually uniform</strong>: equal distances look like equal colour differences.</p>
+</div>
+<div class="callout callout-term" id="term-grayscale"><div class="callout-title"><a href="#term-grayscale">Grayscale</a><span class="aliases">also: greyscale, grey conversion</span></div>
+<p><code>cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)</code> computes a weighted sum <span class="math-inline">Y = 0.299R + 0.587G + 0.114B</span> (green counts most, as in the Bayer pattern). Not the plain average.</p>
+</div>
+<div class="callout callout-term" id="term-photosite"><div class="callout-title"><a href="#term-photosite">Photosite</a><span class="aliases">also: sensor cell, sensel</span></div>
+<p>One light-sensitive cell of the camera sensor. It counts the light that reaches it, so it measures <strong>one intensity</strong>. Behind a <a class="term" href="01-image-processing.html#term-bayer-filter" data-term="bayer filter">Bayer filter</a> that intensity is for <strong>one colour channel only</strong> (R, G or B, whichever filter sits on top of it); the other two channels at that pixel are interpolated from neighbours.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-12.png" alt="Slides 11–12: the Bayer colour filter array; full RGB is reproduced by interpolation." loading="lazy"><figcaption>Slides 11–12: the Bayer colour filter array; full RGB is reproduced by interpolation. — <a class="slide-ref" href="slides-w01-image-processing.html#p-12">Week 1 · Image Processing · slide 12</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-11.png" alt="Slide 11." loading="lazy"><figcaption>Slide 11. — <a class="slide-ref" href="slides-w01-image-processing.html#p-11">Week 1 · Image Processing · slide 11</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-13.png" alt="Slide 13: three 2D images R, G, B." loading="lazy"><figcaption>Slide 13: three 2D images R, G, B. — <a class="slide-ref" href="slides-w01-image-processing.html#p-13">Week 1 · Image Processing · slide 13</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-14.png" alt="Slide 14." loading="lazy"><figcaption>Slide 14. — <a class="slide-ref" href="slides-w01-image-processing.html#p-14">Week 1 · Image Processing · slide 14</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-15.png" alt="Slide 15: the RGB colour cube." loading="lazy"><figcaption>Slide 15: the RGB colour cube. — <a class="slide-ref" href="slides-w01-image-processing.html#p-15">Week 1 · Image Processing · slide 15</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-16.png" alt="Slide 16: Lab and HSI/HSV." loading="lazy"><figcaption>Slide 16: Lab and HSI/HSV. — <a class="slide-ref" href="slides-w01-image-processing.html#p-16">Week 1 · Image Processing · slide 16</a></figcaption></figure></p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ip_hue_scale.png" alt="OpenCV hue values. Red wraps around, so a red mask needs two ranges." loading="lazy"><figcaption>OpenCV hue values. Red wraps around, so a red mask needs two ranges.</figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: colours in numbers</div>
+<ul>
+<li>Pure red in <strong>RGB</strong> (255, 0, 0) is stored by OpenCV as <strong>BGR</strong> (0, 0, 255).</li>
+<li>(128, 128, 128) is mid-grey: R = G = B means no colour (saturation 0).</li>
+<li>Yellow RGB (255, 255, 0): hue 60° → OpenCV <strong>H = 30</strong>; S = 255; V = 255.</li>
+<li>Grey value of RGB (30, 200, 10): <span class="math-inline">0.299\cdot30 + 0.587\cdot200 + 0.114\cdot10 = 9 + 117.4 + 1.1 = 127.5 → 128</span>.</li>
+</ul>
+</div>
+<div class="recipe-link"><a href="code-01-image-processing.html#r-image-basics"><span class="rl-kind">Code</span><span class="rl-title">image basics. Shape, (x, y) vs [row, col], BGR vs RGB, crop, resize, rotate, uint8 overflow, grey and HSV</span><code>image_basics.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="linear-filtering">Linear filtering <a class="header-anchor" href="#linear-filtering">#</a></h2>
+<div class="callout callout-term" id="term-filtering"><div class="callout-title"><a href="#term-filtering">Filtering</a><span class="aliases">also: filter, image filter</span></div>
+<p>Forming a <strong>new image whose pixels are a combination of the original pixels</strong> (slide 27). Why: to get useful information (e.g. extract edges or contours to understand shape) and to enhance the image (blur to remove noise, sharpen).</p>
+</div>
+<div class="callout callout-term" id="term-mean-filter"><div class="callout-title"><a href="#term-mean-filter">Mean filter</a><span class="aliases">also: box filter, averaging filter, blur</span></div>
+<p>Replace each pixel by the <strong>average of its neighbours</strong> (slides 19, 28), because nearby pixels likely belong to the same object and should have similar values. For a <span class="math-inline">(2k+1)\times(2k+1)</span> window:
+<div class="math-block">S[f](m, n) = \sum_{i=-k}^{k}\sum_{j=-k}^{k} \frac{1}{(2k+1)^2}\, f(m+i, n+j)</div>
+Reduces noise, but also <strong>blurs edges</strong>, and it is <strong>sensitive to outliers</strong> (one 255 pixel raises the whole neighbourhood). OpenCV: <code>cv2.blur(img, (3, 3))</code>.</p>
+</div>
+<div class="callout callout-term" id="term-kernel"><div class="callout-title"><a href="#term-kernel">Kernel</a><span class="aliases">also: filter kernel, weights, linear filter</span></div>
+<p>The table of weights <span class="math-inline">w(i, j)</span> used in a linear filter, of size <span class="math-inline">2k+1</span> (slides 29–31): <span class="math-inline">S[f](m, n) = \sum_{i=-k}^{k}\sum_{j=-k}^{k} w(i,j)\,f(m+i, n+j)</span>.</p>
+<ul>
+<li>Mean filter: <span class="math-inline">w(i,j) = 1/(2k+1)^2</span>.</li>
+<li>If all <span class="math-inline">w(i,j) \ge 0</span> and they <strong>sum to 1</strong>: a <strong>weighted mean</strong> (e.g. Gaussian). Brightness is preserved.</li>
+<li>But <span class="math-inline">w(i,j)</span> can be <strong>arbitrary real numbers</strong> (e.g. negative weights in derivative / sharpening kernels).</li>
+</ul>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in the filter equation</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">f</span></td>
+<td>input image; <span class="math-inline">f(m, n)</span> = value at row <span class="math-inline">m</span>, column <span class="math-inline">n</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">S[f]</span></td>
+<td>output (filtered) image</td>
+</tr>
+<tr>
+<td><span class="math-inline">w(i, j)</span></td>
+<td>kernel weight at offset <span class="math-inline">(i, j)</span> from the centre</td>
+</tr>
+<tr>
+<td><span class="math-inline">k</span></td>
+<td>kernel &quot;radius&quot;: the kernel is <span class="math-inline">(2k+1)\times(2k+1)</span>, e.g. <span class="math-inline">k = 1</span> → 3×3</td>
+</tr>
+<tr>
+<td><span class="math-inline">i, j</span></td>
+<td>offsets from <span class="math-inline">-k</span> to <span class="math-inline">+k</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-20.png" alt="Slide 20: one output value of a 3×3 mean filter." loading="lazy"><figcaption>Slide 20: one output value of a 3×3 mean filter. — <a class="slide-ref" href="slides-w01-image-processing.html#p-20">Week 1 · Image Processing · slide 20</a></figcaption></figure></p>
+<p>Slides 18–19 ask what linear filters are and what they are for (noise reduction). Slides 22–25 then slide the 3×3 window across the whole grid, one output pixel at a time (1, 4, 8, 10, …), until the full mean-filtered image is built:</p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-25.png" alt="Slide 25: the full mean-filtered output." loading="lazy"><figcaption>Slide 25: the full mean-filtered output. — <a class="slide-ref" href="slides-w01-image-processing.html#p-25">Week 1 · Image Processing · slide 25</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked examples from the slides</div>
+<ul>
+<li><strong>Slide 28:</strong> neighbourhood <span class="math-inline">\begin{bmatrix}10&amp;5&amp;3\\4&amp;5&amp;1\\1&amp;1&amp;7\end{bmatrix}</span>. Sum <span class="math-inline">= 10+5+3+4+5+1+1+1+7 = 37</span>; mean <span class="math-inline">= 37/9 = </span> <strong>4.1</strong>.</li>
+<li><strong>Slide 20:</strong> a 3×3 window with values (0, 0, 0, 10, 40, 0, 10, 0, 0): <span class="math-inline">60/9 = </span> <strong>6.66</strong>.</li>
+<li><strong>Slide 21:</strong> a 5×5 window: sum 170, <span class="math-inline">170/25 = </span> <strong>6.8</strong>. A bigger window = more smoothing.</li>
+</ul>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-21.png" alt="Slide 21: a 5×5 window." loading="lazy"><figcaption>Slide 21: a 5×5 window. — <a class="slide-ref" href="slides-w01-image-processing.html#p-21">Week 1 · Image Processing · slide 21</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-26.png" alt="Slide 26: noise reduction with mean filtering." loading="lazy"><figcaption>Slide 26: noise reduction with mean filtering. — <a class="slide-ref" href="slides-w01-image-processing.html#p-26">Week 1 · Image Processing · slide 26</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-28.png" alt="Slide 28: mean filtering." loading="lazy"><figcaption>Slide 28: mean filtering. — <a class="slide-ref" href="slides-w01-image-processing.html#p-28">Week 1 · Image Processing · slide 28</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-30.png" alt="Slide 30: kernel size 2k+1." loading="lazy"><figcaption>Slide 30: kernel size 2k+1. — <a class="slide-ref" href="slides-w01-image-processing.html#p-30">Week 1 · Image Processing · slide 30</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-31.png" alt="Slide 31: weights." loading="lazy"><figcaption>Slide 31: weights. — <a class="slide-ref" href="slides-w01-image-processing.html#p-31">Week 1 · Image Processing · slide 31</a></figcaption></figure></p>
+<h3 id="cross-correlation-vs-convolution">Cross-correlation vs convolution <a class="header-anchor" href="#cross-correlation-vs-convolution">#</a></h3>
+<div class="callout callout-term" id="term-cross-correlation"><div class="callout-title"><a href="#term-cross-correlation">Cross-correlation</a><span class="aliases">also: correlation</span></div>
+<p>Slide 32: <span class="math-inline">S[f] = w \otimes f</span>, <span class="math-inline">\;S[f](m,n) = \sum_{i}\sum_{j} w(i,j)\,f(m+i, n+j)</span>. Lay the kernel <strong>as written</strong> over the neighbourhood, multiply element-wise, sum (slide 33: <span class="math-inline">1\cdot1 + 2\cdot2 + \ldots + 9\cdot9</span> when kernel and patch are both <span class="math-inline">1..9</span>). OpenCV's <code>cv2.filter2D</code> computes <strong>correlation</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-convolution"><div class="callout-title"><a href="#term-convolution">Convolution</a></div>
+<p>Slide 32: <span class="math-inline">S[f] = w * f</span>, <span class="math-inline">\;S[f](m,n) = \sum_{i}\sum_{j} w(i,j)\,f(m-i, n-j)</span>. Same as correlation but with the kernel <strong>rotated 180°</strong> (flipped left-right <strong>and</strong> up-down, slides 34–35): <span class="math-inline">1\cdot9 + 2\cdot8 + \ldots + 9\cdot1</span>. For <strong>symmetric</strong> kernels (mean, Gaussian) the two are identical. Convolution is <strong>commutative</strong> (<span class="math-inline">w * f = f * w</span>) and <strong>associative</strong> (<span class="math-inline">(a * b) * f = a * (b * f)</span>), which is why filters can be combined into one kernel. <code>scipy.ndimage.convolve</code> computes true convolution.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ip_corr_conv.png" alt="Flip the kernel 180° and correlation becomes convolution." loading="lazy"><figcaption>Flip the kernel 180° and correlation becomes convolution.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-32.png" alt="Slide 32: the two formulas." loading="lazy"><figcaption>Slide 32: the two formulas. — <a class="slide-ref" href="slides-w01-image-processing.html#p-32">Week 1 · Image Processing · slide 32</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-33.png" alt="Slide 33: cross-correlation." loading="lazy"><figcaption>Slide 33: cross-correlation. — <a class="slide-ref" href="slides-w01-image-processing.html#p-33">Week 1 · Image Processing · slide 33</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-34.png" alt="Slide 34: convolution." loading="lazy"><figcaption>Slide 34: convolution. — <a class="slide-ref" href="slides-w01-image-processing.html#p-34">Week 1 · Image Processing · slide 34</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-35.png" alt="Slide 35: convolution flips the kernel." loading="lazy"><figcaption>Slide 35: convolution flips the kernel. — <a class="slide-ref" href="slides-w01-image-processing.html#p-35">Week 1 · Image Processing · slide 35</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: slides 33–34 with numbers</div>
+<p>Kernel and patch both <span class="math-inline">\begin{bmatrix}1&amp;2&amp;3\\4&amp;5&amp;6\\7&amp;8&amp;9\end{bmatrix}</span>.</p>
+<ul>
+<li>Correlation: <span class="math-inline">1 + 4 + 9 + 16 + 25 + 36 + 49 + 64 + 81 = </span> <strong>285</strong>.</li>
+<li>Convolution: <span class="math-inline">9 + 16 + 21 + 24 + 25 + 24 + 21 + 16 + 9 = </span> <strong>165</strong>.</li>
+</ul>
+</div>
+<div class="callout callout-term" id="term-identity-kernel"><div class="callout-title"><a href="#term-identity-kernel">Identity kernel</a><span class="aliases">also: impulse kernel, shift kernel</span></div>
+<p>A kernel with a single <strong>1 at the centre</strong> and 0 elsewhere returns the <strong>identical image</strong> (slide 37). A single 1 <strong>off-centre</strong> shifts the image by one pixel. Which way depends on correlation vs convolution: with <strong>correlation</strong>, a 1 on the <strong>right</strong> of the kernel copies the pixel to the right, so the content moves <strong>left</strong>; with <strong>convolution</strong> (kernel flipped) it moves <strong>right</strong>.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-36.png" alt="Slide 36: blur with a mean filter." loading="lazy"><figcaption>Slide 36: blur with a mean filter. — <a class="slide-ref" href="slides-w01-image-processing.html#p-36">Week 1 · Image Processing · slide 36</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-37.png" alt="Slide 37: the identity kernel." loading="lazy"><figcaption>Slide 37: the identity kernel. — <a class="slide-ref" href="slides-w01-image-processing.html#p-37">Week 1 · Image Processing · slide 37</a></figcaption></figure></p>
+<h3 id="sharpening">Sharpening <a class="header-anchor" href="#sharpening">#</a></h3>
+<div class="callout callout-term" id="term-sharpening"><div class="callout-title"><a href="#term-sharpening">Sharpening</a><span class="aliases">also: unsharp masking, sharpening filter</span></div>
+<p>Blurring removes <strong>detail</strong> <span class="math-inline">= f - f_{blur}</span>. Adding it back amplified (slides 38–43):
+<div class="math-block">f_{sharp} = f + \alpha(f - f_{blur}) = (1+\alpha)f - \alpha f_{blur} = \big((1+\alpha)w - \alpha v\big) * f</div>
+with <span class="math-inline">w</span> = the identity kernel and <span class="math-inline">v</span> = the mean (blur) kernel. For <span class="math-inline">\alpha = 1</span> and a 3×3 box: kernel <span class="math-inline">= \begin{bmatrix}0&amp;0&amp;0\\0&amp;2&amp;0\\0&amp;0&amp;0\end{bmatrix} - \frac19\begin{bmatrix}1&amp;1&amp;1\\1&amp;1&amp;1\\1&amp;1&amp;1\end{bmatrix}</span>, which <strong>accentuates edges</strong> (slide 43). The weights still sum to 1.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ip_sharpen.png" alt="The detail removed by blurring, added back: overshoot on both sides of the edge makes it look crisper." loading="lazy"><figcaption>The detail removed by blurring, added back: overshoot on both sides of the edge makes it look crisper.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-38.png" alt="Slide 38: before/after sharpening." loading="lazy"><figcaption>Slide 38: before/after sharpening. — <a class="slide-ref" href="slides-w01-image-processing.html#p-38">Week 1 · Image Processing · slide 38</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-39.png" alt="Slide 39: what does blurring take away? Add it back." loading="lazy"><figcaption>Slide 39: what does blurring take away? Add it back. — <a class="slide-ref" href="slides-w01-image-processing.html#p-39">Week 1 · Image Processing · slide 39</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-41.png" alt="Slide 41: the sharpening equation with kernels." loading="lazy"><figcaption>Slide 41: the sharpening equation with kernels. — <a class="slide-ref" href="slides-w01-image-processing.html#p-41">Week 1 · Image Processing · slide 41</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-42.png" alt="Slide 42: identity and box kernels." loading="lazy"><figcaption>Slide 42: identity and box kernels. — <a class="slide-ref" href="slides-w01-image-processing.html#p-42">Week 1 · Image Processing · slide 42</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-43.png" alt="Slide 43: the sharpening filter accentuates edges." loading="lazy"><figcaption>Slide 43: the sharpening filter accentuates edges. — <a class="slide-ref" href="slides-w01-image-processing.html#p-43">Week 1 · Image Processing · slide 43</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-40.png" alt="Slide 40." loading="lazy"><figcaption>Slide 40. — <a class="slide-ref" href="slides-w01-image-processing.html#p-40">Week 1 · Image Processing · slide 40</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: sharpen one pixel</div>
+<p>Neighbourhood <span class="math-inline">\begin{bmatrix}10&amp;10&amp;10\\10&amp;40&amp;10\\10&amp;10&amp;10\end{bmatrix}</span>, <span class="math-inline">\alpha = 1</span>. Mean <span class="math-inline">= (8\cdot10 + 40)/9 = 13.33</span>. Detail <span class="math-inline">= 40 - 13.33 = 26.67</span>. Sharpened <span class="math-inline">= 40 + 26.67 = </span> <strong>66.7</strong> (the bright dot gets brighter relative to its surroundings).</p>
+</div>
+<div class="recipe-link"><a href="code-01-image-processing.html#r-filter-by-hand"><span class="rl-kind">Code</span><span class="rl-title">linear and non-linear filters on a small grid: mean, weighted kernel, correlation vs convolution,</span><code>filter_by_hand.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="non-linear-filters">Non-linear filters <a class="header-anchor" href="#non-linear-filters">#</a></h2>
+<div class="callout callout-term" id="term-thresholding"><div class="callout-title"><a href="#term-thresholding">Thresholding</a><span class="aliases">also: threshold, binary threshold</span></div>
+<p><span class="math-inline">g(m,n) = 255</span> if <span class="math-inline">f(m,n) &gt; A</span>, else 0 (slide 45): every pixel becomes black or white, giving a <strong>binary mask</strong>. Non-linear (no kernel can express it). OpenCV: <code>T, mask = cv2.threshold(gray, A, 255, cv2.THRESH_BINARY)</code>. <code>cv2.THRESH_BINARY_INV</code> gives 255 where <span class="math-inline">f \le A</span> (dark objects on a bright background become <strong>white</strong>, as in the Week 1 exercise with A = 225).</p>
+</div>
+<div class="callout callout-term" id="term-otsu-s-method"><div class="callout-title"><a href="#term-otsu-s-method">Otsu&#x27;s method</a><span class="aliases">also: Otsu, Otsu threshold</span></div>
+<p><strong>Automatic</strong> (adaptive) global thresholding (slide 46): the algorithm <strong>exhaustively searches</strong> every threshold <span class="math-inline">t</span> and picks the one that <strong>minimises the intra-class variance</strong>, defined as a <strong>weighted sum of the variances of the two classes</strong>:
+<div class="math-block">\sigma_w^2(t) = w_0(t)\,\sigma_0^2(t) + w_1(t)\,\sigma_1^2(t)</div>
+(equivalently it <strong>maximises</strong> the between-class variance <span class="math-inline">w_0w_1(\mu_0 - \mu_1)^2</span>). Works well for a <strong>bimodal</strong> histogram; fails with uneven illumination (use <strong>adaptive thresholding</strong>: a different threshold per neighbourhood). OpenCV: <code>cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)</code>, and the returned value is the chosen <span class="math-inline">t</span>.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in Otsu</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">t</span></td>
+<td>candidate threshold: class 0 = pixels ≤ t, class 1 = pixels &gt; t</td>
+</tr>
+<tr>
+<td><span class="math-inline">w_0, w_1</span></td>
+<td>fraction of pixels in each class (weights, sum to 1)</td>
+</tr>
+<tr>
+<td><span class="math-inline">\mu_0, \mu_1</span></td>
+<td>mean grey value of each class</td>
+</tr>
+<tr>
+<td><span class="math-inline">\sigma_0^2, \sigma_1^2</span></td>
+<td>variance of each class</td>
+</tr>
+<tr>
+<td><span class="math-inline">\sigma_w^2</span></td>
+<td>within-class (intra-class) variance, the quantity minimised</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ip_otsu.png" alt="Otsu tries every threshold and keeps the one where the two classes are each as tight as possible." loading="lazy"><figcaption>Otsu tries every threshold and keeps the one where the two classes are each as tight as possible.</figcaption></figure></p>
+<div class="callout callout-term" id="term-adaptive-threshold"><div class="callout-title"><a href="#term-adaptive-threshold">Adaptive threshold</a><span class="aliases">also: adaptiveThreshold</span></div>
+<p>A threshold computed <strong>per neighbourhood</strong> (e.g. the local mean minus a constant C), so it copes with shadows and uneven lighting. <code>cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY, blockSize, C)</code>.</p>
+</div>
+<div class="callout callout-term" id="term-rectification"><div class="callout-title"><a href="#term-rectification">Rectification</a><span class="aliases">also: ReLU, rectified linear unit</span></div>
+<p><span class="math-inline">g(m, n) = \max(f(m, n), 0)</span>: negative values become 0, positive values pass unchanged (slide 47). A <strong>crucial component of modern convolutional networks</strong> (the ReLU activation).</p>
+</div>
+<div class="callout callout-term" id="term-median-filter"><div class="callout-title"><a href="#term-median-filter">Median filter</a><span class="aliases">also: medianBlur, salt and pepper noise</span></div>
+<p>Replace each pixel by the <strong>median</strong> of its neighbours (slide 50): sort the values in the window and take the middle one. The mean is <strong>sensitive to outliers</strong>; the median ignores them, so it removes <strong>salt-and-pepper noise</strong> (isolated black/white pixels) while <strong>keeping edges sharp</strong> (slides 48–51). Non-linear. <code>cv2.medianBlur(img, 3)</code> (size must be odd).</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ip_mean_median.png" alt="Mean vs median on a step edge with two spikes." loading="lazy"><figcaption>Mean vs median on a step edge with two spikes.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-45.png" alt="Slide 45: thresholding." loading="lazy"><figcaption>Slide 45: thresholding. — <a class="slide-ref" href="slides-w01-image-processing.html#p-45">Week 1 · Image Processing · slide 45</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-46.png" alt="Slide 46: Otsu&#x27;s method." loading="lazy"><figcaption>Slide 46: Otsu's method. — <a class="slide-ref" href="slides-w01-image-processing.html#p-46">Week 1 · Image Processing · slide 46</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-47.png" alt="Slide 47: rectification." loading="lazy"><figcaption>Slide 47: rectification. — <a class="slide-ref" href="slides-w01-image-processing.html#p-47">Week 1 · Image Processing · slide 47</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-48.png" alt="Slide 48: sometimes mean filtering does not work." loading="lazy"><figcaption>Slide 48: sometimes mean filtering does not work. — <a class="slide-ref" href="slides-w01-image-processing.html#p-48">Week 1 · Image Processing · slide 48</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-49.png" alt="Slide 49: the mean-filtered result." loading="lazy"><figcaption>Slide 49: the mean-filtered result. — <a class="slide-ref" href="slides-w01-image-processing.html#p-49">Week 1 · Image Processing · slide 49</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-51.png" alt="Slide 51: the median-filtered result." loading="lazy"><figcaption>Slide 51: the median-filtered result. — <a class="slide-ref" href="slides-w01-image-processing.html#p-51">Week 1 · Image Processing · slide 51</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-50.png" alt="Slide 50." loading="lazy"><figcaption>Slide 50. — <a class="slide-ref" href="slides-w01-image-processing.html#p-50">Week 1 · Image Processing · slide 50</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: mean vs median</div>
+<p>Window values: <code>10 12 11 255 10 13 12 11 10</code> (one salt pixel). Mean <span class="math-inline">= 344/9 = 38.2</span> (ruined by the outlier). Sorted: <code>10 10 10 11 11 12 12 13 255</code> → median = <strong>11</strong> (the 5th of 9).</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: Otsu by hand (recipe data)</div>
+<p>Grey levels 1–8 with counts <code>2 5 6 2 0 3 7 5</code> (30 pixels). At <span class="math-inline">t = 4</span>: class 0 = levels 1–4 (15 pixels, mean 2.53, variance 0.78), class 1 = levels 5–8 (15 pixels, mean 7.13, variance 0.52). Within-class variance <span class="math-inline">= 0.5\cdot0.78 + 0.5\cdot0.52 = 0.65</span>, the smallest of all <span class="math-inline">t</span> → <strong>Otsu picks 4</strong>.</p>
+</div>
+<div class="recipe-link"><a href="code-01-image-processing.html#r-otsu-by-hand"><span class="rl-kind">Code</span><span class="rl-title">Otsu&#x27;s threshold by hand from a histogram: minimise the within-class (intra-class) variance</span><code>otsu_by_hand.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="morphology">Morphology <a class="header-anchor" href="#morphology">#</a></h2>
+<div class="callout callout-term" id="term-morphology"><div class="callout-title"><a href="#term-morphology">Morphology</a><span class="aliases">also: morphological operations, structuring element</span></div>
+<p>The most common <strong>binary image</strong> operations (slide 53): <strong>erosion, dilation, opening, closing</strong>. All rely on sliding a <strong>structuring element</strong> (a small shape: disk, rectangle, or any other) over the image. Grayscale morphology also exists (erosion = local min, dilation = local max). OpenCV: <code>cv2.erode</code>, <code>cv2.dilate</code>, <code>cv2.morphologyEx(mask, cv2.MORPH_OPEN / MORPH_CLOSE, kernel)</code>; <code>kernel = np.ones((3, 3), np.uint8)</code> or <code>cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))</code>. With <code>None</code> as kernel OpenCV uses a 3×3 square; <code>iterations=n</code> repeats it.</p>
+</div>
+<div class="callout callout-term" id="term-erosion"><div class="callout-title"><a href="#term-erosion">Erosion</a><span class="aliases">also: erode</span></div>
+<p>A pixel stays white only if the <strong>whole</strong> structuring element placed there fits inside the white region (slide 54). White objects <strong>shrink</strong>; specks smaller than the element and thin bridges <strong>disappear</strong>; holes grow. (Slide 54: eroding a square with a disk gives a smaller square.)</p>
+</div>
+<div class="callout callout-term" id="term-dilation"><div class="callout-title"><a href="#term-dilation">Dilation</a><span class="aliases">also: dilate</span></div>
+<p>A pixel becomes white if the structuring element placed there <strong>touches any</strong> white pixel (slide 55). White objects <strong>grow</strong> (corners get rounded with a disk); small holes and gaps <strong>fill</strong>; nearby objects can <strong>merge</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-opening"><div class="callout-title"><a href="#term-opening">Opening</a><span class="aliases">also: morphological opening</span></div>
+<p><strong>Erosion, then dilation</strong> (slide 56), with the same element. Useful for <strong>removing small objects</strong> (noise specks, thin connections) while <strong>preserving the shape and size of larger objects</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-closing"><div class="callout-title"><a href="#term-closing">Closing</a><span class="aliases">also: morphological closing</span></div>
+<p><strong>Dilation, then erosion</strong> (slide 57). Useful for <strong>filling small holes</strong> (and small gaps) while <strong>preserving the shape and size of objects</strong>.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ip_morphology.png" alt="Morphology on one binary image: what each operation adds (green) or removes (pink)." loading="lazy"><figcaption>Morphology on one binary image: what each operation adds (green) or removes (pink).</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-53.png" alt="Slide 53: morphology." loading="lazy"><figcaption>Slide 53: morphology. — <a class="slide-ref" href="slides-w01-image-processing.html#p-53">Week 1 · Image Processing · slide 53</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-54.png" alt="Slide 54: erosion." loading="lazy"><figcaption>Slide 54: erosion. — <a class="slide-ref" href="slides-w01-image-processing.html#p-54">Week 1 · Image Processing · slide 54</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-55.png" alt="Slide 55: dilation." loading="lazy"><figcaption>Slide 55: dilation. — <a class="slide-ref" href="slides-w01-image-processing.html#p-55">Week 1 · Image Processing · slide 55</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-56.png" alt="Slide 56: opening." loading="lazy"><figcaption>Slide 56: opening. — <a class="slide-ref" href="slides-w01-image-processing.html#p-56">Week 1 · Image Processing · slide 56</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-57.png" alt="Slide 57: closing." loading="lazy"><figcaption>Slide 57: closing. — <a class="slide-ref" href="slides-w01-image-processing.html#p-57">Week 1 · Image Processing · slide 57</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: 1D erosion and dilation</div>
+<p>Binary row <code>0 1 1 1 0 1 0</code>, element of width 3 (centre ± 1).</p>
+<ul>
+<li>Erosion: a pixel stays 1 only if it and both neighbours are 1 → <code>0 0 1 0 0 0 0</code> (the single 1 vanishes).</li>
+<li>Dilation: a pixel becomes 1 if any of the 3 is 1 → <code>1 1 1 1 1 1 1</code>.</li>
+<li>Opening (erode then dilate): <code>0 1 1 1 0 0 0</code>: the lone pixel is gone, the 3-pixel object keeps its size.</li>
+</ul>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Which colour is the object?</div>
+<p>Morphology and connected components treat <strong>white (non-zero) as foreground</strong>. If your objects are dark on a bright background, threshold with <code>THRESH_BINARY_INV</code> first, or &quot;erosion&quot; will grow your objects.</p>
+</div>
+<hr />
+<h2 id="connected-components-analysis">Connected components analysis <a class="header-anchor" href="#connected-components-analysis">#</a></h2>
+<div class="callout callout-term" id="term-connected-components"><div class="callout-title"><a href="#term-connected-components">Connected components</a><span class="aliases">also: connected components analysis, CCA, labelling</span></div>
+<p>Checks each pixel for <strong>connectivity with its neighbours</strong>; each group of connected pixels becomes <strong>one component</strong> and gets the <strong>same label</strong> (slide 59). Connectivity means two neighbouring pixels share the <strong>same or similar</strong> value. It works on binary, greyscale or colour images. <code>n, labels, stats, centroids = cv2.connectedComponentsWithStats(mask, connectivity=8)</code>: label 0 is the <strong>background</strong>, so there are <code>n - 1</code> objects; <code>stats[i, cv2.CC_STAT_AREA]</code> is the pixel area.</p>
+</div>
+<div class="callout callout-term" id="term-4-connectivity"><div class="callout-title"><a href="#term-4-connectivity">4-connectivity</a><span class="aliases">also: 8-connectivity, connectivity, neighbourhood</span></div>
+<p><strong>4-connectivity:</strong> a pixel's neighbours are up, down, left, right. <strong>8-connectivity:</strong> those 4 plus the 4 <strong>diagonals</strong>. Two blobs touching only at a corner are <strong>one</strong> component with 8-connectivity and <strong>two</strong> with 4-connectivity (slide 59: &quot;4- or 8-connectivity are typical&quot;).</p>
+</div>
+<div class="callout callout-term" id="term-contours"><div class="callout-title"><a href="#term-contours">Contours</a><span class="aliases">also: findContours</span></div>
+<p>The outlines of white regions. <code>cnts, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)</code> returns only <strong>outer</strong> outlines (holes ignored); <code>len(cnts)</code> counts objects. Filter tiny noise with <code>cv2.contourArea(c) &gt; min_area</code>, as in the Week 1 exercise.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ip_connectivity.png" alt="4- vs 8-connectivity on the same pixels." loading="lazy"><figcaption>4- vs 8-connectivity on the same pixels.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-59.png" alt="Slide 59: connected components analysis." loading="lazy"><figcaption>Slide 59: connected components analysis. — <a class="slide-ref" href="slides-w01-image-processing.html#p-59">Week 1 · Image Processing · slide 59</a></figcaption></figure></p>
+<div class="callout callout-steps"><div class="callout-title">Counting objects (the Week 1 exercise pipeline)</div>
+<ol>
+<li>Grey image → <strong>threshold</strong> (<code>THRESH_BINARY_INV</code> for dark objects; Otsu if no value is given; HSV <code>inRange</code> for a colour).</li>
+<li>Clean the mask: <strong>opening</strong> to remove specks, <strong>closing</strong> to fill holes.</li>
+<li>Clear the border if the frame edge is falsely white (<code>mask[0,:] = mask[-1,:] = mask[:,0] = mask[:,-1] = 0</code>).</li>
+<li><strong>Count</strong>: <code>connectedComponentsWithStats</code> (skip label 0) or <code>findContours(RETR_EXTERNAL)</code>.</li>
+<li><strong>Filter</strong> by area; check that touching objects were not merged.</li>
+</ol>
+</div>
+<div class="recipe-link"><a href="code-01-image-processing.html#r-threshold-morphology-count"><span class="rl-kind">Code</span><span class="rl-title">segment and count objects. Threshold (fixed / inverse / Otsu / adaptive / HSV colour), morphology</span><code>threshold_morphology_count.py</code><span class="rl-go">→</span></a></div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w01-image-processing/p-60.png" alt="Slide 60: summary." loading="lazy"><figcaption>Slide 60: summary. — <a class="slide-ref" href="slides-w01-image-processing.html#p-60">Week 1 · Image Processing · slide 60</a></figcaption></figure></p>
+<hr />
+<h2 id="theory-checklist">Theory checklist <a class="header-anchor" href="#theory-checklist">#</a></h2>
+<ul>
+<li>[ ] Image processing = operations that change/enhance an image so information can be highlighted or extracted.</li>
+<li>[ ] Digital image = matrix of quantised integer samples; <code>uint8</code> 0–255; shape (H, W, C); <code>img[y, x]</code>; OpenCV is BGR.</li>
+<li>[ ] Bayer filter: one colour per sensor cell, 2× green, demosaicing interpolates the rest.</li>
+<li>[ ] RGB = three 2D images; R = G = B is grey. HSV separates hue / saturation / value (OpenCV H = 0–179). Lab: lightness + two opponent axes, perceptually uniform.</li>
+<li>[ ] Linear filter = weighted sum <span class="math-inline">\sum w(i,j)f(m+i, n+j)</span>; mean filter weights <span class="math-inline">1/(2k+1)^2</span>; weights ≥ 0 summing to 1 = weighted mean; weights can be any real numbers.</li>
+<li>[ ] Correlation uses the kernel as written; convolution rotates it 180°; equal for symmetric kernels. Identity kernel = same image; off-centre 1 = shift.</li>
+<li>[ ] Sharpening: <span class="math-inline">f + \alpha(f - f_{blur}) = ((1+\alpha)w - \alpha v) * f</span>.</li>
+<li>[ ] Thresholding, Otsu (minimise intra-class variance = weighted sum of the two class variances), rectification <span class="math-inline">\max(f, 0)</span> (ReLU in CNNs), median (robust to outliers, removes salt-and-pepper, keeps edges).</li>
+<li>[ ] Erosion shrinks, dilation grows; opening = erode → dilate (removes small objects); closing = dilate → erode (fills small holes); both keep object size; structuring element.</li>
+<li>[ ] Connected components: same label per connected group; 4- vs 8-connectivity; label 0 is background.</li>
+</ul>
+<nav class="prevnext"><a class="prev" href="index.html"><span>← Previous</span>Home</a><a class="next" href="02-edges-features-flow.html"><span>Next →</span>02 · Edges, features &amp; flow</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#what-is-a-digital-image">What is a digital image?</a></li><li class="toc-l2"><a href="#colour">Colour</a></li><li class="toc-l2"><a href="#linear-filtering">Linear filtering</a></li><li class="toc-l3"><a href="#cross-correlation-vs-convolution">Cross-correlation vs convolution</a></li><li class="toc-l3"><a href="#sharpening">Sharpening</a></li><li class="toc-l2"><a href="#non-linear-filters">Non-linear filters</a></li><li class="toc-l2"><a href="#morphology">Morphology</a></li><li class="toc-l2"><a href="#connected-components-analysis">Connected components analysis</a></li><li class="toc-l2"><a href="#theory-checklist">Theory checklist</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

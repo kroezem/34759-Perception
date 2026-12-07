@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State Estimation Histogram And Kalman Filters · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="slides-w07-state-estimation-histogram-and-kalman-filters">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group" open><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html" class="active">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Lecture slides · Week 7</div><h1>State Estimation Histogram And Kalman Filters</h1><p class="summary">All 34 slides. Click a slide to zoom. Search (⌘K / Ctrl K) also finds text on these slides.</p></header>
+<div class="slide-grid">
+<figure class="slide-card" id="p-1"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-01.png" loading="lazy" alt="slide 1"><figcaption><a href="#p-1">Slide 1</a> · Perception for Autonomous Systems 34759:</figcaption></figure>
+<figure class="slide-card" id="p-2"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-02.png" loading="lazy" alt="slide 2"><figcaption><a href="#p-2">Slide 2</a> · State estimation</figcaption></figure>
+<figure class="slide-card" id="p-3"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-03.png" loading="lazy" alt="slide 3"><figcaption><a href="#p-3">Slide 3</a> · Cases of State Estimation</figcaption></figure>
+<figure class="slide-card" id="p-4"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-04.png" loading="lazy" alt="slide 4"><figcaption><a href="#p-4">Slide 4</a> · State space and belief shape</figcaption></figure>
+<figure class="slide-card" id="p-5"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-05.png" loading="lazy" alt="slide 5"><figcaption><a href="#p-5">Slide 5</a> · Localization with repeated doors</figcaption></figure>
+<figure class="slide-card" id="p-6"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-06.png" loading="lazy" alt="slide 6"><figcaption><a href="#p-6">Slide 6</a> · A five-cell localization problem</figcaption></figure>
+<figure class="slide-card" id="p-7"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-07.png" loading="lazy" alt="slide 7"><figcaption><a href="#p-7">Slide 7</a> · Sensing and the posterior belief</figcaption></figure>
+<figure class="slide-card" id="p-8"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-08.png" loading="lazy" alt="slide 8"><figcaption><a href="#p-8">Slide 8</a> · Prediction with uncertain motion</figcaption></figure>
+<figure class="slide-card" id="p-9"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-09.png" loading="lazy" alt="slide 9"><figcaption><a href="#p-9">Slide 9</a> · The sensing and motion cycle</figcaption></figure>
+<figure class="slide-card" id="p-10"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-10.png" loading="lazy" alt="slide 10"><figcaption><a href="#p-10">Slide 10</a> · Probability mass and normalization</figcaption></figure>
+<figure class="slide-card" id="p-11"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-11.png" loading="lazy" alt="slide 11"><figcaption><a href="#p-11">Slide 11</a> · Measurement update: Bayes’ rule</figcaption></figure>
+<figure class="slide-card" id="p-12"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-12.png" loading="lazy" alt="slide 12"><figcaption><a href="#p-12">Slide 12</a> · Motion update: total probability</figcaption></figure>
+<figure class="slide-card" id="p-13"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-13.png" loading="lazy" alt="slide 13"><figcaption><a href="#p-13">Slide 13</a> · Histogram resolution and cost</figcaption></figure>
+<figure class="slide-card" id="p-14"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-14.png" loading="lazy" alt="slide 14"><figcaption><a href="#p-14">Slide 14</a> · Cases of Tracking</figcaption></figure>
+<figure class="slide-card" id="p-15"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-15.png" loading="lazy" alt="slide 15"><figcaption><a href="#p-15">Slide 15</a> · A Gaussian belief for tracking</figcaption></figure>
+<figure class="slide-card" id="p-16"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-16.png" loading="lazy" alt="slide 16"><figcaption><a href="#p-16">Slide 16</a> · Tracking: predicting the next position</figcaption></figure>
+<figure class="slide-card" id="p-17"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-17.png" loading="lazy" alt="slide 17"><figcaption><a href="#p-17">Slide 17</a> · A Gaussian representation of belief</figcaption></figure>
+<figure class="slide-card" id="p-18"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-18.png" loading="lazy" alt="slide 18"><figcaption><a href="#p-18">Slide 18</a> · Gaussian shape and uncertainty</figcaption></figure>
+<figure class="slide-card" id="p-19"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-19.png" loading="lazy" alt="slide 19"><figcaption><a href="#p-19">Slide 19</a> · Gaussian update: the mean</figcaption></figure>
+<figure class="slide-card" id="p-20"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-20.png" loading="lazy" alt="slide 20"><figcaption><a href="#p-20">Slide 20</a> · Gaussian update: the variance</figcaption></figure>
+<figure class="slide-card" id="p-21"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-21.png" loading="lazy" alt="slide 21"><figcaption><a href="#p-21">Slide 21</a> · Worked Gaussian fusion examples</figcaption></figure>
+<figure class="slide-card" id="p-22"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-22.png" loading="lazy" alt="slide 22"><figcaption><a href="#p-22">Slide 22</a> · Prediction with uncertain displacement</figcaption></figure>
+<figure class="slide-card" id="p-23"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-23.png" loading="lazy" alt="slide 23"><figcaption><a href="#p-23">Slide 23</a> · Scalar filter exercise</figcaption></figure>
+<figure class="slide-card" id="p-24"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-24.png" loading="lazy" alt="slide 24"><figcaption><a href="#p-24">Slide 24</a> · Five-minute break</figcaption></figure>
+<figure class="slide-card" id="p-25"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-25.png" loading="lazy" alt="slide 25"><figcaption><a href="#p-25">Slide 25</a> · Tracking position and velocity</figcaption></figure>
+<figure class="slide-card" id="p-26"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-26.png" loading="lazy" alt="slide 26"><figcaption><a href="#p-26">Slide 26</a> · Multivariate Gaussian belief</figcaption></figure>
+<figure class="slide-card" id="p-27"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-27.png" loading="lazy" alt="slide 27"><figcaption><a href="#p-27">Slide 27</a> · Position observations over time</figcaption></figure>
+<figure class="slide-card" id="p-28"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-28.png" loading="lazy" alt="slide 28"><figcaption><a href="#p-28">Slide 28</a> · How position informs velocity</figcaption></figure>
+<figure class="slide-card" id="p-29"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-29.png" loading="lazy" alt="slide 29"><figcaption><a href="#p-29">Slide 29</a> · Position–velocity state model</figcaption></figure>
+<figure class="slide-card" id="p-30"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-30.png" loading="lazy" alt="slide 30"><figcaption><a href="#p-30">Slide 30</a> · Kalman prediction and measurement update</figcaption></figure>
+<figure class="slide-card" id="p-31"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-31.png" loading="lazy" alt="slide 31"><figcaption><a href="#p-31">Slide 31</a> · Nonlinear measurements: EKF and UKF</figcaption></figure>
+<figure class="slide-card" id="p-32"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-32.png" loading="lazy" alt="slide 32"><figcaption><a href="#p-32">Slide 32</a> · Several location hypotheses: particles</figcaption></figure>
+<figure class="slide-card" id="p-33"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-33.png" loading="lazy" alt="slide 33"><figcaption><a href="#p-33">Slide 33</a> · Key ideas and questions</figcaption></figure>
+<figure class="slide-card" id="p-34"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-34.png" loading="lazy" alt="slide 34"><figcaption><a href="#p-34">Slide 34</a> · Deep state estimation: KalmanNet</figcaption></figure>
+</div>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

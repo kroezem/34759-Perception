@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State estimation — histogram, Gaussian, Kalman and particle filters · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="08-state-estimation">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html" class="active">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Topics</div><h1>State estimation — histogram, Gaussian, Kalman and particle filters</h1><p class="summary">Week 7. Keeping a belief about where something is, updating it when you sense (Bayes) and when it moves (prediction). Histogram filter on a grid, the 1D Gaussian filter, the matrix Kalman filter, missing measurements, EKF/UKF, particle filters. Every symbol and a tiny worked example for each.</p><p class="code-pointer"><a href="code-08-state-estimation.html">⌨ All code for this chapter →</a></p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Start with <strong><a href="#at-a-glance">At a glance</a></strong>. For a numerical question jump straight to <strong><a href="code-08-state-estimation.html">Which recipe?</a></strong>. Hover the dotted teal words for definitions. Every formula has a table explaining every symbol, and every idea has a <strong>Tiny worked example</strong> box with numbers small enough to check by hand.</p>
+</div>
+<h2 id="at-a-glance">At a glance <a class="header-anchor" href="#at-a-glance">#</a></h2>
+<p>A <a class="term" href="08-state-estimation.html#term-state-estimation" data-term="state estimation">state estimation</a> filter keeps a <strong><a class="term" href="08-state-estimation.html#term-belief" data-term="belief">belief</a></strong>: a probability distribution over the <a class="term" href="08-state-estimation.html#term-state" data-term="state">state</a> (for example position, or position and velocity). It repeats two steps forever (slide 9):</p>
+<ol>
+<li><strong>Sense = <a class="term" href="08-state-estimation.html#term-measurement-update" data-term="measurement update">measurement update</a>.</strong> A measurement arrives. Multiply the belief by how likely that measurement is in each state (<a class="term" href="08-state-estimation.html#term-bayes-rule" data-term="bayes&#x27; rule">Bayes' rule</a>), then normalise. <strong>Uncertainty shrinks.</strong></li>
+<li><strong>Move = <a class="term" href="08-state-estimation.html#term-prediction" data-term="prediction">prediction</a>.</strong> The object moves. Shift the belief by the motion and spread it by the motion's uncertainty (<a class="term" href="08-state-estimation.html#term-law-of-total-probability" data-term="law of total probability">law of total probability</a>). <strong>Uncertainty grows.</strong></li>
+</ol>
+<p>The filters differ only in <strong>how the belief is stored</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Filter</th>
+<th>State</th>
+<th>Belief stored as</th>
+<th>Can it hold two separate guesses?</th>
+<th>Course slides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a class="term" href="08-state-estimation.html#term-histogram-filter" data-term="histogram filter">Histogram filter</a></td>
+<td>discrete grid of cells</td>
+<td>one probability per cell</td>
+<td><strong>yes</strong> (multimodal)</td>
+<td>5–13</td>
+</tr>
+<tr>
+<td><a class="term" href="08-state-estimation.html#term-kalman-filter" data-term="kalman filter">Kalman filter</a> (and 1D Gaussian filter)</td>
+<td>continuous</td>
+<td>one <a class="term" href="08-state-estimation.html#term-gaussian" data-term="gaussian">Gaussian</a>: mean + (co)variance</td>
+<td><strong>no</strong> (unimodal)</td>
+<td>15–30</td>
+</tr>
+<tr>
+<td><a class="term" href="08-state-estimation.html#term-ekf" data-term="ekf">EKF</a> / <a class="term" href="08-state-estimation.html#term-ukf" data-term="ukf">UKF</a></td>
+<td>continuous, nonlinear models</td>
+<td>one Gaussian</td>
+<td>no</td>
+<td>31</td>
+</tr>
+<tr>
+<td><a class="term" href="08-state-estimation.html#term-particle-filter" data-term="particle filter">Particle filter</a></td>
+<td>continuous</td>
+<td>many weighted samples</td>
+<td><strong>yes</strong></td>
+<td>32</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/se_kf_cycle.png" alt="The Kalman version of the cycle. If there is no measurement at a time step, you only predict." loading="lazy"><figcaption>The Kalman version of the cycle. If there is no measurement at a time step, you only predict.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-09.png" alt="Slide 9: localization is a sense/move cycle." loading="lazy"><figcaption>Slide 9: localization is a sense/move cycle. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-9">Week 7 · State Estimation Histogram And Kalman Filters · slide 9</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-04.png" alt="Slide 4: discrete vs continuous state, multimodal vs unimodal belief, the two axes that pick the filter." loading="lazy"><figcaption>Slide 4: discrete vs continuous state, multimodal vs unimodal belief, the two axes that pick the filter. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-4">Week 7 · State Estimation Histogram And Kalman Filters · slide 4</a></figcaption></figure></p>
+<hr />
+<h2 id="basic-vocabulary">Basic vocabulary <a class="header-anchor" href="#basic-vocabulary">#</a></h2>
+<div class="callout callout-term" id="term-state-estimation"><div class="callout-title"><a href="#term-state-estimation">State estimation</a></div>
+<p>Choosing a <strong>state vector</strong> for the quantities you need, then estimating that state <strong>over time</strong> from sensor measurements plus a motion model, and <strong>reporting the uncertainty</strong> alongside each estimate (slide 2). Used for localization, tracking, prediction and sensor fusion.</p>
+</div>
+<div class="callout callout-term" id="term-state"><div class="callout-title"><a href="#term-state">State</a><span class="aliases">also: state vector</span></div>
+<p>The quantities you want to know, collected in one vector, e.g. <span class="math-inline">x = [\text{position}, \text{velocity}]^\top</span> or <span class="math-inline">[x, \dot x, y, \dot y]^\top</span>. Some components are measured directly (position), others are only <strong>inferred over time</strong> (velocity).</p>
+</div>
+<div class="callout callout-term" id="term-belief"><div class="callout-title"><a href="#term-belief">Belief</a><span class="aliases">also: bel</span></div>
+<p>The filter's current probability distribution over the state: &quot;where do I think it is, and how sure am I&quot;. In a histogram filter it is a list of probabilities (one per cell); in a Kalman filter it is a mean vector plus a covariance matrix.</p>
+</div>
+<div class="callout callout-term" id="term-localization"><div class="callout-title"><a href="#term-localization">Localization</a></div>
+<p>Estimating where a robot is in a known map from its own sensing and motion. The slides' example: a robot in a row of 5 coloured cells (or doors along a corridor).</p>
+</div>
+<div class="callout callout-term" id="term-tracking"><div class="callout-title"><a href="#term-tracking">Tracking</a></div>
+<p>Estimating the state of a moving object (a car, a ball) over time from repeated detections, usually with a motion model such as constant velocity.</p>
+</div>
+<div class="callout callout-term" id="term-sensor-fusion"><div class="callout-title"><a href="#term-sensor-fusion">Sensor fusion</a></div>
+<p>Combining several measurements (different sensors, or one sensor over time) into one estimate that is better than any single one, weighting each by how reliable it is. The Kalman update is exactly this weighting.</p>
+</div>
+<hr />
+<h2 id="probability-you-need-with-tiny-examples">Probability you need (with tiny examples) <a class="header-anchor" href="#probability-you-need-with-tiny-examples">#</a></h2>
+<div class="callout callout-term" id="term-probability-mass"><div class="callout-title"><a href="#term-probability-mass">Probability mass</a><span class="aliases">also: probability (discrete)</span></div>
+<p>For a discrete state (cells), each cell <span class="math-inline">x_i</span> gets a probability <span class="math-inline">0 \le p(x_i) \le 1</span> and they <strong>sum to 1</strong>: <span class="math-inline">\sum_i p(x_i) = 1</span> (slide 10).</p>
+</div>
+<div class="callout callout-term" id="term-probability-density"><div class="callout-title"><a href="#term-probability-density">Probability density</a><span class="aliases">also: density, pdf</span></div>
+<p>For a continuous state (position as a real number), the belief is a curve <span class="math-inline">p(x)</span>. Probability is the <strong>area</strong> under the curve, and the total area is 1. The height itself is not a probability and <strong>can be larger than 1</strong> for a very narrow curve (slide 17).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-17.png" alt="Slide 17: a histogram stores mass per cell; a Gaussian is a density whose total area is 1." loading="lazy"><figcaption>Slide 17: a histogram stores mass per cell; a Gaussian is a density whose total area is 1. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-17">Week 7 · State Estimation Histogram And Kalman Filters · slide 17</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-prior"><div class="callout-title"><a href="#term-prior">Prior</a></div>
+<p>The belief <strong>before</strong> the current measurement is used: <span class="math-inline">p(x)</span>. At the very start, with no information, use a <strong>uniform</strong> prior (every cell equally likely: <span class="math-inline">1/5</span> each for 5 cells, slide 6).</p>
+</div>
+<div class="callout callout-term" id="term-likelihood"><div class="callout-title"><a href="#term-likelihood">Likelihood</a><span class="aliases">also: measurement likelihood, measurement model, sensor model</span></div>
+<p><span class="math-inline">p(z \mid x)</span>: the probability of getting <strong>this</strong> measurement <span class="math-inline">z</span> <strong>if</strong> the state were <span class="math-inline">x</span>. It describes the sensor. Slide 7: <span class="math-inline">P(\text{red} \mid \text{red cell}) = 0.6</span>, <span class="math-inline">P(\text{red} \mid \text{green cell}) = 0.2</span>. It is <strong>not</strong> a distribution over <span class="math-inline">x</span>, and it need not sum to 1 over the cells.</p>
+</div>
+<div class="callout callout-term" id="term-posterior"><div class="callout-title"><a href="#term-posterior">Posterior</a><span class="aliases">also: posterior belief</span></div>
+<p>The belief <strong>after</strong> using the measurement: <span class="math-inline">p(x \mid z)</span>. It becomes the prior for the next step.</p>
+</div>
+<div class="callout callout-term" id="term-evidence"><div class="callout-title"><a href="#term-evidence">Evidence</a><span class="aliases">also: normalizer, normaliser, p(z)</span></div>
+<p><span class="math-inline">p(z) = \sum_i p(z \mid x_i)\,p(x_i)</span>: the total probability of the measurement, summed over every cell. Dividing by it makes the posterior sum to 1 (slide 11).</p>
+</div>
+<div class="callout callout-term" id="term-bayes-rule"><div class="callout-title"><a href="#term-bayes-rule">Bayes&#x27; rule</a><span class="aliases">also: Bayes rule, bayes</span></div>
+<div class="math-block">p(x \mid z) = \frac{p(z \mid x)\,p(x)}{p(z)}</div>
+<p>Posterior = likelihood × prior / evidence. <strong>Posterior ∝ prior × measurement likelihood</strong> (slide 11). This is the measurement update.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in Bayes&#x27; rule (slide 11)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Name</th>
+<th>Meaning in the robot example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">x_i</span></td>
+<td>state</td>
+<td>&quot;the robot is in cell <span class="math-inline">i</span>&quot;</td>
+</tr>
+<tr>
+<td><span class="math-inline">z</span></td>
+<td>measurement</td>
+<td>&quot;the sensor says red&quot;</td>
+</tr>
+<tr>
+<td><span class="math-inline">p(x_i)</span></td>
+<td>prior</td>
+<td>probability of cell <span class="math-inline">i</span> before sensing</td>
+</tr>
+<tr>
+<td><span class="math-inline">p(z \mid x_i)</span></td>
+<td>likelihood</td>
+<td>0.6 if cell <span class="math-inline">i</span> is red, 0.2 if green</td>
+</tr>
+<tr>
+<td><span class="math-inline">p(z)</span></td>
+<td>evidence</td>
+<td><span class="math-inline">\sum_i p(z\mid x_i)p(x_i)</span>, a single number</td>
+</tr>
+<tr>
+<td><span class="math-inline">p(x_i \mid z)</span></td>
+<td>posterior</td>
+<td>probability of cell <span class="math-inline">i</span> after sensing</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-term" id="term-law-of-total-probability"><div class="callout-title"><a href="#term-law-of-total-probability">Law of total probability</a><span class="aliases">also: total probability</span></div>
+<p><span class="math-inline">p(A) = \sum_n p(A \mid B_n)\,p(B_n)</span>. For motion: the probability of being in cell <span class="math-inline">j</span> after moving is the sum, over every previous cell <span class="math-inline">i</span>, of &quot;was in <span class="math-inline">i</span>&quot; × &quot;moving from <span class="math-inline">i</span> lands in <span class="math-inline">j</span>&quot; (slide 12). This is the prediction step, and on a grid it is a <strong><a class="term" href="08-state-estimation.html#term-convolution" data-term="convolution">convolution</a></strong>.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-11.png" alt="Slide 11: measurement update = Bayes&#x27; rule." loading="lazy"><figcaption>Slide 11: measurement update = Bayes' rule. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-11">Week 7 · State Estimation Histogram And Kalman Filters · slide 11</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-12.png" alt="Slide 12: motion update = total probability." loading="lazy"><figcaption>Slide 12: motion update = total probability. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-12">Week 7 · State Estimation Histogram And Kalman Filters · slide 12</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-unimodal"><div class="callout-title"><a href="#term-unimodal">Unimodal</a><span class="aliases">also: multimodal</span></div>
+<p><strong>Unimodal</strong>: the belief has one peak (one best guess), like a single Gaussian. <strong>Multimodal</strong>: several separate peaks (&quot;either at door 1 or at door 2&quot;). Histogram and particle filters can be multimodal; a Kalman filter cannot.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/se_modality.png" alt="Repeated doors (slide 5): the true belief has two peaks. One Gaussian puts its mean in between, where the robot certainly is not." loading="lazy"><figcaption>Repeated doors (slide 5): the true belief has two peaks. One Gaussian puts its mean in between, where the robot certainly is not.</figcaption></figure></p>
+<hr />
+<h2 id="histogram-filter-discrete-bayes-filter">Histogram filter (discrete Bayes filter) <a class="header-anchor" href="#histogram-filter-discrete-bayes-filter">#</a></h2>
+<div class="callout callout-term" id="term-histogram-filter"><div class="callout-title"><a href="#term-histogram-filter">Histogram filter</a><span class="aliases">also: discrete Bayes filter, grid filter, histogram</span></div>
+<p>The Bayes filter for a <strong>discrete</strong> state: the world is a grid of cells and the belief is one probability per cell. <strong>Sense:</strong> multiply by the likelihood, normalise. <strong>Move:</strong> shift and spread by the motion uncertainty (convolution). It can represent any shape (multimodal), but the number of cells explodes with dimension: <span class="math-inline">m</span> bins per dimension and <span class="math-inline">d</span> dimensions give <span class="math-inline">m^d</span> cells (slide 13).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-06.png" alt="Slide 6: five cells, uniform prior 0.2 each." loading="lazy"><figcaption>Slide 6: five cells, uniform prior 0.2 each. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-6">Week 7 · State Estimation Histogram And Kalman Filters · slide 6</a></figcaption></figure></p>
+<h3 id="sense-measurement-update">Sense (measurement update) <a class="header-anchor" href="#sense-measurement-update">#</a></h3>
+<div class="callout callout-term" id="term-measurement-update"><div class="callout-title"><a href="#term-measurement-update">Measurement update</a><span class="aliases">also: sense, update step, correction</span></div>
+<p>Using a new measurement to correct the belief. Histogram: posterior = prior × likelihood, then normalise. Kalman: <span class="math-inline">x = x^- + K(z - Hx^-)</span>, <span class="math-inline">P = (I-KH)P^-</span>. It always <strong>reduces</strong> uncertainty (or leaves it unchanged).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-07.png" alt="Slide 7: the lecture&#x27;s sensing example. The unnormalised weights sum to 0.36." loading="lazy"><figcaption>Slide 7: the lecture's sensing example. The unnormalised weights sum to 0.36. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-7">Week 7 · State Estimation Histogram And Kalman Filters · slide 7</a></figcaption></figure></p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/se_hist_sense.png" alt="The same computation, step by step." loading="lazy"><figcaption>The same computation, step by step.</figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: sense &quot;red&quot; (slide 7)</div>
+<p>World <code>[green, red, red, green, green]</code>, prior <code>[0.2, 0.2, 0.2, 0.2, 0.2]</code>, sensor: <span class="math-inline">P(\text{red}\mid\text{red})=0.6</span>, <span class="math-inline">P(\text{red}\mid\text{green})=0.2</span>.</p>
+<ol>
+<li>Likelihood of &quot;red&quot; per cell: <code>[0.2, 0.6, 0.6, 0.2, 0.2]</code>.</li>
+<li>Prior × likelihood: <code>[0.04, 0.12, 0.12, 0.04, 0.04]</code>.</li>
+<li>Evidence = sum = <strong>0.36</strong>.</li>
+<li>Divide by 0.36: <code>[0.111, 0.333, 0.333, 0.111, 0.111]</code> = <span class="math-inline">[\tfrac19, \tfrac13, \tfrac13, \tfrac19, \tfrac19]</span>. It sums to 1.</li>
+</ol>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Do not forget to normalise</div>
+<p><code>[0.04, 0.12, 0.12, 0.04, 0.04]</code> is <strong>not</strong> a probability distribution (its sum is 0.36). Slide 7 asks exactly &quot;What is missing?&quot;: the normalisation.</p>
+</div>
+<h3 id="move-prediction">Move (prediction) <a class="header-anchor" href="#move-prediction">#</a></h3>
+<div class="callout callout-term" id="term-prediction"><div class="callout-title"><a href="#term-prediction">Prediction</a><span class="aliases">also: predict step, motion update, move</span></div>
+<p>Advancing the belief through the motion model to the next time step. Histogram: shift by the commanded motion and spread by its uncertainty. Gaussian: means add, variances add. Kalman: <span class="math-inline">x^- = Fx + u</span>, <span class="math-inline">P^- = FPF^\top + Q</span>. It always <strong>increases</strong> uncertainty (or leaves it unchanged if the motion is exact).</p>
+</div>
+<div class="callout callout-term" id="term-convolution"><div class="callout-title"><a href="#term-convolution">Convolution</a><span class="aliases">also: convolve</span></div>
+<p>Here: each cell's probability is spread to its neighbours according to the motion kernel and the contributions are added up. With kernel <code>[0.1, 0.8, 0.1]</code>, &quot;80% land where intended, 10% one short, 10% one too far&quot;. The instructor solution does <code>np.roll(p, U)</code> (exact shift) followed by <code>ndimage.convolve1d(q, [0.1, 0.8, 0.1], mode='wrap')</code> (spread, wrapping around).</p>
+</div>
+<div class="callout callout-term" id="term-cyclic-world"><div class="callout-title"><a href="#term-cyclic-world">Cyclic world</a><span class="aliases">also: circular map, wrap around</span></div>
+<p>The last cell is next to the first (slide 8: &quot;the last cell wraps to the first&quot;). In code: <code>np.roll</code> and <code>mode='wrap'</code>. With walls instead, probability cannot wrap.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-08.png" alt="Slide 8: a known shift transports the belief unchanged; uncertain motion spreads it." loading="lazy"><figcaption>Slide 8: a known shift transports the belief unchanged; uncertain motion spreads it. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-8">Week 7 · State Estimation Histogram And Kalman Filters · slide 8</a></figcaption></figure></p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/se_hist_move.png" alt="Exact move = shift. Uncertain move = shift + spread. Many moves with no sensing → uniform: all information lost." loading="lazy"><figcaption>Exact move = shift. Uncertain move = shift + spread. Many moves with no sensing → uniform: all information lost.</figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: move U = +1 with kernel [0.1, 0.8, 0.1]</div>
+<p>Belief <code>[0, 1, 0, 0, 0]</code> (certainly in cell 2).</p>
+<ol>
+<li>Exact shift by 1: <code>[0, 0, 1, 0, 0]</code>.</li>
+<li>Spread: 0.8 stays in cell 3, 0.1 goes to cell 2 (undershoot), 0.1 to cell 4 (overshoot) → <code>[0, 0.1, 0.8, 0.1, 0]</code>.</li>
+</ol>
+<p>Total probability is still 1. Moving never needs normalising (unless probability fell off a wall).</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Facts about the histogram filter</div>
+<ul>
+<li>Sensing = Bayes rule (multiply, normalise) → information <strong>gained</strong>. Moving = total probability / convolution → information <strong>lost</strong>.</li>
+<li>&quot;Measurement involves Bayes rule and movement involves convolution&quot; → <strong>true</strong>. The swapped version (&quot;measurement involves convolution, movement involves Bayes&quot;) → <strong>false</strong>.</li>
+<li>Histogram filter: <strong>discrete</strong> states, <strong>multimodal</strong> beliefs (TRUE). &quot;Histogram filter concerns unimodal distributions&quot; → <strong>FALSE</strong>.</li>
+<li>Moving many times without sensing → the belief tends to <strong>uniform</strong>.</li>
+<li>Cost <span class="math-inline">m^d</span>: fine in 1–2D, hopeless in high dimensions.</li>
+</ul>
+</div>
+<div class="recipe-link"><a href="code-08-state-estimation.html#r-histogram-filter"><span class="rl-kind">Code</span><span class="rl-title">histogram (discrete Bayes) filter: robot in a row of cells, sense colours, move left/right</span><code>histogram_filter.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="the-gaussian-1d-filter">The Gaussian (1D) filter <a class="header-anchor" href="#the-gaussian-1d-filter">#</a></h2>
+<h3 id="the-gaussian">The Gaussian <a class="header-anchor" href="#the-gaussian">#</a></h3>
+<div class="callout callout-term" id="term-gaussian"><div class="callout-title"><a href="#term-gaussian">Gaussian</a><span class="aliases">also: normal distribution, gaussian distribution</span></div>
+<p>The bell curve
+<div class="math-block">p(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)</div>
+fully described by two numbers: the <strong><a class="term" href="08-state-estimation.html#term-mean" data-term="mean">mean</a></strong> <span class="math-inline">\mu</span> (where the peak is) and the <strong><a class="term" href="08-state-estimation.html#term-variance" data-term="variance">variance</a></strong> <span class="math-inline">\sigma^2</span> (how wide it is). It is symmetric with one peak. The Kalman filter keeps the belief as exactly one Gaussian.</p>
+</div>
+<div class="callout callout-term" id="term-mean"><div class="callout-title"><a href="#term-mean">Mean</a><span class="aliases">also: mu, μ</span></div>
+<p>The centre of the distribution, i.e. the best single estimate. For a vector state it is a mean <strong>vector</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-variance"><div class="callout-title"><a href="#term-variance">Variance</a><span class="aliases">also: σ², sigma squared</span></div>
+<p>The spread of the distribution, <span class="math-inline">\sigma^2</span>, in <strong>squared</strong> units (m²). A small variance means a narrow, confident belief. Every formula on the slides uses <strong>variances</strong>: if a question gives a <strong>standard deviation</strong> <span class="math-inline">\sigma</span>, square it first.</p>
+</div>
+<div class="callout callout-term" id="term-standard-deviation"><div class="callout-title"><a href="#term-standard-deviation">Standard deviation</a><span class="aliases">also: std, σ</span></div>
+<p><span class="math-inline">\sigma = \sqrt{\text{variance}}</span>, in the same units as the state. About 68% of a Gaussian lies within <span class="math-inline">\mu \pm \sigma</span> and 95% within <span class="math-inline">\mu \pm 2\sigma</span>.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-18.png" alt="Slide 18: which curves are Gaussian (single, symmetric bell) and which has the smallest variance (the narrowest)? A narrow estimate is only trustworthy if the model and noise assumptions are right." loading="lazy"><figcaption>Slide 18: which curves are Gaussian (single, symmetric bell) and which has the smallest variance (the narrowest)? A narrow estimate is only trustworthy if the model and noise assumptions are right. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-18">Week 7 · State Estimation Histogram And Kalman Filters · slide 18</a></figcaption></figure></p>
+<h3 id="gaussian-measurement-update-slides-19-21">Gaussian measurement update (slides 19–21) <a class="header-anchor" href="#gaussian-measurement-update-slides-19-21">#</a></h3>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in the 1D update (slide 20)</div>
+<div class="math-block">\mu&#x27; = \frac{r^2\,\mu + \sigma^2\,\nu}{\sigma^2 + r^2} \qquad \sigma&#x27;^2 = \frac{\sigma^2\, r^2}{\sigma^2 + r^2}</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\mu, \sigma^2</span></td>
+<td>prior mean and variance (belief before the measurement)</td>
+</tr>
+<tr>
+<td><span class="math-inline">\nu, r^2</span></td>
+<td>the measurement value and its variance (sensor noise)</td>
+</tr>
+<tr>
+<td><span class="math-inline">\mu&#x27;, \sigma&#x27;^2</span></td>
+<td>posterior mean and variance</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each mean is weighted by the <strong>other</strong> one's variance, so the more certain input wins. <span class="math-inline">\sigma&#x27;^2 = 1/(1/\sigma^2 + 1/r^2)</span> is always <strong>smaller than both</strong> inputs.</p>
+</div>
+<div class="callout callout-tip"><div class="callout-title">Same thing written with the Kalman gain</div>
+<p><span class="math-inline">K = \frac{\sigma^2}{\sigma^2 + r^2}</span>, <span class="math-inline">\;\mu&#x27; = \mu + K(\nu - \mu)</span>, <span class="math-inline">\;\sigma&#x27;^2 = (1-K)\sigma^2</span>. <span class="math-inline">K</span> = how much of the gap between measurement and prediction you accept. <span class="math-inline">K \to 1</span>: trust the measurement. <span class="math-inline">K \to 0</span>: ignore it.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-20.png" alt="Slide 20: the posterior is narrower than either input." loading="lazy"><figcaption>Slide 20: the posterior is narrower than either input. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-20">Week 7 · State Estimation Histogram And Kalman Filters · slide 20</a></figcaption></figure></p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/se_gauss_update.png" alt="Three updates. Right: when prior and measurement strongly disagree, the formula still gives a narrow posterior in a place neither believed. That is a sign the model or noise values are wrong." loading="lazy"><figcaption>Three updates. Right: when prior and measurement strongly disagree, the formula still gives a narrow posterior in a place neither believed. That is a sign the model or noise values are wrong.</figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked examples (slide 21, checked)</div>
+<ul>
+<li><strong>Equal uncertainty:</strong> prior <span class="math-inline">(\mu=10, \sigma^2=4)</span>, measurement <span class="math-inline">(\nu=12, r^2=4)</span> → <span class="math-inline">\mu&#x27; = (4\cdot10 + 4\cdot12)/8 = \mathbf{11}</span>, <span class="math-inline">\sigma&#x27;^2 = 16/8 = \mathbf{2}</span>. Halfway, and half the variance.</li>
+<li><strong>More precise measurement:</strong> prior <span class="math-inline">(10, 8)</span>, measurement <span class="math-inline">(13, 2)</span> → <span class="math-inline">\mu&#x27; = (2\cdot10 + 8\cdot13)/10 = \mathbf{12.4}</span>, <span class="math-inline">\sigma&#x27;^2 = 16/10 = \mathbf{1.6}</span>. Pulled toward 13.</li>
+<li><strong>Gain form:</strong> <span class="math-inline">x^-=10</span>, <span class="math-inline">P^-=4</span>, <span class="math-inline">z=14</span>, <span class="math-inline">R=12</span> → <span class="math-inline">K = 4/16 = 0.25</span>, <span class="math-inline">x = 10 + 0.25\cdot4 = \mathbf{11}</span>, <span class="math-inline">P = 0.75\cdot4 = \mathbf{3}</span>.</li>
+</ul>
+</div>
+<h3 id="gaussian-prediction-slide-22">Gaussian prediction (slide 22) <a class="header-anchor" href="#gaussian-prediction-slide-22">#</a></h3>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in the 1D prediction</div>
+<div class="math-block">\mu&#x27; = \mu + u \qquad \sigma&#x27;^2 = \sigma^2 + q^2</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">u</span> (slides: <span class="math-inline">\nu</span>)</td>
+<td>the commanded / expected displacement</td>
+</tr>
+<tr>
+<td><span class="math-inline">q^2</span> (slides: <span class="math-inline">r^2</span>, code: <code>motion_sigma</code>, Q)</td>
+<td>variance of the displacement (how inexact the motion is)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/se_gauss_predict.png" alt="Means add and variances add." loading="lazy"><figcaption>Means add and variances add.</figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example (slide 22)</div>
+<p>Belief <span class="math-inline">(\mu=8, \sigma^2=4)</span>, move <span class="math-inline">+10</span> with variance 6 → <span class="math-inline">(8+10,\; 4+6) = (\mathbf{18}, \mathbf{10})</span>.</p>
+</div>
+<h3 id="the-full-1d-filter-slide-23-exercise">The full 1D filter (slide 23 exercise) <a class="header-anchor" href="#the-full-1d-filter-slide-23-exercise">#</a></h3>
+<p>Start <span class="math-inline">\mu = 0</span>, <span class="math-inline">\sigma^2 = 10000</span> (we know nothing). Measurements <code>[5, 6, 7, 9, 10]</code> with <span class="math-inline">R=4</span>; after each, move <code>[1, 1, 2, 1, 1]</code> with <span class="math-inline">Q=2</span>. <strong>Update, then predict.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>step</th>
+<th>z</th>
+<th>after update (mean, var)</th>
+<th>after predict (mean, var)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>5</td>
+<td>4.998, 3.998</td>
+<td>5.998, 5.998</td>
+</tr>
+<tr>
+<td>2</td>
+<td>6</td>
+<td>5.999, 2.400</td>
+<td>6.999, 4.400</td>
+</tr>
+<tr>
+<td>3</td>
+<td>7</td>
+<td>7.000, 2.095</td>
+<td>9.000, 4.095</td>
+</tr>
+<tr>
+<td>4</td>
+<td>9</td>
+<td>9.000, 2.024</td>
+<td>10.000, 4.024</td>
+</tr>
+<tr>
+<td>5</td>
+<td>10</td>
+<td>10.000, 2.006</td>
+<td><strong>11.000, 4.006</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Notice: the huge initial variance means the first measurement is trusted almost completely (K ≈ 1). The variance then settles at a steady level.</p>
+<div class="recipe-link"><a href="code-08-state-estimation.html#r-kalman-1d"><span class="rl-kind">Code</span><span class="rl-title">1D (scalar) Kalman filter = Gaussian update + Gaussian predict, exactly the slide formulas</span><code>kalman_1d.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="the-kalman-filter-vectors-and-matrices">The Kalman filter (vectors and matrices) <a class="header-anchor" href="#the-kalman-filter-vectors-and-matrices">#</a></h2>
+<h3 id="why-a-vector-state-position-tells-you-velocity">Why a vector state? Position tells you velocity <a class="header-anchor" href="#why-a-vector-state-position-tells-you-velocity">#</a></h3>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-16.png" alt="Slide 16: for a human, guessing the next point (A, B or C) of a moving object is easy. A machine needs a motion model: that is what the Kalman filter adds." loading="lazy"><figcaption>Slide 16: for a human, guessing the next point (A, B or C) of a moving object is easy. A machine needs a motion model: that is what the Kalman filter adds. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-16">Week 7 · State Estimation Histogram And Kalman Filters · slide 16</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-25.png" alt="Slide 25: a tracked object. Where should it be at t = 3? A model with velocity can predict that." loading="lazy"><figcaption>Slide 25: a tracked object. Where should it be at t = 3? A model with velocity can predict that. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-25">Week 7 · State Estimation Histogram And Kalman Filters · slide 25</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-27.png" alt="Slide 27: position observations at t = 1, 2, 3: from these alone the velocity can be inferred." loading="lazy"><figcaption>Slide 27: position observations at t = 1, 2, 3: from these alone the velocity can be inferred. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-27">Week 7 · State Estimation Histogram And Kalman Filters · slide 27</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-covariance-matrix"><div class="callout-title"><a href="#term-covariance-matrix">Covariance matrix</a><span class="aliases">also: covariance</span></div>
+<p>For a vector state, the uncertainty is a matrix. The <strong>diagonal</strong> holds each component's variance (e.g. <span class="math-inline">P_{00}</span> = position variance, <span class="math-inline">P_{11}</span> = velocity variance). The <strong>off-diagonal</strong> entries are covariances: how errors in two components move together. A positive <span class="math-inline">P_{01}</span> means &quot;if the position is actually bigger than estimated, the velocity probably is too&quot;. It is symmetric, and drawn as an ellipse (slide 26).</p>
+</div>
+<div class="callout callout-term" id="term-multivariate-gaussian"><div class="callout-title"><a href="#term-multivariate-gaussian">Multivariate Gaussian</a></div>
+<p>A Gaussian over a vector: mean vector <span class="math-inline">\mu</span> and covariance matrix <span class="math-inline">\Sigma</span>,
+<span class="math-inline">p(x) = \frac{\exp\left(-\frac12 (x-\mu)^\top \Sigma^{-1}(x-\mu)\right)}{\sqrt{(2\pi)^k|\Sigma|}}</span>, with <span class="math-inline">k</span> the state dimension. Its contour lines are ellipses (slide 26).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-26.png" alt="Slide 26: mean vector, covariance matrix, and the ellipses they describe." loading="lazy"><figcaption>Slide 26: mean vector, covariance matrix, and the ellipses they describe. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-26">Week 7 · State Estimation Histogram And Kalman Filters · slide 26</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-28.png" alt="Slide 28: position measured, velocity inferred. The prior ellipse is tilted by the motion model; intersecting it with the measurement pins down the velocity." loading="lazy"><figcaption>Slide 28: position measured, velocity inferred. The prior ellipse is tilted by the motion model; intersecting it with the measurement pins down the velocity. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-28">Week 7 · State Estimation Histogram And Kalman Filters · slide 28</a></figcaption></figure></p>
+<div class="callout callout-exam"><div class="callout-title">A position-only sensor still corrects the velocity</div>
+<p>State <span class="math-inline">x = [p, v]^\top</span>, sensor measures position only: <span class="math-inline">H = [1\ 0]</span>. The velocity column of <span class="math-inline">H</span> is zero, <strong>but</strong> the gain is
+<div class="math-block">K = PH^\top S^{-1} = \frac{1}{P_{pp} + R}\begin{bmatrix}P_{pp}\\ P_{vp}\end{bmatrix}</div>
+so the velocity gets the correction <span class="math-inline">K_v\,y = \frac{P_{vp}}{P_{pp} + R}\,y</span> (with innovation <span class="math-inline">y = z - p^-</span>). Whenever the <strong>position–velocity cross-covariance <span class="math-inline">P_{vp} \ne 0</span></strong> (the prediction step creates it: <span class="math-inline">P^- = FPF^\top + Q</span> with <span class="math-inline">F = \begin{bmatrix}1 &amp; \Delta t\\0 &amp; 1\end{bmatrix}</span> couples them) and the innovation is non-zero, <strong>both</strong> the position <strong>and</strong> the velocity means change. Velocity is never measured, yet it becomes known over time.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: velocity corrected by a position measurement</div>
+<p><span class="math-inline">P^- = \begin{bmatrix}4 &amp; 2\\2 &amp; 3\end{bmatrix}</span>, <span class="math-inline">R = 4</span>, predicted position 10, measured 12 → <span class="math-inline">y = 2</span>, <span class="math-inline">S = 4 + 4 = 8</span>.
+<span class="math-inline">K = [4/8,\ 2/8] = [0.5,\ 0.25]</span>. Position <span class="math-inline">+0.5\cdot2 = +1.0</span>; velocity <span class="math-inline">+0.25\cdot2 = +0.5</span>. If <span class="math-inline">P_{vp}</span> were 0, the velocity would not change.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/se_pos_vel.png" alt="The same idea computed. Left: velocity unknown. Middle: after prediction, fast velocities predict far positions, so the ellipse tilts. Right: measuring only the position now also tells us the velocity." loading="lazy"><figcaption>The same idea computed. Left: velocity unknown. Middle: after prediction, fast velocities predict far positions, so the ellipse tilts. Right: measuring only the position now also tells us the velocity.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-29.png" alt="Slide 29: the position–velocity state model. Position is measured directly, velocity is inferred. F = [[1, 1], [0, 1]] advances the state; H = [1, 0] picks out the measured position." loading="lazy"><figcaption>Slide 29: the position–velocity state model. Position is measured directly, velocity is inferred. F = [[1, 1], [0, 1]] advances the state; H = [1, 0] picks out the measured position. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-29">Week 7 · State Estimation Histogram And Kalman Filters · slide 29</a></figcaption></figure></p>
+<h3 id="the-equations-slide-30">The equations (slide 30) <a class="header-anchor" href="#the-equations-slide-30">#</a></h3>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-30.png" alt="Slide 30: Kalman prediction and measurement update, with the lecture&#x27;s names." loading="lazy"><figcaption>Slide 30: Kalman prediction and measurement update, with the lecture's names. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-30">Week 7 · State Estimation Histogram And Kalman Filters · slide 30</a></figcaption></figure></p>
+<div class="callout callout-steps"><div class="callout-title">The Kalman filter</div>
+<p><strong>Predict:</strong>
+<div class="math-block">x^- = F\,x + u \qquad P^- = F\,P\,F^\top + Q</div>
+<strong>Update</strong> (only if a measurement <span class="math-inline">z</span> exists):
+<div class="math-block">y = z - H\,x^- \qquad S = H\,P^-\,H^\top + R \qquad K = P^-\,H^\top\,S^{-1}</div>
+<div class="math-block">x = x^- + K\,y \qquad P = (I - K\,H)\,P^-</div></p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in the Kalman filter (n = state size, m = measurement size)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Name (slide 30)</th>
+<th>Shape</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">x</span></td>
+<td>state mean</td>
+<td>n</td>
+<td>current best estimate, e.g. <span class="math-inline">[p, v]</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">P</span></td>
+<td>state covariance</td>
+<td>n×n</td>
+<td>uncertainty of <span class="math-inline">x</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">F</span></td>
+<td>state transition matrix</td>
+<td>n×n</td>
+<td>how the state evolves in one step without noise (&quot;the motion model&quot;)</td>
+</tr>
+<tr>
+<td><span class="math-inline">u</span></td>
+<td>known state increment = <span class="math-inline">B\times</span>control</td>
+<td>n</td>
+<td>known push, e.g. commanded acceleration; 0 if none</td>
+</tr>
+<tr>
+<td><span class="math-inline">Q</span></td>
+<td>process noise covariance</td>
+<td>n×n</td>
+<td>covariance of <strong>unmodelled motion</strong>: how wrong <span class="math-inline">F</span> may be per step</td>
+</tr>
+<tr>
+<td><span class="math-inline">x^-, P^-</span></td>
+<td>predicted (prior) mean, covariance</td>
+<td>n, n×n</td>
+<td>belief after predicting, before using <span class="math-inline">z</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">z</span></td>
+<td>measurement vector</td>
+<td>m</td>
+<td>what the sensor reported</td>
+</tr>
+<tr>
+<td><span class="math-inline">H</span></td>
+<td>measurement matrix</td>
+<td>m×n</td>
+<td>maps a state to the measurement it would produce</td>
+</tr>
+<tr>
+<td><span class="math-inline">R</span></td>
+<td>measurement noise covariance</td>
+<td>m×m</td>
+<td>sensor noise (<strong>variances</strong>)</td>
+</tr>
+<tr>
+<td><span class="math-inline">y</span></td>
+<td>innovation</td>
+<td>m</td>
+<td>measurement minus predicted measurement: the &quot;surprise&quot;</td>
+</tr>
+<tr>
+<td><span class="math-inline">S</span></td>
+<td>innovation covariance</td>
+<td>m×m</td>
+<td>expected spread of <span class="math-inline">y</span> (prediction uncertainty + sensor noise)</td>
+</tr>
+<tr>
+<td><span class="math-inline">K</span></td>
+<td>Kalman gain</td>
+<td>n×m</td>
+<td>how much each state component moves per unit of surprise</td>
+</tr>
+<tr>
+<td><span class="math-inline">I</span></td>
+<td>identity matrix</td>
+<td>n×n</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-term" id="term-kalman-filter"><div class="callout-title"><a href="#term-kalman-filter">Kalman filter</a><span class="aliases">also: KF</span></div>
+<p>The Bayes filter when the belief is one Gaussian, the motion and measurement models are <strong>linear</strong> (<span class="math-inline">F</span>, <span class="math-inline">H</span>), and the noises are independent Gaussians (<span class="math-inline">Q</span>, <span class="math-inline">R</span>). Under exactly those conditions its posterior is <strong>exact</strong> (slide 15). Predict: <span class="math-inline">x^- = Fx + u</span>, <span class="math-inline">P^- = FPF^\top + Q</span>. Update: <span class="math-inline">K = P^-H^\top(HP^-H^\top+R)^{-1}</span>, <span class="math-inline">x = x^- + K(z - Hx^-)</span>, <span class="math-inline">P = (I-KH)P^-</span>.</p>
+</div>
+<div class="callout callout-term" id="term-state-transition-matrix"><div class="callout-title"><a href="#term-state-transition-matrix">State transition matrix</a><span class="aliases">also: F, transition matrix</span></div>
+<p>The matrix <span class="math-inline">F</span> in <span class="math-inline">x^- = Fx</span>: the motion model. Constant velocity in 1D: <span class="math-inline">F = \begin{bmatrix}1 &amp; \Delta t\\0 &amp; 1\end{bmatrix}</span> (&quot;new position = position + velocity·Δt; velocity unchanged&quot;).</p>
+</div>
+<div class="callout callout-term" id="term-measurement-matrix"><div class="callout-title"><a href="#term-measurement-matrix">Measurement matrix</a><span class="aliases">also: H, observation matrix</span></div>
+<p>The matrix <span class="math-inline">H</span> that turns a state into the measurement it would produce: <span class="math-inline">z_{\text{expected}} = Hx</span>. Measuring the position of <span class="math-inline">[p, v]</span>: <span class="math-inline">H = [1\;\;0]</span>.</p>
+</div>
+<div class="callout callout-term" id="term-process-noise"><div class="callout-title"><a href="#term-process-noise">Process noise</a><span class="aliases">also: Q, process noise covariance</span></div>
+<p><span class="math-inline">Q</span>: how much the real motion can deviate from the model <span class="math-inline">F</span> in one step (unmodelled accelerations, bumps). Larger <span class="math-inline">Q</span> → the filter trusts its model less and measurements more.</p>
+</div>
+<div class="callout callout-term" id="term-measurement-noise"><div class="callout-title"><a href="#term-measurement-noise">Measurement noise</a><span class="aliases">also: R, measurement noise covariance, observation noise</span></div>
+<p><span class="math-inline">R</span>: the sensor's noise covariance (variances on the diagonal). Larger <span class="math-inline">R</span> → measurements are trusted less and the estimate gets smoother but slower.</p>
+</div>
+<div class="callout callout-term" id="term-innovation"><div class="callout-title"><a href="#term-innovation">Innovation</a><span class="aliases">also: residual, y</span></div>
+<p><span class="math-inline">y = z - Hx^-</span>: how far the actual measurement is from what the prediction said it would be.</p>
+</div>
+<div class="callout callout-term" id="term-innovation-covariance"><div class="callout-title"><a href="#term-innovation-covariance">Innovation covariance</a><span class="aliases">also: S</span></div>
+<p><span class="math-inline">S = HP^-H^\top + R</span>: how big the innovation is expected to be, i.e. prediction uncertainty mapped into measurement space plus sensor noise.</p>
+</div>
+<div class="callout callout-term" id="term-kalman-gain"><div class="callout-title"><a href="#term-kalman-gain">Kalman gain</a><span class="aliases">also: K, gain</span></div>
+<p><span class="math-inline">K = P^-H^\top S^{-1}</span>: the weighting between prediction and measurement. Big <span class="math-inline">P^-</span> (unsure prediction) or small <span class="math-inline">R</span> (good sensor) → big <span class="math-inline">K</span> → follow the measurement. In 1D, <span class="math-inline">K = P^-/(P^-+R)</span>, between 0 and 1.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example by hand (2D state, numbers you can check)</div>
+<p>State <span class="math-inline">[p, v]</span>. Start <span class="math-inline">x = [0, 1]</span>, <span class="math-inline">P = I</span>, <span class="math-inline">F = \begin{bmatrix}1&amp;1\\0&amp;1\end{bmatrix}</span>, <span class="math-inline">Q = 0</span>, <span class="math-inline">H = [1\;0]</span>, <span class="math-inline">R = 1</span>, measurement <span class="math-inline">z = 2</span>.</p>
+<ol>
+<li><strong>Predict:</strong> <span class="math-inline">x^- = [0+1,\; 1] = [1, 1]</span>. <span class="math-inline">P^- = FPF^\top = \begin{bmatrix}2&amp;1\\1&amp;1\end{bmatrix}</span>. (Position got less certain, and position and velocity are now correlated.)</li>
+<li><strong>Innovation:</strong> <span class="math-inline">y = 2 - 1 = 1</span>.</li>
+<li><span class="math-inline">S = P^-_{00} + R = 2 + 1 = 3</span>.</li>
+<li><span class="math-inline">K = P^-H^\top/S = [2, 1]/3 = [0.667, 0.333]</span>.</li>
+<li><span class="math-inline">x = [1 + 0.667\cdot1,\; 1 + 0.333\cdot1] = [\mathbf{1.667}, \mathbf{1.333}]</span>. <strong>The velocity changed even though only the position was measured</strong>, through the off-diagonal 1 in <span class="math-inline">P^-</span>.</li>
+<li><span class="math-inline">P = (I - KH)P^- = \begin{bmatrix}0.667&amp;0.333\\0.333&amp;0.667\end{bmatrix}</span>.</li>
+</ol>
+</div>
+<h3 id="building-f-h-and-q-for-common-models">Building F, H and Q for common models <a class="header-anchor" href="#building-f-h-and-q-for-common-models">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>State</th>
+<th><span class="math-inline">F</span></th>
+<th><span class="math-inline">H</span> (measure position)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1D constant velocity</td>
+<td><span class="math-inline">[p, v]</span></td>
+<td><span class="math-inline">\begin{bmatrix}1&amp;\Delta t\\0&amp;1\end{bmatrix}</span></td>
+<td><span class="math-inline">[1\;0]</span></td>
+</tr>
+<tr>
+<td>2D constant velocity, order <span class="math-inline">[x, \dot x, y, \dot y]</span></td>
+<td>4</td>
+<td><span class="math-inline">\begin{bmatrix}1&amp;\Delta t&amp;0&amp;0\\0&amp;1&amp;0&amp;0\\0&amp;0&amp;1&amp;\Delta t\\0&amp;0&amp;0&amp;1\end{bmatrix}</span></td>
+<td><span class="math-inline">\begin{bmatrix}1&amp;0&amp;0&amp;0\\0&amp;0&amp;1&amp;0\end{bmatrix}</span></td>
+</tr>
+<tr>
+<td>2D constant velocity, order <span class="math-inline">[x, y, \dot x, \dot y]</span></td>
+<td>4</td>
+<td><span class="math-inline">\begin{bmatrix}1&amp;0&amp;\Delta t&amp;0\\0&amp;1&amp;0&amp;\Delta t\\0&amp;0&amp;1&amp;0\\0&amp;0&amp;0&amp;1\end{bmatrix}</span></td>
+<td><span class="math-inline">\begin{bmatrix}1&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0\end{bmatrix}</span></td>
+</tr>
+<tr>
+<td>1D constant acceleration</td>
+<td><span class="math-inline">[p, v, a]</span></td>
+<td><span class="math-inline">\begin{bmatrix}1&amp;\Delta t&amp;\tfrac12\Delta t^2\\0&amp;1&amp;\Delta t\\0&amp;0&amp;1\end{bmatrix}</span></td>
+<td><span class="math-inline">[1\;0\;0]</span></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-trap"><div class="callout-title">State order decides F and H</div>
+<p>Read how the question orders the state (<span class="math-inline">[x, \dot x, y, \dot y]</span> vs <span class="math-inline">[x, y, \dot x, \dot y]</span>) and build <span class="math-inline">F</span> and <span class="math-inline">H</span> to match. A wrong order still &quot;runs&quot; and gives a wrong answer.</p>
+</div>
+<div class="callout callout-tip"><div class="callout-title">Q and R in the questions</div>
+<p>&quot;No process noise&quot; → <span class="math-inline">Q = 0</span>. &quot;No external forces&quot; → <span class="math-inline">u = 0</span>. A measurement <strong>standard deviation</strong> of 0.3 → <span class="math-inline">R = 0.09</span>. Matrices printed in the question are used <strong>exactly as printed</strong>, even if they look odd (e.g. not symmetric).</p>
+</div>
+<h3 id="one-step-at-a-time">One step at a time <a class="header-anchor" href="#one-step-at-a-time">#</a></h3>
+<div class="recipe-link"><a href="code-08-state-estimation.html#r-kalman-single-steps"><span class="rl-kind">Code</span><span class="rl-title">ONE predict step and/or ONE update step with given matrices (4D state [x, x&#x27;, y, y&#x27;])</span><code>kalman_single_steps.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="missing-measurements-occlusion-and-order-of-steps">Missing measurements, occlusion and order of steps <a class="header-anchor" href="#missing-measurements-occlusion-and-order-of-steps">#</a></h2>
+<div class="callout callout-term" id="term-missing-measurement"><div class="callout-title"><a href="#term-missing-measurement">Missing measurement</a><span class="aliases">also: missed detection, no measurement</span></div>
+<p>A time step where the sensor gives nothing (object hidden, detector failed, <code>nan</code> in the data). <strong>Correct handling: predict as usual and skip the update.</strong> The estimate coasts along the motion model and <span class="math-inline">P</span> grows each step. When a measurement returns, update normally; the large <span class="math-inline">P</span> makes the gain large, so the filter snaps back quickly.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/se_missing.png" alt="During the gap the estimate coasts at constant velocity and the uncertainty band widens. The first measurement after the gap pulls it back hard." loading="lazy"><figcaption>During the gap the estimate coasts at constant velocity and the uncertainty band widens. The first measurement after the gap pulls it back hard.</figcaption></figure></p>
+<div class="callout callout-trap"><div class="callout-title">Three wrong ways to handle a missing measurement</div>
+<ul>
+<li><strong>Substituting z = 0</strong> with the usual R: drags the estimate toward 0.</li>
+<li><strong>Freezing</strong> mean and covariance: the object keeps moving and the uncertainty must grow.</li>
+<li><strong>Using the predicted position as a fake measurement:</strong> shrinks P with information you don't have (over-confidence).</li>
+</ul>
+<p>Correct: <strong>predict every frame, skip the correction while missing, correct when a valid measurement arrives.</strong></p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Updating with nan poisons everything</div>
+<p>In code, <code>z - H @ x</code> with <code>z = nan</code> makes the whole state <code>nan</code> forever. Check <code>np.isnan(z)</code> and <code>continue</code> before the update.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Which comes first, predict or update?</div>
+<p>Read the question's wording:</p>
+<ul>
+<li>The given <span class="math-inline">x_0, P_0</span> is the belief <strong>at</strong> time 0, and there is a measurement <strong>at</strong> time 0 → <strong>update</strong> first (no predict), then for each later time step predict, then update if a measurement exists.</li>
+<li>&quot;Predicted state … then measured&quot; → only an update.</li>
+<li>Slide 23 and the instructor code: update, then predict, per measurement.</li>
+<li>&quot;Immediately after consuming the last row&quot; → stop after that row's update (or after its predict, if it had no measurement). Do <strong>not</strong> predict once more.</li>
+</ul>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: one missing step</div>
+<p><span class="math-inline">x = [5, 1]</span>, <span class="math-inline">P = \operatorname{diag}(0.1, 0.1)</span>, <span class="math-inline">F = \begin{bmatrix}1&amp;1\\0&amp;1\end{bmatrix}</span>, <span class="math-inline">Q = \operatorname{diag}(0.01, 0.01)</span>, and the next measurement is <code>nan</code>.
+Predict only: <span class="math-inline">x^- = [6, 1]</span>, <span class="math-inline">P^- = \begin{bmatrix}0.1+0.1+0.01 &amp; 0.1\\0.1 &amp; 0.11\end{bmatrix} = \begin{bmatrix}0.21&amp;0.1\\0.1&amp;0.11\end{bmatrix}</span>. No update. Report <span class="math-inline">x = [6, 1]</span> with that larger <span class="math-inline">P</span>.</p>
+</div>
+<div class="recipe-link"><a href="code-08-state-estimation.html#r-kalman-filter"><span class="rl-kind">Code</span><span class="rl-title">matrix Kalman filter over a sequence, WITH missing measurements (nan / None)</span><code>kalman_filter.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="tuning-q-versus-r">Tuning: Q versus R <a class="header-anchor" href="#tuning-q-versus-r">#</a></h2>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/se_q_vs_r.png" alt="Large Q / small R: follows the measurements (noisy, quick). Small Q / large R: follows the model (smooth, lags behind real changes)." loading="lazy"><figcaption>Large Q / small R: follows the measurements (noisy, quick). Small Q / large R: follows the model (smooth, lags behind real changes).</figcaption></figure></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Increase…</th>
+<th>Filter believes…</th>
+<th>Estimate becomes…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">Q</span> (process noise)</td>
+<td>the motion model is unreliable</td>
+<td>responsive, noisier, trusts measurements</td>
+</tr>
+<tr>
+<td><span class="math-inline">R</span> (measurement noise)</td>
+<td>the sensor is unreliable</td>
+<td>smooth, slower, lags at manoeuvres</td>
+</tr>
+<tr>
+<td>initial <span class="math-inline">P</span></td>
+<td>the initial guess is unreliable</td>
+<td>first measurements dominate (K ≈ 1)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-exam"><div class="callout-title">True or false: variance and belief shape</div>
+<ul>
+<li><em>&quot;In Kalman filter, the variance of the estimation is higher after measurement&quot;</em> → <strong>FALSE</strong> (measurement reduces it).</li>
+<li><em>&quot;… higher after movement&quot;</em> → <strong>TRUE</strong> (prediction adds <span class="math-inline">Q</span> and spreads).</li>
+<li><em>&quot;Kalman filter concerns discrete states&quot;</em> → <strong>FALSE</strong> (continuous). <em>&quot;… unimodal distributions&quot;</em> → <strong>TRUE</strong>. <em>&quot;… multimodal&quot;</em> → <strong>FALSE</strong>.</li>
+</ul>
+</div>
+<hr />
+<h2 id="nonlinear-models-ekf-and-ukf-slide-31">Nonlinear models: EKF and UKF (slide 31) <a class="header-anchor" href="#nonlinear-models-ekf-and-ukf-slide-31">#</a></h2>
+<div class="callout callout-term" id="term-ekf"><div class="callout-title"><a href="#term-ekf">EKF</a><span class="aliases">also: extended Kalman filter</span></div>
+<p>A Kalman filter for <strong>nonlinear</strong> motion <span class="math-inline">f(x)</span> or measurement <span class="math-inline">h(x)</span> models. Propagate the mean through the real nonlinear functions, and propagate the covariance with their <strong>local <a class="term" href="08-state-estimation.html#term-jacobian" data-term="jacobian">Jacobians</a></strong> (a linearisation at the current estimate) in place of <span class="math-inline">F</span> and <span class="math-inline">H</span>. Still one Gaussian. Example: radar measures range and bearing, while the state is Cartesian position and velocity.</p>
+</div>
+<div class="callout callout-term" id="term-jacobian"><div class="callout-title"><a href="#term-jacobian">Jacobian</a></div>
+<p>The matrix of first partial derivatives of a vector function: entry <span class="math-inline">(i, j) = \partial f_i / \partial x_j</span>. It is the best linear approximation of <span class="math-inline">f</span> near a point, and the EKF uses it in place of <span class="math-inline">F</span> and <span class="math-inline">H</span>.</p>
+</div>
+<div class="callout callout-term" id="term-ukf"><div class="callout-title"><a href="#term-ukf">UKF</a><span class="aliases">also: unscented Kalman filter, sigma points</span></div>
+<p>A Kalman filter for nonlinear models that skips derivatives. It picks a small set of deterministic <strong>sigma points</strong> around the mean (spread according to the covariance), pushes each through the nonlinear <span class="math-inline">f</span> or <span class="math-inline">h</span>, and computes the new mean and covariance from the transformed points. Still one Gaussian; usually more accurate than the EKF for strong nonlinearity.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-31.png" alt="Slide 31." loading="lazy"><figcaption>Slide 31. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-31">Week 7 · State Estimation Histogram And Kalman Filters · slide 31</a></figcaption></figure></p>
+<hr />
+<h2 id="particle-filter-slide-32">Particle filter (slide 32) <a class="header-anchor" href="#particle-filter-slide-32">#</a></h2>
+<div class="callout callout-term" id="term-particle-filter"><div class="callout-title"><a href="#term-particle-filter">Particle filter</a><span class="aliases">also: particles, sequential Monte Carlo</span></div>
+<p>Represents the belief by many <strong>weighted samples</strong> (particles), each one a full guess of the state. Each step: (1) move every particle with sampled motion noise, (2) weight each by the measurement likelihood, (3) normalise the weights, (4) <strong>resample</strong> when needed. It handles nonlinear models and <strong>multimodal</strong> beliefs (the repeated doors). It needs enough particles in the plausible regions, and the cost grows with the particle count.</p>
+</div>
+<div class="callout callout-term" id="term-resampling"><div class="callout-title"><a href="#term-resampling">Resampling</a><span class="aliases">also: resample</span></div>
+<p>Drawing a new set of particles <strong>with replacement</strong> in proportion to their weights: heavy particles get copied, light ones disappear. Without it most weights become ~0 (<strong>degeneracy</strong>) and the computation is wasted on hopeless guesses.</p>
+</div>
+<div class="callout callout-term" id="term-effective-sample-size"><div class="callout-title"><a href="#term-effective-sample-size">Effective sample size</a><span class="aliases">also: N_eff, degeneracy</span></div>
+<p><span class="math-inline">N_{\text{eff}} = 1/\sum_i w_i^2</span> (normalised weights): roughly how many particles are actually contributing. Resample when it drops low.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/se_particles.png" alt="The particle filter loop." loading="lazy"><figcaption>The particle filter loop.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-32.png" alt="Slide 32." loading="lazy"><figcaption>Slide 32. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-32">Week 7 · State Estimation Histogram And Kalman Filters · slide 32</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-08-state-estimation.html#r-particle-filter"><span class="rl-kind">Code</span><span class="rl-title">minimal 1D particle filter (to understand / check the sample-weight-resample loop)</span><code>particle_filter.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="kalmannet-slide-34">KalmanNet (slide 34) <a class="header-anchor" href="#kalmannet-slide-34">#</a></h2>
+<div class="callout callout-term" id="term-kalmannet"><div class="callout-title"><a href="#term-kalmannet">KalmanNet</a></div>
+<p>A learned variant of the Kalman filter (state-estimation guest content). It keeps the Kalman structure (predict → innovation → correction <span class="math-inline">\hat x^+ = \hat x^- + K(z - h(\hat x^-))</span>) but a <strong>recurrent neural network (RNN) estimates the gain K</strong> from the filter signals and their history, instead of computing it from the covariance recursion with <span class="math-inline">F, H, Q, R</span>. It is useful when the noise statistics are unknown or the model is partly wrong.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-34.png" alt="Slide 34: classical Kalman filter vs KalmanNet. Only the way K is obtained differs." loading="lazy"><figcaption>Slide 34: classical Kalman filter vs KalmanNet. Only the way K is obtained differs. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-34">Week 7 · State Estimation Histogram And Kalman Filters · slide 34</a></figcaption></figure></p>
+<hr />
+<h2 id="theory-checklist-read-before-the-exam">Theory checklist (read before the exam) <a class="header-anchor" href="#theory-checklist-read-before-the-exam">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w07-state-estimation-histogram-and-kalman-filters/p-33.png" alt="Slide 33: the lecture&#x27;s own key ideas. Prediction propagates the belief through a motion model; a measurement update combines likelihood and prior, then normalises; the Kalman filter does both analytically for a linear Gaussian model; a useful estimate needs a defensible model and calibrated uncertainty." loading="lazy"><figcaption>Slide 33: the lecture's own key ideas. Prediction propagates the belief through a motion model; a measurement update combines likelihood and prior, then normalises; the Kalman filter does both analytically for a linear Gaussian model; a useful estimate needs a defensible model and calibrated uncertainty. — <a class="slide-ref" href="slides-w07-state-estimation-histogram-and-kalman-filters.html#p-33">Week 7 · State Estimation Histogram And Kalman Filters · slide 33</a></figcaption></figure></p>
+<ul>
+<li>[ ] State estimation = state vector + estimate over time from sensors + motion model + report uncertainty. Uses: localization, tracking, prediction, sensor fusion.</li>
+<li>[ ] Sense = Bayes (prior × likelihood / evidence) → uncertainty down. Move = total probability (convolution on a grid) → uncertainty up.</li>
+<li>[ ] Histogram filter: discrete, multimodal, cost <span class="math-inline">m^d</span>. Normalise after sensing. Many moves without sensing → uniform.</li>
+<li>[ ] Gaussian update: <span class="math-inline">\mu&#x27; = (r^2\mu + \sigma^2\nu)/(\sigma^2+r^2)</span>, <span class="math-inline">\sigma&#x27;^2 = \sigma^2r^2/(\sigma^2+r^2)</span>, narrower than both inputs. Predict: means add, variances add.</li>
+<li>[ ] Kalman: one Gaussian, exact for linear models + Gaussian noise. Know F, H, Q, R, y, S, K, P. Position measurements reveal velocity via the covariance.</li>
+<li>[ ] Missing measurement → predict only. Never z = 0, never freeze.</li>
+<li>[ ] Bigger Q → trust measurements; bigger R → trust the model (smoother, lag).</li>
+<li>[ ] EKF = Jacobians; UKF = sigma points; both still one Gaussian.</li>
+<li>[ ] Particle filter: weighted samples, sample motion → weight → normalise → resample. Multimodal OK. Needs enough particles.</li>
+<li>[ ] KalmanNet: an RNN learns the gain K; the rest of the Kalman structure stays.</li>
+</ul>
+<nav class="prevnext"><a class="prev" href="07-clustering-regression.html"><span>← Previous</span>07 · Clustering &amp; regression</a><a class="next" href="09-classification-pca-detection.html"><span>Next →</span>09 · Classification &amp; PCA</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#basic-vocabulary">Basic vocabulary</a></li><li class="toc-l2"><a href="#probability-you-need-with-tiny-examples">Probability you need (with tiny examples)</a></li><li class="toc-l2"><a href="#histogram-filter-discrete-bayes-filter">Histogram filter (discrete Bayes filter)</a></li><li class="toc-l3"><a href="#sense-measurement-update">Sense (measurement update)</a></li><li class="toc-l3"><a href="#move-prediction">Move (prediction)</a></li><li class="toc-l2"><a href="#the-gaussian-1d-filter">The Gaussian (1D) filter</a></li><li class="toc-l3"><a href="#the-gaussian">The Gaussian</a></li><li class="toc-l3"><a href="#gaussian-measurement-update-slides-19-21">Gaussian measurement update (slides 19–21)</a></li><li class="toc-l3"><a href="#gaussian-prediction-slide-22">Gaussian prediction (slide 22)</a></li><li class="toc-l3"><a href="#the-full-1d-filter-slide-23-exercise">The full 1D filter (slide 23 exercise)</a></li><li class="toc-l2"><a href="#the-kalman-filter-vectors-and-matrices">The Kalman filter (vectors and matrices)</a></li><li class="toc-l3"><a href="#why-a-vector-state-position-tells-you-velocity">Why a vector state? Position tells you velocity</a></li><li class="toc-l3"><a href="#the-equations-slide-30">The equations (slide 30)</a></li><li class="toc-l3"><a href="#building-f-h-and-q-for-common-models">Building F, H and Q for common models</a></li><li class="toc-l3"><a href="#one-step-at-a-time">One step at a time</a></li><li class="toc-l2"><a href="#missing-measurements-occlusion-and-order-of-steps">Missing measurements, occlusion and order of steps</a></li><li class="toc-l2"><a href="#tuning-q-versus-r">Tuning: Q versus R</a></li><li class="toc-l2"><a href="#nonlinear-models-ekf-and-ukf-slide-31">Nonlinear models: EKF and UKF (slide 31)</a></li><li class="toc-l2"><a href="#particle-filter-slide-32">Particle filter (slide 32)</a></li><li class="toc-l2"><a href="#kalmannet-slide-34">KalmanNet (slide 34)</a></li><li class="toc-l2"><a href="#theory-checklist-read-before-the-exam">Theory checklist (read before the exam)</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

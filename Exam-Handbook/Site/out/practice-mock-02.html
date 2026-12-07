@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Exam 02: questions and answers · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="practice-mock-02">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html" class="active">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Previous questions</div><h1>Mock Exam 02: questions and answers</h1><p class="summary">All 38 questions of Mock Exam 02 with the correct answer, why it is right, why each other option is wrong, and the slides it comes from. Search finds these as <b>mock Q</b> results.</p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Each question is shown as it was asked, followed by its answer. Grid questions have the answer filled in for every statement. The explanations are short; for the full theory, follow the slide reference to the topic chapter.</p>
+</div>
+<h2 id="q1-bayer-sampling">Q1 · Bayer sampling <a class="header-anchor" href="#q1-bayer-sampling">#</a></h2>
+<p><em>Mock 02 · Week 01 · 2%</em></p>
+<p>What does one photosite measure in the Bayer color filter array shown in the lecture?</p>
+<ul>
+<li><strong>A.</strong> A complete RGB triplet.</li>
+<li><strong>B.</strong> One color-channel intensity.</li>
+<li><strong>C.</strong> A hue and saturation pair.</li>
+<li><strong>D.</strong> The average of the red and blue channels.</li>
+<li><strong>E.</strong> A color gradient across adjacent sites.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A.</strong> The array samples color channels at different sites.</li>
+<li><strong>B (correct).</strong> Each site has one color filter.</li>
+<li><strong>C.</strong> These are color-space coordinates, not Bayer measurements.</li>
+<li><strong>D.</strong> The site samples its own channel.</li>
+<li><strong>E.</strong> A spatial derivative would require multiple samples.</li>
+</ul>
+<p>Source — Week 01 - Image Processing, PDF pp. 7–11.</p>
+</div>
+<h2 id="q2-smoothing-and-sharpening">Q2 · Smoothing and sharpening <a class="header-anchor" href="#q2-smoothing-and-sharpening">#</a></h2>
+<p><em>Mock 02 · Week 01 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for the lecture's mean filter and detail-addition sharpening.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Sub</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>Mean filtering can reduce noise by averaging nearby intensities.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>The detail layer for sharpening is formed by subtracting the original image from its blurred version.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>The detail layer is scaled and added to the original image to accentuate edges.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Wrong, 3 Correct</div>
+<ul>
+<li><strong>1. Correct.</strong> Averaging reduces local fluctuations.</li>
+<li><strong>2. Wrong.</strong> The procedure subtracts the blurred image from the original.</li>
+<li><strong>3. Correct.</strong> Adding back a positive multiple emphasizes local detail.</li>
+</ul>
+<p>Source — Week 01 - Image Processing, PDF pp. 18–20, 38–43.</p>
+</div>
+<h2 id="q3-binary-morphology">Q3 · Binary morphology <a class="header-anchor" href="#q3-binary-morphology">#</a></h2>
+<p><em>Mock 02 · Week 01 · 2%</em></p>
+<p>A foreground mask contains small dark holes entirely enclosed by large bright objects. Which operation is intended to fill these holes with a suitably sized structuring element?</p>
+<ul>
+<li><strong>A.</strong> Opening.</li>
+<li><strong>B.</strong> Erosion.</li>
+<li><strong>C.</strong> Connected-component labeling.</li>
+<li><strong>D.</strong> Closing.</li>
+<li><strong>E.</strong> Cross-correlation with an edge kernel.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: D</div>
+<ul>
+<li><strong>A.</strong> Opening primarily removes small bright foreground structures.</li>
+<li><strong>B.</strong> Erosion expands dark holes by shrinking their foreground boundary.</li>
+<li><strong>C.</strong> Labeling identifies regions but does not fill them.</li>
+<li><strong>D (correct).</strong> Dilation followed by erosion fills sufficiently small holes.</li>
+<li><strong>E.</strong> The response measures changes around the holes instead of filling the mask.</li>
+</ul>
+<p>Source — Week 01 - Image Processing, PDF pp. 54–57.</p>
+</div>
+<h2 id="q4-connectivity">Q4 · Connectivity <a class="header-anchor" href="#q4-connectivity">#</a></h2>
+<p><em>Mock 02 · Week 01 · 3%</em></p>
+<p>Two foreground regions are each 4-connected. They have one diagonal contact and no horizontal or vertical contact. No other foreground is present. What happens when labeling changes from 8-connectivity to 4-connectivity?</p>
+<ul>
+<li><strong>A.</strong> One component becomes two.</li>
+<li><strong>B.</strong> Two components become one.</li>
+<li><strong>C.</strong> The regions remain one component.</li>
+<li><strong>D.</strong> Both regions disappear.</li>
+<li><strong>E.</strong> Every foreground pixel gets a separate label.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A (correct).</strong> The diagonal contact supplies a path only under 8-connectivity.</li>
+<li><strong>B.</strong> Removing diagonal adjacency cannot merge regions.</li>
+<li><strong>C.</strong> There is no remaining edge between the regions.</li>
+<li><strong>D.</strong> Connectivity changes the grouping, while foreground pixels remain.</li>
+<li><strong>E.</strong> Paths within each region still connect its pixels.</li>
+</ul>
+<p>Source — Week 01 - Image Processing, PDF pp. 59.</p>
+</div>
+<h2 id="q5-local-averaging-python">Q5 · Local averaging (Python) <a class="header-anchor" href="#q5-local-averaging-python">#</a></h2>
+<p><em>Mock 02 · Week 01 · 4%</em></p>
+<p>Run the code to create a grayscale image. Apply a normalized 3 × 3 mean filter and report the floating-point output at pixel (x, y) = (4, 2), with zero-based image indexing and array order [row, column] = [y, x]. Round to two decimals.</p>
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">20260205</span><span class="p">)</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">7</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="mf">12.0</span><span class="p">)</span>
+<span class="n">img</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span> <span class="o">+=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">27</span><span class="p">])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+<ul>
+<li><strong>A.</strong> 12.00</li>
+<li><strong>B.</strong> 18.75</li>
+<li><strong>C.</strong> 18.00</li>
+<li><strong>D.</strong> 30.00</li>
+<li><strong>E.</strong> 54.00</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A.</strong> This is the background level before the added intensities.</li>
+<li><strong>B.</strong> This uses eight as the divisor for the added intensity.</li>
+<li><strong>C (correct).</strong> The nine-pixel window contributes a total of 162.</li>
+<li><strong>D.</strong> This divides the added intensity by three.</li>
+<li><strong>E.</strong> This is the sum of the increments alone.</li>
+</ul>
+<p>Source — Week 01 - Image Processing, PDF pp. 20, 28, 33.</p>
+</div>
+<h2 id="q6-canny-hysteresis">Q6 · Canny hysteresis <a class="header-anchor" href="#q6-canny-hysteresis">#</a></h2>
+<p><em>Mock 02 · Week 02 · 2%</em></p>
+<p>Mark each statement Correct or Wrong. Consider the thresholding and hysteresis stages.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Sub</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>Responses above the upper threshold are strong edge seeds.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>Every response between the thresholds survives, even when isolated from strong seeds.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>Changing the Gaussian smoothing scale changes the detail available before thresholding.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Wrong, 3 Correct</div>
+<ul>
+<li><strong>1. Correct.</strong> These responses can start a retained edge chain.</li>
+<li><strong>2. Wrong.</strong> Hysteresis requires a connection to a strong seed.</li>
+<li><strong>3. Correct.</strong> Smoothing acts before the final edge selection.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 14–15.</p>
+</div>
+<h2 id="q7-detecting-features-at-different-scales">Q7 · Detecting features at different scales <a class="header-anchor" href="#q7-detecting-features-at-different-scales">#</a></h2>
+<p><em>Mock 02 · Week 02 · 3%</em></p>
+<p>A corner-like structure appears much larger in a second image. Which change most directly helps a detector search for it at a comparable scale?</p>
+<ul>
+<li><strong>A.</strong> Increase the descriptor match tolerance while keeping the detector at one scale.</li>
+<li><strong>B.</strong> Raise the minimum edge strength everywhere.</li>
+<li><strong>C.</strong> Evaluate feature responses across a scale space.</li>
+<li><strong>D.</strong> Increase the number of RANSAC iterations.</li>
+<li><strong>E.</strong> Swap the query and train descriptors.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A.</strong> Matching cannot supply keypoints the detector never found.</li>
+<li><strong>B.</strong> A stronger threshold does not search for structures at a different scale.</li>
+<li><strong>C (correct).</strong> Responses can then be sought at scales appropriate to each image.</li>
+<li><strong>D.</strong> More samples help geometric verification after matching.</li>
+<li><strong>E.</strong> Swapping matching direction leaves the detector scale unchanged.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 23–26.</p>
+</div>
+<h2 id="q8-learned-feature-matching">Q8 · Learned feature matching <a class="header-anchor" href="#q8-learned-feature-matching">#</a></h2>
+<p><em>Mock 02 · Week 02 · 2%</em></p>
+<p>You already have SIFT keypoints and descriptors in both images. Which learned method in the slides takes those existing sets as input and can predict correspondences and unmatched points?</p>
+<ul>
+<li><strong>A.</strong> SuperPoint.</li>
+<li><strong>B.</strong> LoFTR.</li>
+<li><strong>C.</strong> RAFT optical flow.</li>
+<li><strong>D.</strong> Canny.</li>
+<li><strong>E.</strong> LightGlue.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: E</div>
+<ul>
+<li><strong>A.</strong> It detects keypoints and produces descriptors from images.</li>
+<li><strong>B.</strong> It uses detector-free matching over image features.</li>
+<li><strong>C.</strong> It estimates dense displacement from images.</li>
+<li><strong>D.</strong> It detects edges in a single image.</li>
+<li><strong>E (correct).</strong> It matches supplied keypoints and descriptors, including SIFT.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 60–62, 64.</p>
+</div>
+<h2 id="q9-dense-optical-flow">Q9 · Dense optical flow <a class="header-anchor" href="#q9-dense-optical-flow">#</a></h2>
+<p><em>Mock 02 · Week 02 · 2%</em></p>
+<p>Which output best describes the dense optical flow discussed in the lecture?</p>
+<ul>
+<li><strong>A.</strong> A homography shared by all image locations.</li>
+<li><strong>B.</strong> An image-plane displacement vector for nearly every pixel.</li>
+<li><strong>C.</strong> A categorical foreground or background label for every pixel.</li>
+<li><strong>D.</strong> A scalar depth for every pixel.</li>
+<li><strong>E.</strong> One three-dimensional translation vector for the camera.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A.</strong> Dense flow gives a local displacement field.</li>
+<li><strong>B (correct).</strong> Each vector describes apparent image motion between frames.</li>
+<li><strong>C.</strong> Flow vectors describe motion and do not assign these labels.</li>
+<li><strong>D.</strong> Image displacement is a two-dimensional quantity.</li>
+<li><strong>E.</strong> Camera translation is a different quantity from the dense image field.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 38–39, 64.</p>
+</div>
+<h2 id="q10-ransac-hypotheses">Q10 · RANSAC hypotheses <a class="header-anchor" href="#q10-ransac-hypotheses">#</a></h2>
+<p><em>Mock 02 · Week 02 · 2%</em></p>
+<p>Mark each statement Correct or Wrong.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Sub</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>The residual threshold determines which data points support a candidate model.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>With independent draws and a fixed inlier fraction strictly between zero and one, increasing the sample size above the minimum makes an all-inlier draw more probable.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>Too few iterations can leave an outlier-contaminated hypothesis as the best model tested.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Wrong, 3 Correct</div>
+<ul>
+<li><strong>1. Correct.</strong> Points sufficiently close to the model count as inliers.</li>
+<li><strong>2. Wrong.</strong> Every extra sampled point must also be an inlier.</li>
+<li><strong>3. Correct.</strong> A clean minimal sample may never be drawn.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 50–53.</p>
+</div>
+<h2 id="q11-rejecting-descriptor-matches">Q11 · Rejecting descriptor matches <a class="header-anchor" href="#q11-rejecting-descriptor-matches">#</a></h2>
+<p><em>Mock 02 · Week 02 · 4%</em></p>
+<p>The best and second-best descriptor distances for four tentative matches are shown below. Apply a ratio test that keeps a match only when best distance / second-best distance is strictly less than 0.75. Which tentative matches survive?</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Match</th>
+<th style="text-align:right">Best</th>
+<th style="text-align:right">Second-best</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">5</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>A.</strong> 1 only</li>
+<li><strong>B.</strong> 1 and 3 only</li>
+<li><strong>C.</strong> 2 and 4 only</li>
+<li><strong>D.</strong> 1, 2 and 3 only</li>
+<li><strong>E.</strong> 1 and 2 only</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: E</div>
+<ul>
+<li><strong>A.</strong> Match 2 also passes.</li>
+<li><strong>B.</strong> Match 3 sits exactly at the cutoff, and match 2 passes.</li>
+<li><strong>C.</strong> Match 1 passes and match 4 exceeds the cutoff.</li>
+<li><strong>D.</strong> This would include the equality case.</li>
+<li><strong>E (correct).</strong> Their ratios are 0.25 and 0.625. The others are 0.75 and 0.8.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 35.</p>
+</div>
+<h2 id="q12-rectified-search">Q12 · Rectified search <a class="header-anchor" href="#q12-rectified-search">#</a></h2>
+<p><em>Mock 02 · Week 03 · 2%</em></p>
+<p>In the rectified stereo arrangement shown in the lecture, with a horizontal baseline and aligned scanlines, where should a correspondence for a visible left-image pixel be sought in the right image?</p>
+<ul>
+<li><strong>A.</strong> Along the same row.</li>
+<li><strong>B.</strong> Along the same column.</li>
+<li><strong>C.</strong> At exactly the same pixel coordinates.</li>
+<li><strong>D.</strong> Along a diagonal passing through the principal point.</li>
+<li><strong>E.</strong> At a fixed displacement equal to the baseline in metres.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A (correct).</strong> The aligned epipolar lines are horizontal.</li>
+<li><strong>B.</strong> That corresponds to vertical displacement.</li>
+<li><strong>C.</strong> A finite-depth point can have nonzero horizontal disparity.</li>
+<li><strong>D.</strong> Horizontal rectification does not impose this diagonal.</li>
+<li><strong>E.</strong> The pixel displacement depends on depth and focal length.</li>
+</ul>
+<p>Source — Week 03 - Stereo Vision, PDF pp. 26–30, 50.</p>
+</div>
+<h2 id="q13-matching-across-a-depth-boundary">Q13 · Matching across a depth boundary <a class="header-anchor" href="#q13-matching-across-a-depth-boundary">#</a></h2>
+<p><em>Mock 02 · Week 03 · 3%</em></p>
+<p>A local stereo matcher assumes a single disparity in each square support window. What can happen when the window is enlarged across a sharp foreground–background depth boundary?</p>
+<ul>
+<li><strong>A.</strong> The estimated disparities must approach zero everywhere.</li>
+<li><strong>B.</strong> The depth boundary becomes exact because the window contains more samples.</li>
+<li><strong>C.</strong> The epipolar lines rotate away from horizontal.</li>
+<li><strong>D.</strong> Support from both surfaces can distort the disparity estimate near the boundary.</li>
+<li><strong>E.</strong> The physical baseline effectively increases.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: D</div>
+<ul>
+<li><strong>A.</strong> Window size imposes no such value.</li>
+<li><strong>B.</strong> Samples on opposite sides support different disparities.</li>
+<li><strong>C.</strong> Changing a support window leaves rectification unchanged.</li>
+<li><strong>D (correct).</strong> The single-disparity assumption fails across the window.</li>
+<li><strong>E.</strong> The baseline is fixed by the camera centers.</li>
+</ul>
+<p>Source — Week 03 - Stereo Vision, PDF pp. 52–55.</p>
+</div>
+<h2 id="q14-stereo-matching-strategies">Q14 · Stereo matching strategies <a class="header-anchor" href="#q14-stereo-matching-strategies">#</a></h2>
+<p><em>Mock 02 · Week 03 · 2%</em></p>
+<p>Mark each statement Correct or Wrong.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Sub</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>Feature-based sparse stereo estimates disparities first at matched feature locations.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>A local area-based method can score a candidate with a patch around each of the two pixels.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>A global stereo objective must score every pixel independently of its neighbors.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Correct, 3 Wrong</div>
+<ul>
+<li><strong>1. Correct.</strong> Sparse matching provides matches where features correspond.</li>
+<li><strong>2. Correct.</strong> The patches supply local intensity evidence.</li>
+<li><strong>3. Wrong.</strong> Global methods can jointly optimize with interactions between nearby disparities.</li>
+</ul>
+<p>Source — Week 03 - Stereo Vision, PDF pp. 49–50, 56–59.</p>
+</div>
+<h2 id="q15-from-patch-match-to-depth">Q15 · From patch match to depth <a class="header-anchor" href="#q15-from-patch-match-to-depth">#</a></h2>
+<p><em>Mock 02 · Week 03 · 4%</em></p>
+<p>A rectified rig has a focal length of 360 pixels and a baseline of 0.15 m. A left-image patch centered at x = 56 has intensities [8, 10, 15]. Right-image candidates on the same row are listed below. Use the sum of squared intensity differences in the listed order, then use disparity d = x_left − x_right to estimate depth. Coordinates are zero-based, with x increasing rightward. Round depth to two decimals.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Right-image patch center x</th>
+<th>Intensities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">47</td>
+<td>[9, 12, 14]</td>
+</tr>
+<tr>
+<td style="text-align:right">50</td>
+<td>[8, 11, 15]</td>
+</tr>
+<tr>
+<td style="text-align:right">53</td>
+<td>[9, 10, 13]</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>A.</strong> 6.00 m</li>
+<li><strong>B.</strong> 9.00 m</li>
+<li><strong>C.</strong> 18.00 m</li>
+<li><strong>D.</strong> −9.00 m</li>
+<li><strong>E.</strong> 1.50 m</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A.</strong> This uses the disparity of the candidate at x = 47.</li>
+<li><strong>B (correct).</strong> The x = 50 candidate has the smallest SSD, so d = 6 pixels.</li>
+<li><strong>C.</strong> This uses the disparity of the candidate at x = 53.</li>
+<li><strong>D.</strong> The disparity sign is reversed.</li>
+<li><strong>E.</strong> This divides by the square of the disparity.</li>
+</ul>
+<p>Source — Week 03 - Stereo Vision, PDF pp. 32–43, 52–53.</p>
+</div>
+<h2 id="q16-robust-homography-calibration">Q16 · Robust homography calibration <a class="header-anchor" href="#q16-robust-homography-calibration">#</a></h2>
+<p><em>Mock 02 · Week 04 · 3%</em></p>
+<p>A calibration target is planar. Some detected corners have been paired with the wrong target coordinates. Why use RANSAC before nonlinear homography refinement?</p>
+<ul>
+<li><strong>A.</strong> To avoid computing projected image coordinates.</li>
+<li><strong>B.</strong> To estimate a different homography for every corner.</li>
+<li><strong>C.</strong> To turn an ordinary least-squares objective into a linear system.</li>
+<li><strong>D.</strong> To force all observed corners to have zero residual.</li>
+<li><strong>E.</strong> To select a geometrically consistent subset before refining the model.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: E</div>
+<ul>
+<li><strong>A.</strong> Evaluating inliers requires projecting candidate matches.</li>
+<li><strong>B.</strong> The aim is one shared homography supported by the inliers.</li>
+<li><strong>C.</strong> RANSAC is a hypothesis-and-consensus procedure.</li>
+<li><strong>D.</strong> Mismatches should lose influence rather than be fit exactly.</li>
+<li><strong>E (correct).</strong> Refinement can then improve fit on the selected inliers.</li>
+</ul>
+<p>Source — Week 04 - Camera Projection and Calibration, PDF pp. 19.</p>
+</div>
+<h2 id="q17-learned-calibration">Q17 · Learned calibration <a class="header-anchor" href="#q17-learned-calibration">#</a></h2>
+<p><em>Mock 02 · Week 04 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for the GeoCalib pipeline shown in the slides.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Sub</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>The CNN directly outputs focal length as its sole prediction.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>The predicted fields describe projected up directions and latitude angles.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>The solver can give less influence to pixels with low predicted confidence.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Wrong, 2 Correct, 3 Correct</div>
+<ul>
+<li><strong>1. Wrong.</strong> It predicts dense geometric fields and confidence.</li>
+<li><strong>2. Correct.</strong> These fields connect image evidence to camera geometry.</li>
+<li><strong>3. Correct.</strong> Confidence weights the geometric fit.</li>
+</ul>
+<p>Source — Week 04 - Camera Projection and Calibration, PDF pp. 23–27.</p>
+</div>
+<h2 id="q18-epipolar-coordinates">Q18 · Epipolar coordinates <a class="header-anchor" href="#q18-epipolar-coordinates">#</a></h2>
+<p><em>Mock 02 · Week 04 · 2%</em></p>
+<p>Which pairing of matrices and image-point representations is correct? Follow the lecture convention xᵀ F x′ = 0 for homogeneous pixel points x and x′.</p>
+<ul>
+<li><strong>A.</strong> E acts on homogeneous pixels, F on normalized camera coordinates.</li>
+<li><strong>B.</strong> E and F both act only on normalized camera coordinates.</li>
+<li><strong>C.</strong> E acts on normalized camera coordinates, F on homogeneous pixel coordinates.</li>
+<li><strong>D.</strong> E acts on 3D world coordinates, F on normalized camera coordinates.</li>
+<li><strong>E.</strong> F maps a pixel directly to its unique corresponding pixel.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A.</strong> The coordinate representations are reversed.</li>
+<li><strong>B.</strong> F incorporates the intrinsics to work in pixel coordinates.</li>
+<li><strong>C (correct).</strong> Each pixel point is premultiplied by its camera's inverse intrinsic matrix to obtain normalized coordinates for E.</li>
+<li><strong>D.</strong> Both constraints use image rays or image points in their respective representations.</li>
+<li><strong>E.</strong> The constraint restricts possible matches to an epipolar line.</li>
+</ul>
+<p>Source — Week 04 - Epipolar Geometry and the Fundamental Matrix, PDF pp. 8–12.</p>
+</div>
+<h2 id="q19-pinhole-projection">Q19 · Pinhole projection <a class="header-anchor" href="#q19-pinhole-projection">#</a></h2>
+<p><em>Mock 02 · Week 04 · 4%</em></p>
+<p>A 3D point is already expressed in the camera frame as (X, Y, Z) = (1, −0.5, 5) metres. The pinhole camera has f_x = 500 px, f_y = 600 px, and principal point (c_x, c_y) = (320, 240) px, with zero skew and no distortion. Image x and y follow the signs of camera X and Y respectively. What is the projected pixel (x, y), to the nearest pixel?</p>
+<ul>
+<li><strong>A.</strong> (420, 180)</li>
+<li><strong>B.</strong> (100, −60)</li>
+<li><strong>C.</strong> (420, 300)</li>
+<li><strong>D.</strong> (440, 190)</li>
+<li><strong>E.</strong> (820, −60)</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A (correct).</strong> Scale by inverse depth and add the principal point.</li>
+<li><strong>B.</strong> This omits the principal-point offset.</li>
+<li><strong>C.</strong> This reverses the specified sign of the vertical projection.</li>
+<li><strong>D.</strong> This swaps f_x and f_y.</li>
+<li><strong>E.</strong> This omits division by depth.</li>
+</ul>
+<p>Source — Week 04 - Camera Projection and Calibration, PDF pp. 5–10.</p>
+</div>
+<h2 id="q20-learned-stereo-and-metric-scale">Q20 · Learned stereo and metric scale <a class="header-anchor" href="#q20-learned-stereo-and-metric-scale">#</a></h2>
+<p><em>Mock 02 · Week 04 · 3%</em></p>
+<p>A rectified stereo system uses RAFT-Stereo. Its disparity map is correct, the focal length is correct, but the software uses a baseline larger than the true baseline. What happens to the reconstructed metric depths?</p>
+<ul>
+<li><strong>A.</strong> They become negative.</li>
+<li><strong>B.</strong> They stay correct because the learned matcher knows metric scale.</li>
+<li><strong>C.</strong> They are too small.</li>
+<li><strong>D.</strong> They are too large.</li>
+<li><strong>E.</strong> Only depths in textureless areas change.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: D</div>
+<ul>
+<li><strong>A.</strong> A positive baseline preserves the sign of depth for positive disparity.</li>
+<li><strong>B.</strong> Converting its disparity to metric depth still uses the calibration.</li>
+<li><strong>C.</strong> The baseline is in the numerator.</li>
+<li><strong>D (correct).</strong> At fixed disparity and focal length, depth is proportional to the baseline supplied.</li>
+<li><strong>E.</strong> The wrong scale affects every depth converted from a valid disparity.</li>
+</ul>
+<p>Source — Week 04 - Epipolar Geometry and the Fundamental Matrix, PDF pp. 22–24.</p>
+</div>
+<h2 id="q21-icp-correspondence-updates">Q21 · ICP correspondence updates <a class="header-anchor" href="#q21-icp-correspondence-updates">#</a></h2>
+<p><em>Mock 02 · Week 05 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for the lecture's point-to-point ICP loop, with model 1 as the source.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Sub</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>A source point is associated with its nearest target point at the current alignment.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>A k-d tree can accelerate nearest-neighbor search.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>The first set of correspondences is kept fixed for all iterations.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Correct, 3 Wrong</div>
+<ul>
+<li><strong>1. Correct.</strong> The current source locations determine proximity.</li>
+<li><strong>2. Correct.</strong> It avoids exhaustively scanning the target for each source point.</li>
+<li><strong>3. Wrong.</strong> The source moves, so nearest neighbors are sought again.</li>
+</ul>
+<p>Source — Week 05 - Point Cloud Registration and Pose Estimation, PDF pp. 17–19.</p>
+</div>
+<h2 id="q22-coarse-point-cloud-alignment">Q22 · Coarse point-cloud alignment <a class="header-anchor" href="#q22-coarse-point-cloud-alignment">#</a></h2>
+<p><em>Mock 02 · Week 05 · 2%</em></p>
+<p>Two scans of the same object start with a large pose difference. You already have tentative 3D descriptor matches, many of which are false. What is the role of RANSAC in the lecture's global alignment workflow?</p>
+<ul>
+<li><strong>A.</strong> Calculate the surface normals from the final ICP residuals.</li>
+<li><strong>B.</strong> Estimate a coarse rigid pose from matches supported by a consensus.</li>
+<li><strong>C.</strong> Assign a semantic class to each matched point.</li>
+<li><strong>D.</strong> Build a k-d tree for local nearest-neighbor lookup.</li>
+<li><strong>E.</strong> Average transform estimates evenly across all tentative matches.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A.</strong> The workflow starts with models that already have normals.</li>
+<li><strong>B (correct).</strong> It tests transformations against other matches to resist false correspondences.</li>
+<li><strong>C.</strong> Consensus supports a pose estimate, while semantic labels are outside this task.</li>
+<li><strong>D.</strong> A k-d tree supports efficient search in ICP.</li>
+<li><strong>E.</strong> Consensus rejects hypotheses with weak support.</li>
+</ul>
+<p>Source — Week 05 - Point Cloud Registration and Pose Estimation, PDF pp. 29–30, 34–37.</p>
+</div>
+<h2 id="q23-one-translation-only-icp-step">Q23 · One translation-only ICP step <a class="header-anchor" href="#q23-one-translation-only-icp-step">#</a></h2>
+<p><em>Mock 02 · Week 05 · 4%</em></p>
+<p>Consider a 2D translation-only version of point-to-point ICP. Start from identity alignment. The source points are (0, 0), (5, 1), and (10, 0). The target points are (1, 0), (6, 2), and (11, 2). Pair each source point with its Euclidean nearest target point. Then fit the translation t minimizing the sum of squared residuals in p_source + t − p_target for those pairs. What is t = (t_x, t_y), to two decimals?</p>
+<ul>
+<li><strong>A.</strong> (−1.00, −1.00)</li>
+<li><strong>B.</strong> (1.00, 0.00)</li>
+<li><strong>C.</strong> (1.00, 2.00)</li>
+<li><strong>D.</strong> (1.00, 1.00)</li>
+<li><strong>E.</strong> (3.00, 3.00)</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: D</div>
+<ul>
+<li><strong>A.</strong> This aligns target to source.</li>
+<li><strong>B.</strong> This uses only the first matched displacement.</li>
+<li><strong>C.</strong> This uses only the last matched displacement.</li>
+<li><strong>D (correct).</strong> The three displacements are (1, 0), (1, 1), and (1, 2). Their mean minimizes squared error.</li>
+<li><strong>E.</strong> This sums the displacements without averaging.</li>
+</ul>
+<p>Source — Week 05 - Point Cloud Registration and Pose Estimation, PDF pp. 17–23.</p>
+</div>
+<h2 id="q24-choosing-k">Q24 · Choosing k <a class="header-anchor" href="#q24-choosing-k">#</a></h2>
+<p><em>Mock 02 · Week 06 · 3%</em></p>
+<p>You run k-means for successive values of k. The distortion drops sharply through k = 3 and then decreases only slightly for larger k. What does the elbow heuristic suggest?</p>
+<ul>
+<li><strong>A.</strong> Try k = 3 because additional clusters give relatively small reductions in distortion.</li>
+<li><strong>B.</strong> Use the largest k tested because the elbow is always at the minimum distortion.</li>
+<li><strong>C.</strong> Try k = 2 because the elbow is immediately before the last large drop.</li>
+<li><strong>D.</strong> Try k = 1 because distortion measures proximity to the farthest centroid.</li>
+<li><strong>E.</strong> Treat every point as noise until the curve is flat.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A (correct).</strong> This is the change from steep to shallow decrease.</li>
+<li><strong>B.</strong> The heuristic uses the change in slope.</li>
+<li><strong>C.</strong> This would omit the large improvement at k = 3.</li>
+<li><strong>D.</strong> Distortion uses distances to the closest centroid.</li>
+<li><strong>E.</strong> k-means assigns points to clusters, and the heuristic does not require a flat curve.</li>
+</ul>
+<p>Source — Week 06 - Point Cloud Clustering and Regression, PDF pp. 22–23.</p>
+</div>
+<h2 id="q25-mean-shift">Q25 · Mean shift <a class="header-anchor" href="#q25-mean-shift">#</a></h2>
+<p><em>Mock 02 · Week 06 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for the mean shift clustering procedure in the lecture.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Sub</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>An update moves the search window to the mean of the data inside it.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>The user must give the number of clusters before the iterations start.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>Points that converge to nearby modes may be assigned to the same cluster.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Wrong, 3 Correct</div>
+<ul>
+<li><strong>1. Correct.</strong> The shifted center becomes the location for the next update.</li>
+<li><strong>2. Wrong.</strong> The procedure groups points according to their converged modes.</li>
+<li><strong>3. Correct.</strong> Mode proximity is used for grouping.</li>
+</ul>
+<p>Source — Week 06 - Point Cloud Clustering and Regression, PDF pp. 27–29, 37–39.</p>
+</div>
+<h2 id="q26-density-based-clusters-python">Q26 · Density-based clusters (Python) <a class="header-anchor" href="#q26-density-based-clusters-python">#</a></h2>
+<p><em>Mock 02 · Week 06 · 4%</em></p>
+<p>Run the code to create planar samples. Use DBSCAN with Euclidean distance, eps = 0.95 and min_samples = 4. Count the point itself among its neighbors. A sample with at least four neighbors within eps is core. Report the counts of core, border, and noise points, in that order. Count each input sample once.</p>
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">20260226</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">1.8</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">])</span>
+<span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">x</span><span class="p">)))</span>
+</code></pre></div>
+<ul>
+<li><strong>A.</strong> (5, 0, 1)</li>
+<li><strong>B.</strong> (4, 0, 2)</li>
+<li><strong>C.</strong> (4, 1, 1)</li>
+<li><strong>D.</strong> (1, 4, 1)</li>
+<li><strong>E.</strong> (4, 2, 0)</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A.</strong> The five clustered samples include a border sample.</li>
+<li><strong>B.</strong> The sample at 1.8 lies within reach of a core point.</li>
+<li><strong>C (correct).</strong> The first four positions on the x-axis are core, 1.8 is border, and 5.0 is noise.</li>
+<li><strong>D.</strong> All four positions from 0.0 to 0.9 qualify as core when the sample itself is counted.</li>
+<li><strong>E.</strong> The isolated sample has no core neighbor and is noise.</li>
+</ul>
+<p>Source — Week 06 - Point Cloud Clustering and Regression, PDF pp. 43–49.</p>
+</div>
+<h2 id="q27-learning-task">Q27 · Learning task <a class="header-anchor" href="#q27-learning-task">#</a></h2>
+<p><em>Mock 02 · Week 06 · 2%</em></p>
+<p>A sensor dataset pairs each feature vector with a measured continuous surface height. The goal is to predict the height of a new sample. Which lecture task does this describe?</p>
+<ul>
+<li><strong>A.</strong> Supervised classification.</li>
+<li><strong>B.</strong> Density-based clustering.</li>
+<li><strong>C.</strong> Dimensionality reduction.</li>
+<li><strong>D.</strong> Unsupervised clustering with k-means.</li>
+<li><strong>E.</strong> Supervised regression.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: E</div>
+<ul>
+<li><strong>A.</strong> The target is a continuous measurement instead of a class.</li>
+<li><strong>B.</strong> Clustering groups data without using the given target heights as supervision.</li>
+<li><strong>C.</strong> Reducing feature dimensions does not itself predict the target.</li>
+<li><strong>D.</strong> Centroid assignments do not use the paired heights as regression targets.</li>
+<li><strong>E (correct).</strong> The observed height supplies a numerical target for each training vector.</li>
+</ul>
+<p>Source — Week 06 - Point Cloud Clustering and Regression, PDF pp. 10–13, 19.</p>
+</div>
+<h2 id="q28-kalmannet">Q28 · KalmanNet <a class="header-anchor" href="#q28-kalmannet">#</a></h2>
+<p><em>Mock 02 · Week 07 · 2%</em></p>
+<p>In the lecture's KalmanNet diagram, what does the recurrent network estimate from filter signals and their history?</p>
+<ul>
+<li><strong>A.</strong> The entire state directly, without using an innovation.</li>
+<li><strong>B.</strong> The Kalman gain.</li>
+<li><strong>C.</strong> The latest sensor measurement.</li>
+<li><strong>D.</strong> A histogram of location cells.</li>
+<li><strong>E.</strong> The innovation alone.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A.</strong> The corrected state still uses the shared innovation-based update.</li>
+<li><strong>B (correct).</strong> The learned gain multiplies the innovation in the state correction.</li>
+<li><strong>C.</strong> The sensor supplies the measurement.</li>
+<li><strong>D.</strong> The diagram concerns a Kalman-style update.</li>
+<li><strong>E.</strong> The innovation comes from the actual and predicted measurements.</li>
+</ul>
+<p>Source — Week 07 - State Estimation - Histogram and Kalman Filters, PDF pp. 34.</p>
+</div>
+<h2 id="q29-histogram-measurement-update">Q29 · Histogram measurement update <a class="header-anchor" href="#q29-histogram-measurement-update">#</a></h2>
+<p><em>Mock 02 · Week 07 · 4%</em></p>
+<p>A robot has a prior over three cells (1, 2, 3) of (0.50, 0.30, 0.20). The likelihoods of the observed sensor reading in the same order are (0.10, 0.50, 0.50). Apply only the measurement update. What is the posterior probability of cell 2? Round to two decimals.</p>
+<ul>
+<li><strong>A.</strong> 0.15</li>
+<li><strong>B.</strong> 0.30</li>
+<li><strong>C.</strong> 0.45</li>
+<li><strong>D.</strong> 0.50</li>
+<li><strong>E.</strong> 0.33</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: D</div>
+<ul>
+<li><strong>A.</strong> This is the unnormalized prior–likelihood product.</li>
+<li><strong>B.</strong> This is the prior probability of cell 2.</li>
+<li><strong>C.</strong> This normalizes the likelihoods alone and omits the prior.</li>
+<li><strong>D (correct).</strong> The evidence is 0.05 + 0.15 + 0.10 = 0.30, so cell 2 has mass 0.15 / 0.30.</li>
+<li><strong>E.</strong> Equal mass across the three cells ignores their different weighted likelihoods.</li>
+</ul>
+<p>Source — Week 07 - State Estimation - Histogram and Kalman Filters, PDF pp. 10–11.</p>
+</div>
+<h2 id="q30-position-only-sensing">Q30 · Position-only sensing <a class="header-anchor" href="#q30-position-only-sensing">#</a></h2>
+<p><em>Mock 02 · Week 07 · 3%</em></p>
+<p>A Kalman filter tracks position and velocity. Its sensor observes position only. The predicted state covariance has a nonzero position–velocity cross-covariance, and the position innovation is nonzero. What can the measurement update do in the stated linear model?</p>
+<ul>
+<li><strong>A.</strong> Correct both position and velocity in the state mean.</li>
+<li><strong>B.</strong> Correct only position because the velocity column in the measurement matrix is zero.</li>
+<li><strong>C.</strong> Correct only velocity because position is directly observed.</li>
+<li><strong>D.</strong> Change the covariance while leaving both state means fixed.</li>
+<li><strong>E.</strong> Estimate velocity only if the sensor reports it explicitly.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A (correct).</strong> The cross-covariance couples the velocity correction to the position innovation.</li>
+<li><strong>B.</strong> That column is zero, but the velocity row of the gain can be nonzero.</li>
+<li><strong>C.</strong> The position gain is nonzero with the stated covariance.</li>
+<li><strong>D.</strong> The nonzero innovation produces a mean correction.</li>
+<li><strong>E.</strong> Correlation and the dynamics allow indirect estimation.</li>
+</ul>
+<p>Source — Week 07 - State Estimation - Histogram and Kalman Filters, PDF pp. 26–30.</p>
+</div>
+<h2 id="q31-deep-detectors">Q31 · Deep detectors <a class="header-anchor" href="#q31-deep-detectors">#</a></h2>
+<p><em>Mock 02 · Week 08 · 2%</em></p>
+<p>Mark each statement Correct or Wrong.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Sub</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>A two-stage detector such as Faster R-CNN proposes regions before classifying them.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>A one-stage detector such as YOLO must first run a separate proposal stage.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>Instance segmentation distinguishes individual objects of the same class.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Wrong, 3 Correct</div>
+<ul>
+<li><strong>1. Correct.</strong> Region proposals precede classification.</li>
+<li><strong>2. Wrong.</strong> It predicts classes and boxes in one pass.</li>
+<li><strong>3. Correct.</strong> It separates instances in addition to assigning categories.</li>
+</ul>
+<p>Source — Week 08 - Classification, PCA and Object Detection, PDF pp. 38–41.</p>
+</div>
+<h2 id="q32-retaining-principal-components">Q32 · Retaining principal components <a class="header-anchor" href="#q32-retaining-principal-components">#</a></h2>
+<p><em>Mock 02 · Week 08 · 2%</em></p>
+<p>A PCA model has already been fitted. Which quantity tells you how much variance is explained by the direction of a particular principal component?</p>
+<ul>
+<li><strong>A.</strong> The largest coordinate of its eigenvector.</li>
+<li><strong>B.</strong> The mean of the projected training samples.</li>
+<li><strong>C.</strong> The eigenvalue associated with that component.</li>
+<li><strong>D.</strong> The number of entries in its eigenvector.</li>
+<li><strong>E.</strong> The sign of the eigenvector.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A.</strong> An eigenvector describes direction.</li>
+<li><strong>B.</strong> A mean is not a measure of spread in that direction.</li>
+<li><strong>C (correct).</strong> Eigenvalues quantify the variance along their corresponding axes.</li>
+<li><strong>D.</strong> That is the dimension of the original feature space.</li>
+<li><strong>E.</strong> Reversing the direction leaves its variance unchanged.</li>
+</ul>
+<p>Source — Week 08 - Classification, PCA and Object Detection, PDF pp. 15–17.</p>
+</div>
+<h2 id="q33-suppressing-overlapping-boxes-python">Q33 · Suppressing overlapping boxes (Python) <a class="header-anchor" href="#q33-suppressing-overlapping-boxes-python">#</a></h2>
+<p><em>Mock 02 · Week 08 · 4%</em></p>
+<p>Run the code to create detection boxes for one class. Each row is [x_min, y_min, x_max, y_max] with continuous box boundaries, so width is x_max − x_min. IDs are 1-based row numbers. Apply greedy non-maximum suppression in descending score order. Suppress boxes with IoU strictly greater than 0.50 with a kept box. Which IDs remain?</p>
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">20260233</span><span class="p">)</span>
+<span class="n">boxes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+    <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+    <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+    <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+    <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+    <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+<span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">boxes</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.95</span><span class="p">,</span> <span class="mf">0.90</span><span class="p">,</span> <span class="mf">0.85</span><span class="p">,</span> <span class="mf">0.80</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">])</span>
+</code></pre></div>
+<ul>
+<li><strong>A.</strong> 1 and 4</li>
+<li><strong>B.</strong> 1, 2 and 4</li>
+<li><strong>C.</strong> 1, 3, 4 and 5</li>
+<li><strong>D.</strong> 2, 4 and 5</li>
+<li><strong>E.</strong> 1, 3 and 4</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: E</div>
+<ul>
+<li><strong>A.</strong> Box 3 has too little overlap with box 1 and remains.</li>
+<li><strong>B.</strong> Box 2 is suppressed by box 1, and box 3 remains.</li>
+<li><strong>C.</strong> Box 4 suppresses box 5.</li>
+<li><strong>D.</strong> Box 1 beats box 2 on score, and box 4 suppresses box 5.</li>
+<li><strong>E (correct).</strong> IoU is 0.60 for 1 with 2 and 4 with 5, and 1/3 for 1 with 3. A suppressed box never suppresses another.</li>
+</ul>
+<p>Source — Week 08 - Classification, PCA and Object Detection, PDF pp. 40.</p>
+</div>
+<h2 id="q34-3d-to-2d-odometry">Q34 · 3D-to-2D odometry <a class="header-anchor" href="#q34-3d-to-2d-odometry">#</a></h2>
+<p><em>Mock 02 · Week 09 · 2%</em></p>
+<p>A VO system has metric 3D landmark coordinates from the previous frame, matched 2D pixel positions in the current frame, and known intrinsics. Which relative pose formulation uses those observations directly?</p>
+<ul>
+<li><strong>A.</strong> 3D-to-3D rigid registration.</li>
+<li><strong>B.</strong> Perspective from n points (PnP).</li>
+<li><strong>C.</strong> 2D-to-2D essential matrix estimation.</li>
+<li><strong>D.</strong> Dense optical flow.</li>
+<li><strong>E.</strong> Single-view intrinsic calibration.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A.</strong> It would also require corresponding current-frame 3D coordinates.</li>
+<li><strong>B (correct).</strong> PnP fits pose by projecting known 3D points into measured image locations.</li>
+<li><strong>C.</strong> This formulation uses two sets of calibrated image observations and does not directly consume the known 3D points.</li>
+<li><strong>D.</strong> Flow provides image displacements, rather than directly solving for pose from 3D-to-2D pairs.</li>
+<li><strong>E.</strong> The intrinsics are given and the unknown is relative pose.</li>
+</ul>
+<p>Source — Week 09 - Visual Odometry and VIO, PDF pp. 13–16, 19–21.</p>
+</div>
+<h2 id="q35-visual-inertial-scale">Q35 · Visual-inertial scale <a class="header-anchor" href="#q35-visual-inertial-scale">#</a></h2>
+<p><em>Mock 02 · Week 09 · 3%</em></p>
+<p>A monocular visual odometry system is upgraded with a calibrated IMU. The platform undergoes translational accelerations that sufficiently excite the visual-inertial estimator. Which quantity can now become observable compared with using the moving camera alone?</p>
+<ul>
+<li><strong>A.</strong> The absolute world origin.</li>
+<li><strong>B.</strong> The absolute altitude above sea level.</li>
+<li><strong>C.</strong> The semantic category of each tracked feature.</li>
+<li><strong>D.</strong> The metric scale of the trajectory.</li>
+<li><strong>E.</strong> The absolute heading with respect to geographic north.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: D</div>
+<ul>
+<li><strong>A.</strong> Local inertial measurements do not supply a global position reference.</li>
+<li><strong>B.</strong> A local metric trajectory does not supply a sea-level reference.</li>
+<li><strong>C.</strong> Accelerations provide inertial information rather than category labels.</li>
+<li><strong>D (correct).</strong> With sufficient excitation, inertial measurements provide a metric cue absent from monocular projection.</li>
+<li><strong>E.</strong> Gravity can constrain tilt but supplies no north reference.</li>
+</ul>
+<p>Source — Week 09 - Visual Odometry and VIO, PDF pp. 27–28.</p>
+</div>
+<h2 id="q36-slam-system-components">Q36 · SLAM system components <a class="header-anchor" href="#q36-slam-system-components">#</a></h2>
+<p><em>Mock 02 · Week 10 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for the lecture's visual SLAM architecture.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Sub</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>The front end can establish data associations across frames.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>The optimization back end is restricted to frame-to-frame feature matching.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>ORB-SLAM has a loop-closing thread that searches for loops with new keyframes.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Wrong, 3 Correct</div>
+<ul>
+<li><strong>1. Correct.</strong> It supplies matches and related measurements for state estimation.</li>
+<li><strong>2. Wrong.</strong> Bundle adjustment and graph optimization are among its roles.</li>
+<li><strong>3. Correct.</strong> Loop closing runs alongside tracking and local mapping.</li>
+</ul>
+<p>Source — Week 10 - Visual SLAM and Optimization, PDF pp. 41–44.</p>
+</div>
+<h2 id="q37-weighting-graph-constraints">Q37 · Weighting graph constraints <a class="header-anchor" href="#q37-weighting-graph-constraints">#</a></h2>
+<p><em>Mock 02 · Week 10 · 2%</em></p>
+<p>In the lecture's linear SLAM example, independent scalar constraints have different measurement variances. Which diagonal weight multiplies each squared residual in the weighted least-squares objective?</p>
+<ul>
+<li><strong>A.</strong> The inverse of that constraint's variance.</li>
+<li><strong>B.</strong> The inverse of that constraint's standard deviation.</li>
+<li><strong>C.</strong> The variance itself.</li>
+<li><strong>D.</strong> The standard deviation itself.</li>
+<li><strong>E.</strong> The squared measured value.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A (correct).</strong> Greater variance gives a smaller weight to its error.</li>
+<li><strong>B.</strong> This can scale the unsquared residual, but the squared residual takes the inverse variance.</li>
+<li><strong>C.</strong> This would increase the influence of noisier constraints.</li>
+<li><strong>D.</strong> This also gives larger weights to noisier constraints.</li>
+<li><strong>E.</strong> The weighting reflects uncertainty rather than the measurement magnitude.</li>
+</ul>
+<p>Source — Week 10 - Visual SLAM and Optimization, PDF pp. 22–25.</p>
+</div>
+<h2 id="q38-sparse-bundle-adjustment">Q38 · Sparse bundle adjustment <a class="header-anchor" href="#q38-sparse-bundle-adjustment">#</a></h2>
+<p><em>Mock 02 · Week 10 · 2%</em></p>
+<p>In bundle adjustment with known intrinsics, each ordinary image-observation residual comes from projecting one landmark into one camera. Why is the Jacobian of these residuals with respect to all poses and landmarks sparse?</p>
+<ul>
+<li><strong>A.</strong> Only one camera pose can change in an iteration.</li>
+<li><strong>B.</strong> Every projection residual is exactly zero after linearization.</li>
+<li><strong>C.</strong> Each residual depends directly on its observing pose and observed landmark, so most other partial derivatives are zero.</li>
+<li><strong>D.</strong> The solver removes all landmarks from the objective before computing derivatives.</li>
+<li><strong>E.</strong> Known intrinsics make every derivative with respect to pose zero.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A.</strong> The solver can update multiple poses together.</li>
+<li><strong>B.</strong> Linearization does not force residuals to vanish.</li>
+<li><strong>C (correct).</strong> Changing unrelated poses and landmarks leaves that particular projection unchanged.</li>
+<li><strong>D.</strong> Landmarks still enter the projection residuals.</li>
+<li><strong>E.</strong> Extrinsic pose still affects where landmarks project.</li>
+</ul>
+<p>Source — Week 10 - Visual SLAM and Optimization, PDF pp. 9, 36–39.</p>
+</div>
+<nav class="prevnext"><a class="prev" href="calculators.html"><span>← Previous</span>Calculators</a><a class="next" href="practice-mock-03.html"><span>Next →</span>Mock 03 Q&amp;A</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#q1-bayer-sampling">Q1 · Bayer sampling</a></li><li class="toc-l2"><a href="#q2-smoothing-and-sharpening">Q2 · Smoothing and sharpening</a></li><li class="toc-l2"><a href="#q3-binary-morphology">Q3 · Binary morphology</a></li><li class="toc-l2"><a href="#q4-connectivity">Q4 · Connectivity</a></li><li class="toc-l2"><a href="#q5-local-averaging-python">Q5 · Local averaging (Python)</a></li><li class="toc-l2"><a href="#q6-canny-hysteresis">Q6 · Canny hysteresis</a></li><li class="toc-l2"><a href="#q7-detecting-features-at-different-scales">Q7 · Detecting features at different scales</a></li><li class="toc-l2"><a href="#q8-learned-feature-matching">Q8 · Learned feature matching</a></li><li class="toc-l2"><a href="#q9-dense-optical-flow">Q9 · Dense optical flow</a></li><li class="toc-l2"><a href="#q10-ransac-hypotheses">Q10 · RANSAC hypotheses</a></li><li class="toc-l2"><a href="#q11-rejecting-descriptor-matches">Q11 · Rejecting descriptor matches</a></li><li class="toc-l2"><a href="#q12-rectified-search">Q12 · Rectified search</a></li><li class="toc-l2"><a href="#q13-matching-across-a-depth-boundary">Q13 · Matching across a depth boundary</a></li><li class="toc-l2"><a href="#q14-stereo-matching-strategies">Q14 · Stereo matching strategies</a></li><li class="toc-l2"><a href="#q15-from-patch-match-to-depth">Q15 · From patch match to depth</a></li><li class="toc-l2"><a href="#q16-robust-homography-calibration">Q16 · Robust homography calibration</a></li><li class="toc-l2"><a href="#q17-learned-calibration">Q17 · Learned calibration</a></li><li class="toc-l2"><a href="#q18-epipolar-coordinates">Q18 · Epipolar coordinates</a></li><li class="toc-l2"><a href="#q19-pinhole-projection">Q19 · Pinhole projection</a></li><li class="toc-l2"><a href="#q20-learned-stereo-and-metric-scale">Q20 · Learned stereo and metric scale</a></li><li class="toc-l2"><a href="#q21-icp-correspondence-updates">Q21 · ICP correspondence updates</a></li><li class="toc-l2"><a href="#q22-coarse-point-cloud-alignment">Q22 · Coarse point-cloud alignment</a></li><li class="toc-l2"><a href="#q23-one-translation-only-icp-step">Q23 · One translation-only ICP step</a></li><li class="toc-l2"><a href="#q24-choosing-k">Q24 · Choosing k</a></li><li class="toc-l2"><a href="#q25-mean-shift">Q25 · Mean shift</a></li><li class="toc-l2"><a href="#q26-density-based-clusters-python">Q26 · Density-based clusters (Python)</a></li><li class="toc-l2"><a href="#q27-learning-task">Q27 · Learning task</a></li><li class="toc-l2"><a href="#q28-kalmannet">Q28 · KalmanNet</a></li><li class="toc-l2"><a href="#q29-histogram-measurement-update">Q29 · Histogram measurement update</a></li><li class="toc-l2"><a href="#q30-position-only-sensing">Q30 · Position-only sensing</a></li><li class="toc-l2"><a href="#q31-deep-detectors">Q31 · Deep detectors</a></li><li class="toc-l2"><a href="#q32-retaining-principal-components">Q32 · Retaining principal components</a></li><li class="toc-l2"><a href="#q33-suppressing-overlapping-boxes-python">Q33 · Suppressing overlapping boxes (Python)</a></li><li class="toc-l2"><a href="#q34-3d-to-2d-odometry">Q34 · 3D-to-2D odometry</a></li><li class="toc-l2"><a href="#q35-visual-inertial-scale">Q35 · Visual-inertial scale</a></li><li class="toc-l2"><a href="#q36-slam-system-components">Q36 · SLAM system components</a></li><li class="toc-l2"><a href="#q37-weighting-graph-constraints">Q37 · Weighting graph constraints</a></li><li class="toc-l2"><a href="#q38-sparse-bundle-adjustment">Q38 · Sparse bundle adjustment</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

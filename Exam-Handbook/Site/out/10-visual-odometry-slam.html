@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual odometry, VIO, bundle adjustment &amp; SLAM · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="10-visual-odometry-slam">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html" class="active">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Topics</div><h1>Visual odometry, VIO, bundle adjustment &amp; SLAM</h1><p class="summary">Weeks 9–10. Estimating how a camera moves from its images: rotation representations, 3D-3D / 3D-2D (PnP) / 2D-2D (essential matrix) motion estimation, the scale problem, drift, bundle adjustment, visual-inertial odometry, graph SLAM with the 1D least-squares examples, and Gauss-Newton / gradient descent / Levenberg-Marquardt.</p><p class="code-pointer"><a href="code-10-visual-odometry-slam.html">⌨ All code for this chapter →</a></p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Read <strong><a href="#at-a-glance">At a glance</a></strong>, then use the contents on the right. For numbers, go to <strong><a href="code-10-visual-odometry-slam.html">Which recipe?</a></strong>. Hover dotted teal words for definitions.</p>
+</div>
+<h2 id="at-a-glance">At a glance <a class="header-anchor" href="#at-a-glance">#</a></h2>
+<p><strong><a class="term" href="10-visual-odometry-slam.html#term-visual-odometry" data-term="visual odometry">Visual odometry</a> (VO)</strong> estimates how a camera (and the robot it is on) moves, purely from the <strong>apparent motion of the static world</strong> in its images. Each new frame gives a <strong>relative</strong> motion <span class="math-inline">T_k</span> (frame <span class="math-inline">k-1</span> → frame <span class="math-inline">k</span>), and chaining them gives the trajectory. Every <span class="math-inline">T_k</span> is a little wrong, so the chained trajectory <strong><a class="term" href="10-visual-odometry-slam.html#term-drift" data-term="drift">drifts</a></strong>.</p>
+<p>How <span class="math-inline">T_k</span> is computed depends on what you know (slides 7, 13–21):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>You have</th>
+<th>Method</th>
+<th>Minimal points</th>
+<th>Metric scale?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>3D-3D</strong></td>
+<td>3D points in both frames (stereo / depth)</td>
+<td>rigid registration: <a class="term" href="06-point-cloud-registration.html#term-kabsch-algorithm" data-term="kabsch algorithm">Kabsch</a>/SVD + <a class="term" href="06-point-cloud-registration.html#term-ransac" data-term="ransac">RANSAC</a>, ICP</td>
+<td>3</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><strong>3D-2D</strong></td>
+<td>3D points (earlier frames) + their pixels in the new image</td>
+<td><strong><a class="term" href="10-visual-odometry-slam.html#term-pnp" data-term="pnp">PnP</a></strong> (P3P, EPnP) + RANSAC</td>
+<td>3 (P3P), 4 (EPnP)</td>
+<td>yes (from the 3D points)</td>
+</tr>
+<tr>
+<td><strong>2D-2D</strong></td>
+<td>matched pixels in two images, one calibrated camera</td>
+<td><strong><a class="term" href="10-visual-odometry-slam.html#term-essential-matrix" data-term="essential matrix">essential matrix</a></strong> (5-point) → R, t</td>
+<td>5</td>
+<td><strong>no: t up to scale</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Then three ways to fight drift:</p>
+<ul>
+<li><strong><a class="term" href="10-visual-odometry-slam.html#term-bundle-adjustment" data-term="bundle adjustment">Bundle adjustment</a>:</strong> re-optimise poses <strong>and</strong> 3D points over a window of frames by minimising <a class="term" href="10-visual-odometry-slam.html#term-reprojection-error" data-term="reprojection error">reprojection error</a>.</li>
+<li><strong><a class="term" href="10-visual-odometry-slam.html#term-visual-inertial-odometry" data-term="visual-inertial odometry">VIO</a>:</strong> add an IMU, which gives metric scale and gravity.</li>
+<li><strong><a class="term" href="10-visual-odometry-slam.html#term-slam" data-term="slam">SLAM</a>:</strong> keep a map and recognise revisited places (<a class="term" href="10-visual-odometry-slam.html#term-loop-closure" data-term="loop closure">loop closure</a>), then optimise the whole pose graph.</li>
+</ul>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-07.png" alt="Slide 7: the three variants of VO." loading="lazy"><figcaption>Slide 7: the three variants of VO. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-7">Week 9 · Visual Odometry And Vio · slide 7</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-12.png" alt="Slide 12 (Week 10): SfM ⊃ VSLAM ⊃ VO." loading="lazy"><figcaption>Slide 12 (Week 10): SfM ⊃ VSLAM ⊃ VO. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-12">Week 10 · Visual Slam And Optimization · slide 12</a></figcaption></figure></p>
+<hr />
+<h2 id="what-vo-is-and-is-not">What VO is (and is not) <a class="header-anchor" href="#what-vo-is-and-is-not">#</a></h2>
+<div class="callout callout-term" id="term-visual-odometry"><div class="callout-title"><a href="#term-visual-odometry">Visual odometry</a><span class="aliases">also: VO</span></div>
+<p>Using cameras to estimate the <strong>pose (position and orientation)</strong> of a mobile system by observing the <strong>apparent motion of the &quot;static&quot; world</strong> (slide 4). VO assumes the world is static and <strong>the only moving thing is the robot</strong>. VO <strong>does not</strong> build a map, and does not use earlier visits to improve accuracy (that is SLAM). It focuses on pose, <strong>not full structure</strong> (that is SfM).</p>
+</div>
+<div class="callout callout-term" id="term-wheel-odometry"><div class="callout-title"><a href="#term-wheel-odometry">Wheel odometry</a><span class="aliases">also: odometry</span></div>
+<p>Estimating motion by counting wheel rotations. VO was proposed as an alternative to it (slide 5): wheels slip, cameras don't.</p>
+</div>
+<div class="callout callout-term" id="term-structure-from-motion"><div class="callout-title"><a href="#term-structure-from-motion">Structure from motion</a><span class="aliases">also: SfM, SFM</span></div>
+<p>Given calibrated projections of points <span class="math-inline">p = 1..N</span> in frames <span class="math-inline">f = 1..F</span>, solve <strong>both</strong> the camera motions <span class="math-inline">R_f, t_f</span> <strong>and</strong> the 3D point positions <span class="math-inline">X_p</span> satisfying the projection equations <span class="math-inline">(x_p^f, y_p^f)^\top = \pi(R_f X_p + t_f)</span> (slide 6). Usually offline, over an unordered photo collection.</p>
+</div>
+<div class="callout callout-term" id="term-visual-slam"><div class="callout-title"><a href="#term-visual-slam">Visual SLAM</a><span class="aliases">also: VSLAM</span></div>
+<p>Visual <strong>S</strong>imultaneous <strong>L</strong>ocalization <strong>A</strong>nd <strong>M</strong>apping: like VO, but it also keeps a map and uses state estimation to exploit <strong>additional constraints and re-observations of the same areas (loop closures)</strong> to optimise the localization (slide 6). Nesting on slide 12: <strong>SfM ⊃ VSLAM ⊃ VO</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-static-world-assumption"><div class="callout-title"><a href="#term-static-world-assumption">Static world assumption</a></div>
+<p>VO assumes everything it sees stands still, so all apparent image motion comes from the camera. Moving cars or people break this; their features become outliers that RANSAC must reject.</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">VO facts (slides 4–6)</div>
+<ul>
+<li>VO is an alternative to <strong>wheel odometry</strong>; typical accuracy <strong>~1%</strong> of distance travelled (for reasonable trajectories).</li>
+<li>VO is usually <strong>combined with other sensors</strong>: GPS, IMU, laser, wheel odometry. VIO / VINS = visual-inertial.</li>
+<li>VO ≠ SfM (no full structure) and VO ≠ VSLAM (no map, no loop closures).</li>
+</ul>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-04.png" alt="Slide 4." loading="lazy"><figcaption>Slide 4. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-4">Week 9 · Visual Odometry And Vio · slide 4</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-05.png" alt="Slide 5." loading="lazy"><figcaption>Slide 5. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-5">Week 9 · Visual Odometry And Vio · slide 5</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-06.png" alt="Slide 6: VO is neither SfM nor VSLAM." loading="lazy"><figcaption>Slide 6: VO is neither SfM nor VSLAM. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-6">Week 9 · Visual Odometry And Vio · slide 6</a></figcaption></figure></p>
+<hr />
+<h2 id="orientation-attitude-representations">Orientation (attitude) representations <a class="header-anchor" href="#orientation-attitude-representations">#</a></h2>
+<p>The slide's pros/cons list (slide 8) is a classic theory question. Every representation describes the same thing: how a body is rotated.</p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-08.png" alt="Slide 8." loading="lazy"><figcaption>Slide 8. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-8">Week 9 · Visual Odometry And Vio · slide 8</a></figcaption></figure></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Representation</th>
+<th>Numbers</th>
+<th>Pros (slide 8)</th>
+<th>Cons (slide 8)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a class="term" href="06-point-cloud-registration.html#term-rotation-matrix" data-term="rotation matrix">Rotation matrix</a></td>
+<td>9 (3 DoF)</td>
+<td>&quot;the king of orientation&quot;: <strong>unique, no gimbal lock</strong></td>
+<td>no perturbation / interpolation, unintuitive</td>
+</tr>
+<tr>
+<td><a class="term" href="10-visual-odometry-slam.html#term-euler-angles" data-term="euler angles">Euler angles</a></td>
+<td>3</td>
+<td><strong>minimal</strong>, intuitive</td>
+<td><strong>gimbal lock</strong>, non-commutative (order matters)</td>
+</tr>
+<tr>
+<td><a class="term" href="10-visual-odometry-slam.html#term-axis-angle" data-term="axis-angle">Axis-angle</a></td>
+<td>3</td>
+<td>no gimbal lock, minimal, nice for perturbation, linear mapping to the rotation matrix</td>
+<td>not linear &quot;scaling&quot; w.r.t. magnitude; &quot;exponential coordinates&quot;</td>
+</tr>
+<tr>
+<td><a class="term" href="10-visual-odometry-slam.html#term-quaternion" data-term="quaternion">Quaternion</a></td>
+<td>4</td>
+<td>all the axis-angle pros, <strong>smooth trajectories / interpolation</strong></td>
+<td>no direct geometric representation</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-term" id="term-euler-angles"><div class="callout-title"><a href="#term-euler-angles">Euler angles</a><span class="aliases">also: roll pitch yaw, yaw pitch roll</span></div>
+<p>Three successive rotations about coordinate axes, e.g. yaw about z, then pitch about y, then roll about x (&quot;ZYX&quot;). Minimal and intuitive, but the result depends on the <strong>order</strong> (rotations don't commute), and they suffer from <a class="term" href="10-visual-odometry-slam.html#term-gimbal-lock" data-term="gimbal lock">gimbal lock</a>.</p>
+</div>
+<div class="callout callout-term" id="term-gimbal-lock"><div class="callout-title"><a href="#term-gimbal-lock">Gimbal lock</a></div>
+<p>In Euler angles: when the middle rotation reaches ±90° (pitch = 90° for ZYX), the first and third rotation axes line up, so changing yaw and changing roll do the same thing, and one degree of freedom is lost. The orientation itself is fine; the <strong>parametrisation</strong> breaks (derivatives blow up, interpolation jumps).</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: gimbal lock in numbers (from the rotations recipe)</div>
+<p>Euler order ZYX. Where does the body's y-axis point?</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>pitch</th>
+<th>yaw +20°, roll 0</th>
+<th>yaw 0, roll +20°</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30°</td>
+<td>(−0.34, 0.94, 0.00)</td>
+<td>(0.17, 0.94, 0.30) → <strong>different</strong> motions</td>
+</tr>
+<tr>
+<td>90°</td>
+<td>(−0.34, 0.94, 0.00)</td>
+<td>(+0.34, 0.94, 0.00) → <strong>the same motion</strong> (roll +20° = yaw −20°)</td>
+</tr>
+</tbody>
+</table></div>
+<p>At pitch 90° the body x-axis points along (0, 0, −1) whatever yaw and roll are.</p>
+</div>
+<div class="callout callout-term" id="term-axis-angle"><div class="callout-title"><a href="#term-axis-angle">Axis-angle</a><span class="aliases">also: rotation vector, rvec, Rodrigues, exponential coordinates</span></div>
+<p>A rotation described as <strong>one axis</strong> (unit vector <span class="math-inline">\hat n</span>) and <strong>one angle</strong> <span class="math-inline">\theta</span> about it, stored as a single 3-vector <span class="math-inline">r = \theta\,\hat n</span> (direction = axis, length = angle in <strong>radians</strong>). OpenCV's <code>rvec</code> is exactly this; <code>cv2.Rodrigues(rvec)</code> converts it to a 3×3 matrix and back. Rodrigues' formula: <span class="math-inline">R = I + \sin\theta\,[\hat n]_\times + (1-\cos\theta)[\hat n]_\times^2</span>.</p>
+</div>
+<div class="callout callout-term" id="term-quaternion"><div class="callout-title"><a href="#term-quaternion">Quaternion</a><span class="aliases">also: quaternions, unit quaternion</span></div>
+<p>Four numbers <span class="math-inline">q = (w, x, y, z)</span> with <span class="math-inline">w^2+x^2+y^2+z^2 = 1</span>; for a rotation <span class="math-inline">\theta</span> about unit axis <span class="math-inline">\hat n</span>: <span class="math-inline">w = \cos(\theta/2)</span>, <span class="math-inline">(x,y,z) = \sin(\theta/2)\,\hat n</span>. No gimbal lock, cheap to compose, and <strong>smooth interpolation (SLERP)</strong>, which is why they are preferred for drones / VIO. <span class="math-inline">q</span> and <span class="math-inline">-q</span> are the same rotation. Watch the order: textbooks often use (w, x, y, z), SciPy uses (x, y, z, w).</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: 90° about z in every form</div>
+<ul>
+<li>Axis-angle: <code>rvec = [0, 0, 1.5708]</code> (π/2 rad).</li>
+<li>Matrix: <span class="math-inline">\begin{bmatrix}0&amp;-1&amp;0\\1&amp;0&amp;0\\0&amp;0&amp;1\end{bmatrix}</span>.</li>
+<li>Quaternion (w, x, y, z) = <span class="math-inline">(\cos 45°, 0, 0, \sin 45°) = (0.707, 0, 0, 0.707)</span>.</li>
+<li>Euler ZYX: yaw 90°, pitch 0, roll 0.</li>
+<li>Angle from the trace: <span class="math-inline">\arccos((0+0+1-1)/2) = \arccos(0) = 90°</span>.</li>
+</ul>
+</div>
+<div class="recipe-link"><a href="code-10-visual-odometry-slam.html#r-rotations"><span class="rl-kind">Code</span><span class="rl-title">convert between rotation representations: matrix, axis-angle (rvec), quaternion, Euler angles</span><code>rotations.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="tracking-features-between-frames-slides-9-12">Tracking features between frames (slides 9–12) <a class="header-anchor" href="#tracking-features-between-frames-slides-9-12">#</a></h2>
+<p>Before any pose can be computed, the same scene points must be found in consecutive images. Two approaches (slide 9):</p>
+<ul>
+<li><strong>Feature based:</strong> detect features (e.g. corners, SIFT/ORB) in both images and match descriptors; or detect once and <strong>block-match</strong> around the old position (for small motion).</li>
+<li><strong><a class="term" href="10-visual-odometry-slam.html#term-optical-flow" data-term="optical flow">Optical flow</a>:</strong> follow pixels by their brightness from frame to frame. The Week 9 exercise tracks with <code>cv2.calcOpticalFlowPyrLK</code>.</li>
+</ul>
+<div class="callout callout-term" id="term-optical-flow"><div class="callout-title"><a href="#term-optical-flow">Optical flow</a></div>
+<p>The <strong>apparent motion</strong> of image brightness patterns between frames: a 2D vector <span class="math-inline">(u, v)</span> per pixel (dense) or per tracked point (sparse). It comes from camera motion and object motion.</p>
+</div>
+<div class="callout callout-term" id="term-brightness-constancy"><div class="callout-title"><a href="#term-brightness-constancy">Brightness constancy</a><span class="aliases">also: optical flow constraint</span></div>
+<p>The assumption that a moving point keeps its intensity: <span class="math-inline">I(x, y, t) = I(x + dx, y + dy, t + dt)</span>. A first-order Taylor expansion gives the <strong>optical flow constraint equation</strong>
+<div class="math-block">I_x u + I_y v + I_t = 0</div>
+which is <strong>one equation in two unknowns</strong> <span class="math-inline">(u, v)</span>: a <strong>line</strong> in <span class="math-inline">(u, v)</span> space (slides 10–11). Solving it at every pixel alone is under-determined (&quot;global optical flow is hard&quot;).</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in the optical flow equation</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">I(x, y, t)</span></td>
+<td>image intensity at pixel <span class="math-inline">(x, y)</span> at time <span class="math-inline">t</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">I_x, I_y</span></td>
+<td>spatial image gradients (change of brightness per pixel in x and y)</td>
+</tr>
+<tr>
+<td><span class="math-inline">I_t</span></td>
+<td>temporal derivative (change of brightness at that pixel between frames)</td>
+</tr>
+<tr>
+<td><span class="math-inline">u, v</span></td>
+<td>the unknown motion of the pixel in x and y, in pixels per frame</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-term" id="term-lucas-kanade"><div class="callout-title"><a href="#term-lucas-kanade">Lucas-Kanade</a><span class="aliases">also: LK, KLT, Lukas Kanade</span></div>
+<p>Solves optical flow by assuming <strong>all pixels in a small window move the same</strong> (constant &quot;velocity&quot; in the neighbourhood). A 5×5 window gives <strong>25 equations</strong> for the 2 unknowns, solved by least squares:
+<div class="math-block">\begin{bmatrix}I_x(p_1) &amp; I_y(p_1)\\ \vdots &amp; \vdots \\ I_x(p_{25}) &amp; I_y(p_{25})\end{bmatrix}\begin{bmatrix}u\\v\end{bmatrix} = -\begin{bmatrix}I_t(p_1)\\ \vdots \\ I_t(p_{25})\end{bmatrix}, \qquad (A^\top A)\,d = A^\top b</div>
+It <strong>fails on edges</strong> (all gradients point the same way, so <span class="math-inline">A^\top A</span> is nearly singular: the <a class="term" href="10-visual-odometry-slam.html#term-aperture-problem" data-term="aperture problem">aperture problem</a>) and for <strong>large motions</strong> (Taylor expansion invalid). The fixes are iterating (estimate motion → warp image → repeat until no change) and image <strong>pyramids</strong> (coarse-to-fine: <code>calcOpticalFlowPyrLK</code>).</p>
+</div>
+<div class="callout callout-term" id="term-aperture-problem"><div class="callout-title"><a href="#term-aperture-problem">Aperture problem</a></div>
+<p>Seen through a small window, a straight edge's motion <strong>along</strong> the edge is invisible: only the component perpendicular to the edge (along the gradient) can be measured. For a vertical edge (horizontal gradient), vertical motion is unobservable. Mathematically, <span class="math-inline">A^\top A</span> has one near-zero eigenvalue. Corners (two strong gradient directions) don't have this problem, which is why trackers use corners.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-10.png" alt="Slide 10: brightness constancy gives one equation per pixel." loading="lazy"><figcaption>Slide 10: brightness constancy gives one equation per pixel. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-10">Week 9 · Visual Odometry And Vio · slide 10</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-11.png" alt="Slide 11: the constraint is a line in (u, v); LK makes it a point by assuming constant motion in a window." loading="lazy"><figcaption>Slide 11: the constraint is a line in (u, v); LK makes it a point by assuming constant motion in a window. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-11">Week 9 · Visual Odometry And Vio · slide 11</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-12.png" alt="Slide 12: 25 equations for a 5×5 window; fails on edges and large areas; fix by iterating." loading="lazy"><figcaption>Slide 12: 25 equations for a 5×5 window; fails on edges and large areas; fix by iterating. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-12">Week 9 · Visual Odometry And Vio · slide 12</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-09.png" alt="Slide 9." loading="lazy"><figcaption>Slide 9. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-9">Week 9 · Visual Odometry And Vio · slide 9</a></figcaption></figure></p>
+<hr />
+<h2 id="relative-pose-three-cases">Relative pose: three cases <a class="header-anchor" href="#relative-pose-three-cases">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-13.png" alt="Slide 13: which method depends on whether you have 3D or 2D data." loading="lazy"><figcaption>Slide 13: which method depends on whether you have 3D or 2D data. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-13">Week 9 · Visual Odometry And Vio · slide 13</a></figcaption></figure></p>
+<h3 id="3d-3d-registration">3D-3D: registration <a class="header-anchor" href="#3d-3d-registration">#</a></h3>
+<p>Both frames give <strong>3D</strong> points (stereo or RGB-D). This is exactly the point-cloud problem of Week 5: with known correspondences, use <strong>Kabsch/SVD inside RANSAC with 3-point samples</strong>; without them, use PCA / ICP (slide 14). It minimises <span class="math-inline">\sum_i \Vert X_{k-1}^i - (R X_k^i + t) \Vert^2</span>. Recipes: <a href="06-point-cloud-registration.html#recipe-kabsch-on-known-pairs">Kabsch</a>, <a href="06-point-cloud-registration.html#recipe-ransac-kabsch-on-pairs-with-outliers">RANSAC + Kabsch</a>.</p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-14.png" alt="Slide 14." loading="lazy"><figcaption>Slide 14. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-14">Week 9 · Visual Odometry And Vio · slide 14</a></figcaption></figure></p>
+<h3 id="3d-2d-perspective-n-point-pnp">3D-2D: Perspective-n-Point (PnP) <a class="header-anchor" href="#3d-2d-perspective-n-point-pnp">#</a></h3>
+<div class="callout callout-term" id="term-pnp"><div class="callout-title"><a href="#term-pnp">PnP</a><span class="aliases">also: perspective-n-point, perspective from n points</span></div>
+<p>Given <span class="math-inline">n</span> <strong>3D points</strong> <span class="math-inline">P_i = (X_i, Y_i, Z_i)^\top</span> (known in some world/map frame) and their <strong>2D projections</strong> <span class="math-inline">q_i = (u_i, v_i)^\top</span> in a new image of a camera with known <span class="math-inline">K</span>, find the rotation <span class="math-inline">R \in SO(3)</span> and translation <span class="math-inline">t \in \mathbb{R}^3</span> with
+<div class="math-block">\lambda_i \begin{bmatrix}u_i\\v_i\\1\end{bmatrix} = K\,(R\,P_i + t)</div>
+(slide 15). The answer is the camera pose for that image. In VO, the 3D points come from triangulating earlier frames (Algorithm 3).</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in the PnP equation</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">P_i</span></td>
+<td>3D point <span class="math-inline">i</span> in the <strong>world</strong> (reference / map) frame</td>
+<td>3</td>
+</tr>
+<tr>
+<td><span class="math-inline">(u_i, v_i)</span></td>
+<td>where that point is seen in the image, in pixels</td>
+<td>2</td>
+</tr>
+<tr>
+<td><span class="math-inline">K</span></td>
+<td>camera intrinsic matrix (focal lengths <span class="math-inline">f_x, f_y</span>, principal point <span class="math-inline">c_x, c_y</span>)</td>
+<td>3×3</td>
+</tr>
+<tr>
+<td><span class="math-inline">R, t</span></td>
+<td>the unknown pose: <strong>world → camera</strong> (<span class="math-inline">x_{cam} = R P + t</span>)</td>
+<td>3×3, 3</td>
+</tr>
+<tr>
+<td><span class="math-inline">\lambda_i</span></td>
+<td>depth of the point in front of the camera (scale factor, <span class="math-inline">&gt; 0</span>)</td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><span class="math-inline">SO(3)</span></td>
+<td>the set of all 3×3 rotation matrices</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-term" id="term-p3p"><div class="callout-title"><a href="#term-p3p">P3P</a></div>
+<p>The minimal PnP solver: <strong>3 points</strong>. With <span class="math-inline">O</span> the centre of perspective and <span class="math-inline">P_1, P_2, P_3</span> the &quot;control points&quot;, the unknown distances <span class="math-inline">s_1, s_2, s_3</span> from <span class="math-inline">O</span> to the points satisfy the <strong>law of cosines</strong> for each pair (<span class="math-inline">s_2^2 + s_3^2 - 2s_2s_3\cos\alpha = a^2</span>, etc., where <span class="math-inline">\alpha</span> is the angle between the two viewing rays and <span class="math-inline">a</span> is the known 3D distance). This reduces to polynomial equations with <strong>up to 4 solutions</strong> for <span class="math-inline">R, t</span>. Pick the right one with a <strong>4th point</strong> or inside RANSAC. Once the depths are known it becomes a 3D-3D problem.</p>
+</div>
+<div class="callout callout-term" id="term-epnp"><div class="callout-title"><a href="#term-epnp">EPnP</a></div>
+<p>Efficient PnP for <span class="math-inline">n \ge 4</span> points (Lepetit et al. 2009): expresses every 3D point as a weighted sum of <strong>4 virtual control points</strong>, solves for those, and runs in <span class="math-inline">O(n)</span>. <code>flags=cv2.SOLVEPNP_EPNP</code>.</p>
+</div>
+<div class="callout callout-term" id="term-reprojection-error"><div class="callout-title"><a href="#term-reprojection-error">Reprojection error</a></div>
+<p>The pixel distance between where a feature <strong>was observed</strong> and where its 3D point <strong>projects</strong> with the current estimate: <span class="math-inline">\Vert p_i - \pi(K[R\,|\,t]X_i)\Vert</span>. PnP refinement, 2D-2D refinement and bundle adjustment all minimise the sum of its squares. In <code>solvePnPRansac</code>, <code>reprojectionError</code> is the inlier threshold in pixels.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/vo_reprojection.png" alt="Reprojection error: blue = observed, orange = projected with the current pose." loading="lazy"><figcaption>Reprojection error: blue = observed, orange = projected with the current pose.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-15.png" alt="Slide 15: PnP, P3P with the cosine law, EPnP." loading="lazy"><figcaption>Slide 15: PnP, P3P with the cosine law, EPnP. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-15">Week 9 · Visual Odometry And Vio · slide 15</a></figcaption></figure></p>
+<h3 id="where-is-the-camera-camera-centre-vs-t">Where is the camera? Camera centre vs t <a class="header-anchor" href="#where-is-the-camera-camera-centre-vs-t">#</a></h3>
+<div class="callout callout-term" id="term-camera-centre"><div class="callout-title"><a href="#term-camera-centre">Camera centre</a><span class="aliases">also: camera center, camera position</span></div>
+<p>For a world → camera pose <span class="math-inline">x_{cam} = R X_{world} + t</span> (what <code>solvePnP</code> returns), the camera's position <strong>in world coordinates</strong> is the point that maps to the camera origin: <span class="math-inline">0 = RC + t \Rightarrow</span> <strong><span class="math-inline">C = -R^\top t</span></strong>. The vector <span class="math-inline">t</span> is where the <strong>world origin</strong> appears in <strong>camera</strong> coordinates. The camera's orientation in the world is <span class="math-inline">R^\top</span>, and its viewing direction (camera z-axis) in world coordinates is the third column of <span class="math-inline">R^\top</span>.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/vo_camera_center.png" alt="Same pose, two viewpoints. t is the world origin seen from the camera; C is the camera seen from the world." loading="lazy"><figcaption>Same pose, two viewpoints. t is the world origin seen from the camera; C is the camera seen from the world.</figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: C from R and t</div>
+<p><span class="math-inline">R = I</span> (camera not rotated), <span class="math-inline">t = (0, 0, 5)</span>: the world origin is 5 m in front of the camera. Camera centre <span class="math-inline">C = -I\cdot(0,0,5) = (0, 0, -5)</span>: the camera sits 5 m <strong>behind</strong> the world origin.
+With a 90° turn about z, <span class="math-inline">R = \begin{bmatrix}0&amp;-1&amp;0\\1&amp;0&amp;0\\0&amp;0&amp;1\end{bmatrix}</span>, <span class="math-inline">t = (1, 0, 0)</span>: <span class="math-inline">C = -R^\top t = -(0, -1, 0) = (0, 1, 0)</span>, not <span class="math-inline">(1, 0, 0)</span>.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Four PnP mistakes that change the answer</div>
+<ol>
+<li>Reporting <strong>t</strong> when the question asks for the camera position: use <span class="math-inline">-R^\top t</span>.</li>
+<li>Forgetting a parameter: <code>reprojectionError</code> defaults to <strong>8.0 px</strong> and <code>iterationsCount</code> to 100. Pass every value the question gives.</li>
+<li>Reading the inlier <strong>count</strong> wrong: <code>inliers</code> is an (M, 1) array of <strong>indices</strong>. The count is <code>len(inliers)</code>, not the last number printed.</li>
+<li>Passing non-contiguous slices (<code>data[:, :3]</code>): wrap them in <code>np.ascontiguousarray</code>. Set <code>cv2.setRNGSeed</code> if a seed is given.</li>
+</ol>
+</div>
+<div class="recipe-link"><a href="code-10-visual-odometry-slam.html#r-pnp-camera-center"><span class="rl-kind">Code</span><span class="rl-title">3D-2D pose (PnP) with RANSAC + refinement, then the CAMERA CENTRE in world coordinates</span><code>pnp_camera_center.py</code><span class="rl-go">→</span></a></div>
+<h3 id="2d-2d-the-essential-matrix">2D-2D: the essential matrix <a class="header-anchor" href="#2d-2d-the-essential-matrix">#</a></h3>
+<div class="callout callout-term" id="term-essential-matrix"><div class="callout-title"><a href="#term-essential-matrix">Essential matrix</a><span class="aliases">also: E</span></div>
+<p>The 3×3 matrix relating <strong>normalised</strong> (calibrated) image coordinates of the same point in two views of one camera: <span class="math-inline">p_2^\top E\,p_1 = 0</span> (the epipolar constraint), with <span class="math-inline">E = [t]_\times R</span>. It encodes <strong>only the relative pose</strong> (R and the <strong>direction</strong> of t), with no intrinsics. It has 5 degrees of freedom (3 rotation + 2 translation direction, since overall scale is lost), so <strong>at least 5 point correspondences</strong> are needed (5-point algorithm, Nistér). The linear 8-point method stacks one row <span class="math-inline">[x_1x_2,\ y_1x_2,\ z_1x_2,\ x_1y_2,\ y_1y_2,\ z_1y_2,\ x_1z_2,\ y_1z_2,\ z_1z_2]</span> per match and solves <span class="math-inline">A\,e = 0</span> by SVD (slide 17). Decomposing E (again by SVD) gives <strong>4 possible (R, t)</strong>; the right one puts the points <strong>in front of both cameras</strong> (<a class="term" href="10-visual-odometry-slam.html#term-cheirality" data-term="cheirality">cheirality</a>).</p>
+</div>
+<div class="callout callout-term" id="term-skew-symmetric-matrix"><div class="callout-title"><a href="#term-skew-symmetric-matrix">Skew-symmetric matrix</a><span class="aliases">also: cross-product matrix, [t]x</span></div>
+<p><span class="math-inline">[t]_\times = \begin{bmatrix}0&amp;-t_z&amp;t_y\\t_z&amp;0&amp;-t_x\\-t_y&amp;t_x&amp;0\end{bmatrix}</span>, the matrix with <span class="math-inline">[t]_\times v = t \times v</span> for any <span class="math-inline">v</span>.</p>
+</div>
+<div class="callout callout-term" id="term-cheirality"><div class="callout-title"><a href="#term-cheirality">Cheirality</a></div>
+<p>The condition that reconstructed points lie <strong>in front of</strong> the cameras (positive depth). <code>cv2.recoverPose</code> tests all 4 decompositions of E and keeps the one with the most points in front of both cameras.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in the epipolar constraint (slide 17)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">p_1 = (x_1, y_1, z_1)^\top</span></td>
+<td>the point in image 1, homogeneous, <strong>normalised</strong> (<span class="math-inline">K^{-1}</span> applied)</td>
+</tr>
+<tr>
+<td><span class="math-inline">p_2</span></td>
+<td>the same point in image 2</td>
+</tr>
+<tr>
+<td><span class="math-inline">E</span></td>
+<td>essential matrix, <span class="math-inline">E = [t]_\times R</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">R, t</span></td>
+<td>rotation and translation from camera 1 to camera 2</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-16.png" alt="Slide 16: 2D-2D relative pose; the minimal case is 5 correspondences." loading="lazy"><figcaption>Slide 16: 2D-2D relative pose; the minimal case is 5 correspondences. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-16">Week 9 · Visual Odometry And Vio · slide 16</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-17.png" alt="Slide 17: the essential matrix, the epipolar constraint and the linear system solved by SVD." loading="lazy"><figcaption>Slide 17: the essential matrix, the epipolar constraint and the linear system solved by SVD. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-17">Week 9 · Visual Odometry And Vio · slide 17</a></figcaption></figure></p>
+<h3 id="the-scale-problem">The scale problem <a class="header-anchor" href="#the-scale-problem">#</a></h3>
+<div class="callout callout-term" id="term-scale-ambiguity"><div class="callout-title"><a href="#term-scale-ambiguity">Scale ambiguity</a><span class="aliases">also: up to scale, unknown scale</span></div>
+<p>From images of <strong>one</strong> moving camera you can recover rotation and the <strong>direction</strong> of translation, but <strong>not its length</strong>. Scaling the whole scene and the motion by any <span class="math-inline">s</span> gives identical images: <span class="math-inline">\text{project}(p) = \text{project}(s\cdot p)</span> (slide 28). <code>recoverPose</code> therefore returns <span class="math-inline">\Vert t\Vert = 1</span>, and triangulated depths share the same unknown factor. Monocular 2D-2D VO must get the scale from elsewhere: a known baseline (stereo), a known object size or distance, wheel odometry, GPS, or an <strong>IMU</strong> (slides 18, 26, 28).</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/vo_scale_ambiguity.png" alt="Identical images from a small close scene and a big far scene: the scale cannot be seen." loading="lazy"><figcaption>Identical images from a small close scene and a big far scene: the scale cannot be seen.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-18.png" alt="Slide 18: E and therefore t are only up to scale." loading="lazy"><figcaption>Slide 18: E and therefore t are only up to scale. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-18">Week 9 · Visual Odometry And Vio · slide 18</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: fixing the scale</div>
+<p><code>recoverPose</code> gives <span class="math-inline">t = (-0.995, 0.015, 0.08)</span> (unit length). Wheel odometry says the robot moved 0.50 m. Metric translation <span class="math-inline">= 0.50 \times t = (-0.498, 0.008, 0.04)</span> m, and every triangulated point is also multiplied by 0.50.</p>
+</div>
+<div class="callout callout-why"><div class="callout-title">Why does an IMU fix the scale? (slide 26 question)</div>
+<p>An accelerometer measures <strong>metric acceleration</strong> (m/s², and gravity, whose size is known). Integrating it over the short time between frames gives a metric displacement to compare with the scale-free visual translation. A single camera sees only angles.</p>
+</div>
+<div class="recipe-link"><a href="code-10-visual-odometry-slam.html#r-essential-recover-pose"><span class="rl-kind">Code</span><span class="rl-title">2D-2D relative pose (monocular VO step): essential matrix -&gt; R, t (UP TO SCALE) -&gt; triangulate</span><code>essential_recover_pose.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="the-three-vo-algorithms-slides-19-21">The three VO algorithms (slides 19–21) <a class="header-anchor" href="#the-three-vo-algorithms-slides-19-21">#</a></h2>
+<div class="callout callout-steps"><div class="callout-title">Algorithm 1: VO from 2D-to-2D correspondences (monocular)</div>
+<ol>
+<li>Capture new frame <span class="math-inline">I_k</span>.</li>
+<li>Extract and match features between <span class="math-inline">I_{k-1}</span> and <span class="math-inline">I_k</span>.</li>
+<li>Compute the essential matrix for the image pair.</li>
+<li>Decompose E into <span class="math-inline">R_k</span> and <span class="math-inline">t_k</span>, and form <span class="math-inline">T_k</span>.</li>
+<li>Compute the <strong>relative scale</strong> and rescale <span class="math-inline">t_k</span> accordingly.</li>
+<li>Concatenate: <span class="math-inline">C_k = C_{k-1} T_k</span>.</li>
+<li>Repeat from 1.</li>
+</ol>
+</div>
+<div class="callout callout-steps"><div class="callout-title">Algorithm 2: VO from 3D-to-3D correspondences (stereo)</div>
+<ol>
+<li>Capture two stereo pairs <span class="math-inline">I_{l,k-1}, I_{r,k-1}</span> and <span class="math-inline">I_{l,k}, I_{r,k}</span>.</li>
+<li>Extract and match features between <span class="math-inline">I_{l,k-1}</span> and <span class="math-inline">I_{l,k}</span>.</li>
+<li>Triangulate matched features for each stereo pair.</li>
+<li>Compute <span class="math-inline">T_k</span> from the 3D features <span class="math-inline">X_{k-1}</span> and <span class="math-inline">X_k</span> (registration).</li>
+<li>Concatenate: <span class="math-inline">C_k = C_{k-1}T_k</span>.</li>
+<li>Repeat from 1.</li>
+</ol>
+</div>
+<div class="callout callout-steps"><div class="callout-title">Algorithm 3: VO from 3D-to-2D correspondences (the Week 9 exercise)</div>
+<ol>
+<li><strong>Once:</strong> capture <span class="math-inline">I_{k-2}, I_{k-1}</span>, extract and match features, triangulate them.</li>
+<li><strong>Each iteration:</strong> capture <span class="math-inline">I_k</span> → extract features and match/track with <span class="math-inline">I_{k-1}</span> → compute the camera pose by <strong>PnP</strong> from the 3D-to-2D matches → triangulate all new matches between <span class="math-inline">I_k</span> and <span class="math-inline">I_{k-1}</span> → iterate.</li>
+</ol>
+<p>In the exercise, tracking is <code>cv2.calcOpticalFlowPyrLK</code> (keep <code>status == 1</code> points and drop the same rows from the 3D array), the pose is <code>cv2.solvePnPRansac</code>, and the camera position is <code>-R.T @ tvec</code>.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-19.png" alt="Slide 19: 3D-3D." loading="lazy"><figcaption>Slide 19: 3D-3D. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-19">Week 9 · Visual Odometry And Vio · slide 19</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-20.png" alt="Slide 20: 3D-2D." loading="lazy"><figcaption>Slide 20: 3D-2D. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-20">Week 9 · Visual Odometry And Vio · slide 20</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-21.png" alt="Slide 21: 2D-2D." loading="lazy"><figcaption>Slide 21: 2D-2D. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-21">Week 9 · Visual Odometry And Vio · slide 21</a></figcaption></figure></p>
+<div class="callout callout-why"><div class="callout-title">Slide 22/23 questions: why are 2D-2D and 3D-2D better than 3D-3D?</div>
+<ul>
+<li><strong>3D-3D minimises error in 3D</strong>, but triangulated 3D points are very uncertain in <strong>depth</strong> (the error grows with distance², because disparity becomes tiny far away). Those noisy depths go straight into the fit.</li>
+<li><strong>3D-2D and 2D-2D minimise reprojection error in the image</strong>, where the measurements actually were made and where the noise is small and well behaved. This is also what the lecture's Algorithm 3 does.</li>
+<li><strong>Why is stereo VO better even with 2D-2D?</strong> Stereo gives <strong>metric scale</strong> every frame (known baseline), so there is no scale drift and no relative-scale estimation step.</li>
+<li><strong>Improving VO:</strong> more and better-spread features, windowed bundle adjustment, keyframes, extra sensors (IMU, GPS, wheel odometry, compass, laser).</li>
+</ul>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-22.png" alt="Slide 22." loading="lazy"><figcaption>Slide 22. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-22">Week 9 · Visual Odometry And Vio · slide 22</a></figcaption></figure></p>
+<hr />
+<h2 id="drift-what-happens-over-time">Drift: what happens over time <a class="header-anchor" href="#drift-what-happens-over-time">#</a></h2>
+<div class="callout callout-term" id="term-drift"><div class="callout-title"><a href="#term-drift">Drift</a></div>
+<p>The growing error of a trajectory obtained by <strong>chaining</strong> relative motions: <span class="math-inline">C_n = T_n T_{n-1}\cdots T_1 C_0</span> (slide 24). Every <span class="math-inline">T_k</span> carries a small error, and those errors (especially in rotation) compound, so the estimated position wanders further from the truth the longer you travel. Fixes: windowed bundle adjustment (local), loop closure (global), other sensors.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/vo_drift_loop.png" alt="VO alone drifts; a loop closure in SLAM pulls the trajectory back." loading="lazy"><figcaption>VO alone drifts; a loop closure in SLAM pulls the trajectory back.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-24.png" alt="Slide 24: concatenating transformations; the fix is bundle adjustment over the last m poses." loading="lazy"><figcaption>Slide 24: concatenating transformations; the fix is bundle adjustment over the last m poses. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-24">Week 9 · Visual Odometry And Vio · slide 24</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: chaining (slide 24&#x27;s $C_n = T_n\cdots T_1 C_0$)</div>
+<p>Two moves, each &quot;1 m forward along x, no rotation&quot;: <span class="math-inline">T = \begin{bmatrix}I &amp; (1,0,0)\\0&amp;1\end{bmatrix}</span>. <span class="math-inline">C_2 = C_0 T_1 T_2</span> puts the camera at <span class="math-inline">(2, 0, 0)</span>. If the first move also rotated 90° about z, the second &quot;1 m forward&quot; would go along the <strong>new</strong> forward direction, so the camera ends up at <span class="math-inline">(1, 1, 0)</span>, not <span class="math-inline">(2, 0, 0)</span>. Order matters.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Which way round does T go?</div>
+<p><code>recoverPose</code>/<code>solvePnP</code> give the transform that maps points <strong>from frame k−1 into frame k</strong>. The <strong>pose</strong> of camera k in frame k−1 is its <strong>inverse</strong>. Chain poses (not point transforms) with <span class="math-inline">C_k = C_{k-1}T_k</span>. If the trajectory comes out moving backwards or spiralling, you chained the wrong one.</p>
+</div>
+<div class="callout callout-term" id="term-pose-uncertainty-propagation"><div class="callout-title"><a href="#term-pose-uncertainty-propagation">Pose uncertainty propagation</a><span class="aliases">also: covariance propagation</span></div>
+<p>Slide 40: <span class="math-inline">C_k = f(C_{k-1}, T_k)</span>, so its covariance is <span class="math-inline">\Sigma_k = J\begin{bmatrix}\Sigma_{k-1}&amp;0\\0&amp;\Sigma_{k,k-1}\end{bmatrix}J^\top = J_{C}\Sigma_{k-1}J_C^\top + J_T\Sigma_{k,k-1}J_T^\top</span>, where <span class="math-inline">J_C, J_T</span> are the <a class="term" href="08-state-estimation.html#term-jacobian" data-term="jacobian">Jacobians</a> of <span class="math-inline">f</span> with respect to the previous pose and the new transform. <strong>Camera-pose uncertainty always increases when concatenating transformations</strong>, so keep each transform's uncertainty small.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/vo_cov_growth.png" alt="Uncertainty grows with every chained transform." loading="lazy"><figcaption>Uncertainty grows with every chained transform.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-40.png" alt="Slide 40 (Week 10)." loading="lazy"><figcaption>Slide 40 (Week 10). — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-40">Week 10 · Visual Slam And Optimization · slide 40</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-10-visual-odometry-slam.html#r-vo-accumulate"><span class="rl-kind">Code</span><span class="rl-title">chain relative motions into a trajectory (C_k = C_{k-1} T_k), and get positions / final pose</span><code>vo_accumulate.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="bundle-adjustment">Bundle adjustment <a class="header-anchor" href="#bundle-adjustment">#</a></h2>
+<div class="callout callout-term" id="term-bundle-adjustment"><div class="callout-title"><a href="#term-bundle-adjustment">Bundle adjustment</a><span class="aliases">also: BA</span></div>
+<p><strong>Nonlinear least squares</strong> over camera poses <strong>and</strong> 3D points together: find the poses (extrinsics) and point positions that minimise the total <strong>reprojection error</strong> of all observations (Week 10 slide 36):
+<div class="math-block">\arg\min_{w,\,\theta}\ \sum_{f=1}^{F}\sum_{n=1}^{N} \big\Vert x^f_n - \pi(w_n;\ \theta^f)\big\Vert_2^2</div>
+&quot;Bundles&quot; are the bundles of light rays from each 3D point to the cameras. It is solved with <strong>Levenberg-Marquardt</strong>, needs a <strong>good initial guess</strong> (otherwise a <a class="term" href="06-point-cloud-registration.html#term-local-minimum" data-term="local minimum">local minimum</a>), needs the Jacobian of the projection, and exploits the <strong>sparsity</strong> of the problem (&quot;sparse bundle adjustment&quot;). It is the backbone of all SLAM back-ends (slide 39).</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in bundle adjustment (slide 36)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">x^f_n</span></td>
+<td>the observed 2D position of point <span class="math-inline">n</span> in frame <span class="math-inline">f</span> (pixels)</td>
+</tr>
+<tr>
+<td><span class="math-inline">w_n</span></td>
+<td>3D position of point <span class="math-inline">n</span> (unknown, optimised)</td>
+</tr>
+<tr>
+<td><span class="math-inline">\theta^f</span></td>
+<td>extrinsics (pose) of frame <span class="math-inline">f</span> (unknown, optimised)</td>
+</tr>
+<tr>
+<td><span class="math-inline">\pi</span></td>
+<td>projection function (applies pose and K, divides by depth)</td>
+</tr>
+<tr>
+<td><span class="math-inline">F, N</span></td>
+<td>number of frames, number of points</td>
+</tr>
+<tr>
+<td><span class="math-inline">\rho</span> (slide 37)</td>
+<td>visibility: 1 if point <span class="math-inline">n</span> is seen in frame <span class="math-inline">f</span>, else 0</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-term" id="term-windowed-bundle-adjustment"><div class="callout-title"><a href="#term-windowed-bundle-adjustment">Windowed bundle adjustment</a><span class="aliases">also: local bundle adjustment, windowed BA</span></div>
+<p>Bundle adjustment over only the <strong>last m frames</strong> (a sliding window) and the points they see (Week 9 slide 25, Week 10 slide 9). It is like pose optimisation but <strong>also optimises the 3D points</strong>. It reduces drift cheaply enough to run online. It still needs a good initialisation (the VO estimate) and uses Levenberg-Marquardt.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-36.png" alt="Slide 36 (Week 10): bundle adjustment." loading="lazy"><figcaption>Slide 36 (Week 10): bundle adjustment. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-36">Week 10 · Visual Slam And Optimization · slide 36</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-25.png" alt="Slide 25 (Week 9): windowed BA over the last m poses." loading="lazy"><figcaption>Slide 25 (Week 9): windowed BA over the last m poses. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-25">Week 9 · Visual Odometry And Vio · slide 25</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-37.png" alt="Slide 37: linearising the projection around the current estimate." loading="lazy"><figcaption>Slide 37: linearising the projection around the current estimate. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-37">Week 10 · Visual Slam And Optimization · slide 37</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-38.png" alt="Slide 38: the Jacobian of the projection, with the orientation as axis-angle via Rodrigues." loading="lazy"><figcaption>Slide 38: the Jacobian of the projection, with the orientation as axis-angle via Rodrigues. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-38">Week 10 · Visual Slam And Optimization · slide 38</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-39.png" alt="Slide 39: comments, sparsity of A and b → sparse BA." loading="lazy"><figcaption>Slide 39: comments, sparsity of A and b → sparse BA. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-39">Week 10 · Visual Slam And Optimization · slide 39</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-sparse-bundle-adjustment"><div class="callout-title"><a href="#term-sparse-bundle-adjustment">Sparse bundle adjustment</a><span class="aliases">also: sparsity, sparse Jacobian</span></div>
+<p>Each residual <span class="math-inline">x^f_n - \pi(w_n; \theta^f)</span> is <strong>one observation</strong>: point <span class="math-inline">n</span> seen by camera <span class="math-inline">f</span>. It depends <strong>only on that camera's pose <span class="math-inline">\theta^f</span> and that point's position <span class="math-inline">w_n</span></strong>. Its derivatives with respect to <strong>every other</strong> pose and <strong>every other</strong> point are <strong>zero</strong>. So each row (pair of rows: u and v) of the Jacobian has non-zero entries in just <strong>one 6-column pose block and one 3-column point block</strong>: the Jacobian (and <span class="math-inline">A = J^\top J</span> in the normal equations <span class="math-inline">AX = b</span>, slide 39) is mostly zeros. Solvers exploit that block structure (e.g. by eliminating the points first: the Schur complement) instead of treating it as a dense matrix. That is <strong>sparse bundle adjustment</strong>. It is about <strong>which</strong> derivatives are zero, not about updating one camera at a time.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ba_sparsity.png" alt="The Jacobian of a small bundle adjustment: each observation row touches one camera block and one point block; everything else is zero." loading="lazy"><figcaption>The Jacobian of a small bundle adjustment: each observation row touches one camera block and one point block; everything else is zero.</figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: how sparse?</div>
+<p>3 cameras, 4 points, every point seen by every camera: 12 observations × 2 rows = <strong>24 rows</strong>; unknowns <span class="math-inline">3\cdot6 + 4\cdot3 = </span> <strong>30 columns</strong> → 720 entries. Each row has only <span class="math-inline">6 + 3 = 9</span> non-zeros → <span class="math-inline">24\cdot9 = 216</span> non-zero (30%). With 100 cameras and 10,000 points the non-zero fraction falls below 0.1%.</p>
+</div>
+<hr />
+<h2 id="visual-inertial-odometry-vio">Visual-inertial odometry (VIO) <a class="header-anchor" href="#visual-inertial-odometry-vio">#</a></h2>
+<div class="callout callout-term" id="term-visual-inertial-odometry"><div class="callout-title"><a href="#term-visual-inertial-odometry">Visual-inertial odometry</a><span class="aliases">also: VIO, VINS</span></div>
+<p>Estimating the state (<strong>pose and velocity</strong>) of an agent using only one or more cameras plus one or more <strong>IMUs</strong> attached to it (Scaramuzza &amp; Zhang 2019, slide 27). Cameras are <strong>slow and information-rich</strong>; IMUs are <strong>fast but noisy</strong>; together they complement each other. The IMU makes <strong>metric scale and gravity direction observable</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-imu"><div class="callout-title"><a href="#term-imu">IMU</a><span class="aliases">also: inertial measurement unit, accelerometer, gyroscope</span></div>
+<p>A sensor with an <strong>accelerometer</strong> (measures linear acceleration including gravity, m/s²) and a <strong>gyroscope</strong> (measures angular velocity, rad/s), typically at 100–1000 Hz. Integrating it gives motion over short times but drifts quickly because of noise and <strong>biases</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-imu-bias"><div class="callout-title"><a href="#term-imu-bias">IMU bias</a><span class="aliases">also: bias</span></div>
+<p>A slowly changing offset in IMU readings (accelerometer bias <span class="math-inline">b_a</span>, gyroscope bias <span class="math-inline">b_g</span>). VIO estimates the biases as part of the state, because integrating even a tiny constant error gives position errors that grow with time².</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">The VIO Kalman state (slide 28)</div>
+<p><span class="math-inline">X_i = [T^i_{w1},\ v^i_{w1},\ b^i_a,\ b^i_g]</span> for frames <span class="math-inline">i = 1..N</span>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">T_{w1}</span></td>
+<td>6-DoF pose of the IMU in the world frame</td>
+</tr>
+<tr>
+<td><span class="math-inline">v_{w1}</span></td>
+<td>velocity of the IMU in the world frame</td>
+</tr>
+<tr>
+<td><span class="math-inline">b_a</span></td>
+<td>accelerometer bias</td>
+</tr>
+<tr>
+<td><span class="math-inline">b_g</span></td>
+<td>gyroscope bias</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-term" id="term-loosely-coupled"><div class="callout-title"><a href="#term-loosely-coupled">Loosely coupled</a><span class="aliases">also: loose coupling</span></div>
+<p>VIO where the camera pipeline first produces its own <strong>pose estimate</strong> (a full VO output), and a filter then fuses that pose with the IMU (slide 27, lower diagram). Simpler and modular, but loses information (the visual uncertainty is summarised in one pose).</p>
+</div>
+<div class="callout callout-term" id="term-tightly-coupled"><div class="callout-title"><a href="#term-tightly-coupled">Tightly coupled</a><span class="aliases">also: tight coupling</span></div>
+<p>VIO where raw <strong>visual feature measurements</strong> and IMU measurements go <strong>into one estimator together</strong> (slide 27, upper diagram). More accurate and robust, more complex.</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">VIO examples as labelled on slide 29</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Coupling (as the slide says)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MSCKF (Multi-State Constraint Kalman Filter)</td>
+<td>tightly</td>
+</tr>
+<tr>
+<td>OKVIS (Open Keyframe-based Visual-Inertial SLAM)</td>
+<td>tightly</td>
+</tr>
+<tr>
+<td>ROVIO (Robust VIO, EKF-based)</td>
+<td>tightly</td>
+</tr>
+<tr>
+<td>VINS-Mono</td>
+<td>loosely</td>
+</tr>
+<tr>
+<td>SVO + MSF</td>
+<td>loosely</td>
+</tr>
+</tbody>
+</table></div>
+<p>(In the research literature VINS-Mono is usually called tightly coupled; for this course, answer as the slide says.)</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-26.png" alt="Slide 26: other sensors; why does an IMU give absolute scale?" loading="lazy"><figcaption>Slide 26: other sensors; why does an IMU give absolute scale? — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-26">Week 9 · Visual Odometry And Vio · slide 26</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-27.png" alt="Slide 27: VIO definition, loosely vs tightly coupled." loading="lazy"><figcaption>Slide 27: VIO definition, loosely vs tightly coupled. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-27">Week 9 · Visual Odometry And Vio · slide 27</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-28.png" alt="Slide 28: the VIO state; project(p) = project(s·p) for a single camera." loading="lazy"><figcaption>Slide 28: the VIO state; project(p) = project(s·p) for a single camera. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-28">Week 9 · Visual Odometry And Vio · slide 28</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w09-visual-odometry-and-vio/p-29.png" alt="Slide 29." loading="lazy"><figcaption>Slide 29. — <a class="slide-ref" href="slides-w09-visual-odometry-and-vio.html#p-29">Week 9 · Visual Odometry And Vio · slide 29</a></figcaption></figure></p>
+<hr />
+<h2 id="slam">SLAM <a class="header-anchor" href="#slam">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-10.png" alt="Slides 10–11 (Week 10): formal definitions, VO / SfM / BA / VSLAM." loading="lazy"><figcaption>Slides 10–11 (Week 10): formal definitions, VO / SfM / BA / VSLAM. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-10">Week 10 · Visual Slam And Optimization · slide 10</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-slam"><div class="callout-title"><a href="#term-slam">SLAM</a><span class="aliases">also: simultaneous localization and mapping</span></div>
+<p>Building a <strong>map</strong> of an unknown environment while <strong>localising</strong> in it at the same time. Each depends on the other: you need the map to localise and your pose to place map points. Visual SLAM does this with cameras and corrects drift with <strong>loop closures</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-loop-closure"><div class="callout-title"><a href="#term-loop-closure">Loop closure</a></div>
+<p>Recognising that the robot has returned to a <strong>previously seen place</strong> (e.g. with bag of words). This adds a constraint between <strong>non-successive</strong> poses (slide 16), which lets the optimiser remove the drift accumulated around the loop.</p>
+</div>
+<div class="callout callout-term" id="term-bayes-network"><div class="callout-title"><a href="#term-bayes-network">Bayes network</a><span class="aliases">also: pose-landmark graph</span></div>
+<p>SLAM drawn as a graph of random variables (slide 14): robot poses <span class="math-inline">x_t</span>, controls / movements <span class="math-inline">u_t</span>, map landmarks <span class="math-inline">m = \{m_1, m_2, \ldots\}</span> and observations <span class="math-inline">z_t</span>. Arrows show causal relationships (the pose and the landmark cause the observation; the previous pose and the control cause the next pose).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-14.png" alt="Slide 14: the pose-landmark Bayes network." loading="lazy"><figcaption>Slide 14: the pose-landmark Bayes network. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-14">Week 10 · Visual Slam And Optimization · slide 14</a></figcaption></figure></p>
+<h3 id="graph-based-slam">Graph-based SLAM <a class="header-anchor" href="#graph-based-slam">#</a></h3>
+<div class="callout callout-term" id="term-graph-based-slam"><div class="callout-title"><a href="#term-graph-based-slam">Graph-based SLAM</a><span class="aliases">also: graph SLAM, pose graph, pose graph optimization</span></div>
+<p>Represent the problem as a graph: <strong>nodes</strong> are robot poses (and landmark locations); <strong>edges</strong> are constraints from <strong>odometry measurements</strong> and <strong>landmark observations</strong> (slide 15). Then find the node configuration that <strong>minimises the error introduced by the constraints</strong>. Intuition (slide 16): each constraint is a soft elastic <strong>spring</strong>; minimise the total spring energy.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">The error of one observation edge (slide 17, 2D sensor)</div>
+<div class="math-block">\hat z_{ij}(x_i, x_j) = R_i^\top(x_j - t_i), \qquad e_{ij} = \hat z_{ij} - z_{ij} = R_i^\top(x_j - t_i) - z_{ij}</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">x_i</span></td>
+<td>robot pose <span class="math-inline">i</span> (with rotation <span class="math-inline">R_i</span> and translation <span class="math-inline">t_i</span>)</td>
+</tr>
+<tr>
+<td><span class="math-inline">x_j</span></td>
+<td>landmark <span class="math-inline">j</span> position (world frame)</td>
+</tr>
+<tr>
+<td><span class="math-inline">\hat z_{ij}</span></td>
+<td><strong>expected</strong> observation: where landmark <span class="math-inline">j</span> should appear in robot <span class="math-inline">i</span>'s own frame</td>
+</tr>
+<tr>
+<td><span class="math-inline">z_{ij}</span></td>
+<td>the <strong>actual</strong> observation</td>
+</tr>
+<tr>
+<td><span class="math-inline">e_{ij}</span></td>
+<td>error of that edge; the optimiser minimises <span class="math-inline">\sum e_{ij}^\top \Omega_{ij} e_{ij}</span> (<span class="math-inline">\Omega</span> = information = inverse covariance, i.e. the weight)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-15.png" alt="Slide 15: graph-based SLAM." loading="lazy"><figcaption>Slide 15: graph-based SLAM. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-15">Week 10 · Visual Slam And Optimization · slide 15</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-16.png" alt="Slide 16: constraints as springs." loading="lazy"><figcaption>Slide 16: constraints as springs. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-16">Week 10 · Visual Slam And Optimization · slide 16</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-17.png" alt="Slide 17: the error of an observation." loading="lazy"><figcaption>Slide 17: the error of an observation. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-17">Week 10 · Visual Slam And Optimization · slide 17</a></figcaption></figure></p>
+<h3 id="1d-linear-slam-slides-18-25">1D linear SLAM (slides 18–25) <a class="header-anchor" href="#1d-linear-slam-slides-18-25">#</a></h3>
+<p>Everything on a line. Robot poses <span class="math-inline">X_0, X_1, X_2</span>; one landmark <span class="math-inline">L_0</span>. Unknowns <span class="math-inline">x = [X_0, X_1, X_2, L_0]^\top</span>. Every measurement is one <strong>linear</strong> equation, i.e. one row of <span class="math-inline">Ax = b</span>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Equation</th>
+<th>Row of A</th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>anchor: &quot;X0 = −3&quot;</td>
+<td><span class="math-inline">X_0 = -3</span></td>
+<td><code>[1, 0, 0, 0]</code></td>
+<td>−3</td>
+</tr>
+<tr>
+<td>odometry: &quot;moved 5&quot;</td>
+<td><span class="math-inline">X_1 - X_0 = 5</span></td>
+<td><code>[-1, 1, 0, 0]</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>odometry: &quot;moved 3&quot;</td>
+<td><span class="math-inline">X_2 - X_1 = 3</span></td>
+<td><code>[0, -1, 1, 0]</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>&quot;X0 sees L0 at distance 10&quot;</td>
+<td><span class="math-inline">X_0 - L_0 = -10</span></td>
+<td><code>[1, 0, 0, -1]</code></td>
+<td>−10</td>
+</tr>
+<tr>
+<td>&quot;X1 sees L0 at distance 5&quot;</td>
+<td><span class="math-inline">X_1 - L_0 = -5</span></td>
+<td><code>[0, 1, 0, -1]</code></td>
+<td>−5</td>
+</tr>
+<tr>
+<td>&quot;X2 sees L0 at distance d&quot;</td>
+<td><span class="math-inline">X_2 - L_0 = -d</span></td>
+<td><code>[0, 0, 1, -1]</code></td>
+<td>−d</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in the 1D SLAM solution</div>
+<div class="math-block">x = (A^\top A)^{-1}A^\top b \qquad\text{or weighted:}\qquad x = (A^\top W A)^{-1}A^\top W b</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">A</span></td>
+<td>one row per measurement, one column per unknown; entries are the coefficients</td>
+<td>m×n</td>
+</tr>
+<tr>
+<td><span class="math-inline">x</span></td>
+<td>unknown positions (poses and landmarks)</td>
+<td>n</td>
+</tr>
+<tr>
+<td><span class="math-inline">b</span></td>
+<td>measured values</td>
+<td>m</td>
+</tr>
+<tr>
+<td><span class="math-inline">W</span></td>
+<td>diagonal weights, <strong>weight = 1/variance</strong> of each measurement (more trusted → bigger)</td>
+<td>m×m</td>
+</tr>
+<tr>
+<td><span class="math-inline">(A^\top A)^{-1}A^\top</span></td>
+<td>the pseudo-inverse: least-squares solution when <span class="math-inline">A</span> is not square</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>What changes</th>
+<th>Result <span class="math-inline">[X_0, X_1, X_2, L_0]</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 (slides 18–19)</td>
+<td>only anchor + odometry: 3 equations, 3 unknowns, <span class="math-inline">x = A^{-1}b</span></td>
+<td><span class="math-inline">[-3, 2, 5]</span></td>
+</tr>
+<tr>
+<td>2 (slides 20–21)</td>
+<td>add 3 landmark observations, consistent (<span class="math-inline">d = 2</span>): overdetermined, all satisfied</td>
+<td><span class="math-inline">[-3, 2, 5, 7]</span></td>
+</tr>
+<tr>
+<td>3 (slides 22–23)</td>
+<td>X2 sees L0 at <strong>1 (wrong)</strong>: no exact solution; least squares spreads the error</td>
+<td><span class="math-inline">[-3, 2.125, 5.5, 6.875]</span></td>
+</tr>
+<tr>
+<td>4 (slides 24–25)</td>
+<td>same as 3, with weight <strong>5</strong> on the last measurement</td>
+<td><span class="math-inline">[-3, 2.18, 5.71, 6.82]</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/slam_1d_springs.png" alt="Every measurement is a spring; least squares finds the lowest total energy." loading="lazy"><figcaption>Every measurement is a spring; least squares finds the lowest total energy.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-21.png" alt="Slide 21: case 2, the consistent overdetermined problem." loading="lazy"><figcaption>Slide 21: case 2, the consistent overdetermined problem. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-21">Week 10 · Visual Slam And Optimization · slide 21</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-23.png" alt="Slide 23: case 3, an inconsistent measurement handled by least squares." loading="lazy"><figcaption>Slide 23: case 3, an inconsistent measurement handled by least squares. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-23">Week 10 · Visual Slam And Optimization · slide 23</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-25.png" alt="Slide 25: case 4, weighted. Note the W matrix: the 5 is a WEIGHT." loading="lazy"><figcaption>Slide 25: case 4, weighted. Note the W matrix: the 5 is a WEIGHT. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-25">Week 10 · Visual Slam And Optimization · slide 25</a></figcaption></figure></p>
+<div class="callout callout-trap"><div class="callout-title">&quot;Variance 5&quot; on slide 25 is used as a weight of 5</div>
+<p>Slide 25 says &quot;X₂ variance is 5&quot;, but its W matrix has <strong>5</strong> on the diagonal and its answer <span class="math-inline">[-3, 2.18, 5.71, 6.82]</span> only comes out with <strong>weight</strong> 5. Weight = 1/variance, so if a question genuinely says &quot;variance 5&quot;, use weight <span class="math-inline">1/5</span>, which gives <span class="math-inline">[-3, 2.05, 5.2, 6.95]</span>. Read carefully which one is meant, and check against the options.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example by hand: least squares with one conflict</div>
+<p>Unknown <span class="math-inline">X_1</span> (with <span class="math-inline">X_0 = 0</span> fixed). Odometry says <span class="math-inline">X_1 = 4</span>; a landmark at known position 10 is seen at distance 5, so <span class="math-inline">X_1 = 5</span>. Rows: <span class="math-inline">[1]X_1 = 4</span> and <span class="math-inline">[1]X_1 = 5</span>. <span class="math-inline">A^\top A = 2</span>, <span class="math-inline">A^\top b = 9</span>, so <span class="math-inline">X_1 = 4.5</span>: split evenly. With weight 3 on the landmark: <span class="math-inline">(1\cdot4 + 3\cdot5)/(1+3) = 4.75</span>, pulled toward the trusted measurement.</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">A loop closure is just one more row, and it is supposed to disagree</div>
+<p>A loop edge &quot;<span class="math-inline">X_k - X_0 = m</span>&quot; is a relative measurement like odometry: row with <span class="math-inline">-1</span> under <span class="math-inline">X_0</span>, <span class="math-inline">+1</span> under <span class="math-inline">X_k</span>, value <span class="math-inline">m</span>. If the odometry steps add up to something other than <span class="math-inline">m</span>, the equations <strong>do not fit together; that is the point</strong>. Drift made the chain wrong, and least squares finds the compromise. Nothing is wrong with the question.</p>
+<p><strong>Shortcut for one loop with equal weights:</strong> the discrepancy <span class="math-inline">D</span> = (sum of odometry) − (loop measurement) is shared <strong>equally by every edge in the loop</strong>. With <span class="math-inline">n</span> edges (odometry edges + the loop edge), each absorbs <span class="math-inline">D/n</span>: every odometry step shrinks by <span class="math-inline">D/n</span> and the loop residual is <span class="math-inline">+D/n</span>. With unequal weights, the more trusted edges absorb less.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: spreading a loop-closure discrepancy</div>
+<p>Anchor <span class="math-inline">X_0 = 0</span>. Odometry: <span class="math-inline">X_1 - X_0 = 4</span>, <span class="math-inline">X_2 - X_1 = 4</span>, <span class="math-inline">X_3 - X_2 = 4</span>. Loop closure: <span class="math-inline">X_3 - X_0 = 9</span>. Equal weights.</p>
+<ol>
+<li>Chaining the odometry gives <span class="math-inline">X_3 = 12</span>, but the loop says 9: discrepancy <span class="math-inline">D = 12 - 9 = 3</span>.</li>
+<li>The loop has <span class="math-inline">n = 4</span> edges (3 odometry + 1 loop), so each absorbs <span class="math-inline">3/4 = 0.75</span>.</li>
+<li>Each step becomes <span class="math-inline">4 - 0.75 = 3.25</span>: <span class="math-inline">X_1 = 3.25</span>, <span class="math-inline">X_2 = 6.5</span>, <span class="math-inline">X_3 = 9.75</span>.</li>
+<li>Check the residuals (<span class="math-inline">Ax - b</span>): odometry <span class="math-inline">-0.75, -0.75, -0.75</span>; loop <span class="math-inline">9.75 - 9 = +0.75</span>. All equal in size ✔.</li>
+</ol>
+<p>Wrong answers you could fall for: keep the odometry exact and put all the error on the loop (<span class="math-inline">X_3 = 12</span>); or treat the loop as exact and squeeze only the odometry (<span class="math-inline">X_3 = 9</span>). In the recipe below, add the loop as <code>({&quot;X0&quot;: -1, &quot;X3&quot;: 1}, 9, 1.0)</code>.</p>
+</div>
+<div class="callout callout-term" id="term-gauge-freedom"><div class="callout-title"><a href="#term-gauge-freedom">Gauge freedom</a><span class="aliases">also: anchor, gauge</span></div>
+<p>If all constraints are <strong>relative</strong> (differences like <span class="math-inline">X_j - X_i</span>), adding the same constant to every position changes nothing, so the solution is not unique and <span class="math-inline">A^\top A</span> is singular. A loop closure adds another relative constraint: it fixes relative drift <strong>but not</strong> the global position. You need an <strong>anchor</strong> (e.g. <span class="math-inline">X_0 = -3</span>, the first row above) to fix it.</p>
+</div>
+<div class="recipe-link"><a href="code-10-visual-odometry-slam.html#r-slam-1d"><span class="rl-kind">Code</span><span class="rl-title">1D linear (graph) SLAM by weighted least squares, exactly like Week 10 slides 18-25</span><code>slam_1d.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="nonlinear-least-squares-gauss-newton-gradient-descent-levenberg-marquardt">Nonlinear least squares: Gauss-Newton, gradient descent, Levenberg-Marquardt <a class="header-anchor" href="#nonlinear-least-squares-gauss-newton-gradient-descent-levenberg-marquardt">#</a></h2>
+<p>Real SLAM and BA problems are <strong>nonlinear</strong> (rotations, projection), so they are solved iteratively from an initial guess (slides 26–35).</p>
+<div class="callout callout-vars"><div class="callout-title">The problem (slide 26)</div>
+<p>Measurement model <span class="math-inline">X = h(\theta)</span> with <span class="math-inline">h: \mathbb{R}^m \to \mathbb{R}^n</span>; <span class="math-inline">X</span> = measurement vector, <span class="math-inline">\theta</span> = parameter vector. Residual <span class="math-inline">f(\theta) = h(\theta) - X</span>. Minimise <span class="math-inline">\Vert f(\theta)\Vert^2</span> over all <span class="math-inline">\theta</span>. <span class="math-inline">J = \partial f/\partial\theta</span> is the <a class="term" href="08-state-estimation.html#term-jacobian" data-term="jacobian">Jacobian</a> (n×m).</p>
+</div>
+<div class="callout callout-term" id="term-gauss-newton"><div class="callout-title"><a href="#term-gauss-newton">Gauss-Newton</a><span class="aliases">also: GN</span></div>
+<p>Repeatedly <strong>linearise</strong> the residual at the current estimate, <span class="math-inline">f(\theta_i + \Delta) \approx f(\theta_i) + J\Delta</span>, and solve the resulting <strong>linear</strong> least-squares problem for the step:
+<div class="math-block">J^\top J\,\Delta = -J^\top f \qquad \theta_{i+1} = \theta_i + \Delta</div>
+(slide 27). <span class="math-inline">J^\top J</span> is an <strong>approximation of the <a class="term" href="02-edges-features-flow.html#term-hessian" data-term="hessian">Hessian</a></strong> (second derivatives) of the cost <span class="math-inline">\tfrac12\Vert f\Vert^2</span>, built from first derivatives only; that is what makes it Newton-like without computing second derivatives. <strong>Fast (quadratic) convergence near the minimum</strong>, but it can <strong>overshoot</strong> or diverge when the linearisation is poor, i.e. far from the minimum (slide 29 &quot;failure&quot;).</p>
+</div>
+<div class="callout callout-term" id="term-gradient-descent"><div class="callout-title"><a href="#term-gradient-descent">Gradient descent</a><span class="aliases">also: steepest descent</span></div>
+<p>Step in the direction of <strong>fastest descent</strong> of the cost: <span class="math-inline">\lambda\Delta = -g_\theta = -J^\top f</span> (slide 30). It always goes downhill, but <strong>converges slowly</strong> (zig-zags in narrow valleys), and needs a 1D line search in <span class="math-inline">\lambda</span> for the step length.</p>
+</div>
+<div class="callout callout-term" id="term-levenberg-marquardt"><div class="callout-title"><a href="#term-levenberg-marquardt">Levenberg-Marquardt</a><span class="aliases">also: LM, Levenberg-Marquadt, damping</span></div>
+<p>A <strong>mixture of Gauss-Newton and gradient descent</strong> controlled by a damping parameter <span class="math-inline">\lambda</span>: <span class="math-inline">(J^\top J + \lambda I)\Delta = -J^\top f</span> (or <span class="math-inline">\lambda\,\mathrm{diag}(J^\top J)</span>). It acts like <strong>Gauss-Newton close to the minimum</strong> (small <span class="math-inline">\lambda</span>, quadratic region) and like <strong>gradient descent when improvement is difficult</strong> (large <span class="math-inline">\lambda</span>). <span class="math-inline">\lambda</span> controls both the GN/GD mix and the step length (slide 32). After a good step, decrease <span class="math-inline">\lambda</span>; after a bad step, reject it and increase <span class="math-inline">\lambda</span>. It is the most <strong>robust</strong> of the three (slide 35) and is used for BA and in <code>solvePnP(SOLVEPNP_ITERATIVE)</code>.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/opt_gn_gd_lm.png" alt="The same problem from the same start. GN takes huge jumps; GD crawls; LM is cautious when far and fast when close." loading="lazy"><figcaption>The same problem from the same start. GN takes huge jumps; GD crawls; LM is cautious when far and fast when close.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-27.png" alt="Slide 27: Gauss-Newton." loading="lazy"><figcaption>Slide 27: Gauss-Newton. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-27">Week 10 · Visual Slam And Optimization · slide 27</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-29.png" alt="Slide 29: Gauss-Newton failure." loading="lazy"><figcaption>Slide 29: Gauss-Newton failure. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-29">Week 10 · Visual Slam And Optimization · slide 29</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-31.png" alt="Slide 31: gradient descent." loading="lazy"><figcaption>Slide 31: gradient descent. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-31">Week 10 · Visual Slam And Optimization · slide 31</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-32.png" alt="Slide 32: Levenberg-Marquardt." loading="lazy"><figcaption>Slide 32: Levenberg-Marquardt. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-32">Week 10 · Visual Slam And Optimization · slide 32</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-35.png" alt="Slide 35: LM displays robustness." loading="lazy"><figcaption>Slide 35: LM displays robustness. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-35">Week 10 · Visual Slam And Optimization · slide 35</a></figcaption></figure></p>
+<div class="callout callout-exam"><div class="callout-title">True or false: optimisers</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gauss-Newton can overshoot (diverge when far from the minimum)</td>
+<td><strong>true</strong></td>
+</tr>
+<tr>
+<td>Gradient descent suffers from slow convergence</td>
+<td><strong>true</strong></td>
+</tr>
+<tr>
+<td>Levenberg-Marquardt combines Gauss-Newton and gradient descent</td>
+<td><strong>true</strong></td>
+</tr>
+<tr>
+<td>Levenberg-Marquardt suffers from both of the above problems</td>
+<td><strong>false</strong>: it is designed to avoid them</td>
+</tr>
+<tr>
+<td>All three need an initial guess and can end in a local minimum</td>
+<td><strong>true</strong></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: one Gauss-Newton step in 1D</div>
+<p>Find <span class="math-inline">\theta</span> with <span class="math-inline">\theta^2 = 4</span>: residual <span class="math-inline">f(\theta) = \theta^2 - 4</span>, Jacobian <span class="math-inline">J = 2\theta</span>. Start at <span class="math-inline">\theta_0 = 3</span>: <span class="math-inline">f = 5</span>, <span class="math-inline">J = 6</span>, step <span class="math-inline">\Delta = -J f / J^2 = -5/6</span>, so <span class="math-inline">\theta_1 = 2.167</span>. Next: <span class="math-inline">f = 0.694</span>, <span class="math-inline">J = 4.333</span>, <span class="math-inline">\Delta = -0.160</span>, so <span class="math-inline">\theta_2 = 2.006</span>. Fast near the answer.</p>
+</div>
+<div class="recipe-link"><a href="code-10-visual-odometry-slam.html#r-gauss-newton-lm"><span class="rl-kind">Code</span><span class="rl-title">nonlinear least squares by Gauss-Newton, gradient descent and Levenberg-Marquardt (Week 10 slides 26-35)</span><code>gauss_newton_lm.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="modern-visual-slam-systems-slides-41-45">Modern visual SLAM systems (slides 41–45) <a class="header-anchor" href="#modern-visual-slam-systems-slides-41-45">#</a></h2>
+<div class="callout callout-term" id="term-front-end"><div class="callout-title"><a href="#term-front-end">Front end</a><span class="aliases">also: frontend</span></div>
+<p>The part of a SLAM system that turns <strong>raw sensor data into a graph</strong>: data association (frame-to-frame and multi-frame matching), <strong>loop closure detection</strong>, geometric initialisation (pose estimation, landmark triangulation) (slide 42).</p>
+</div>
+<div class="callout callout-term" id="term-back-end"><div class="callout-title"><a href="#term-back-end">Back end</a><span class="aliases">also: backend</span></div>
+<p>The part that, <strong>given the graph with its constraints</strong>, computes the poses and map points: filter-based estimation (EKF, particle filters) or least-squares optimisation (bundle adjustment, graph optimisation) over keyframes (slide 42).</p>
+</div>
+<div class="callout callout-term" id="term-keyframe"><div class="callout-title"><a href="#term-keyframe">Keyframe</a><span class="aliases">also: keyframes</span></div>
+<p>A selected frame kept for optimisation (not every frame). Bundle adjustment is expensive, so only informative frames (enough new view, enough shared features) become keyframes. This is what makes real-time BA possible (slide 43).</p>
+</div>
+<div class="callout callout-term" id="term-bag-of-words"><div class="callout-title"><a href="#term-bag-of-words">Bag of words</a><span class="aliases">also: BoW, visual vocabulary</span></div>
+<p>Describes an image by a <strong>histogram of &quot;visual words&quot;</strong>: feature descriptors quantised against a vocabulary learned offline (by clustering). Two images of the same place have similar histograms, so a database lookup finds <strong>loop-closure candidates</strong> quickly, independent of the current pose estimate (slide 43).</p>
+</div>
+<div class="callout callout-term" id="term-co-visibility-graph"><div class="callout-title"><a href="#term-co-visibility-graph">Co-visibility graph</a></div>
+<p>A graph whose nodes are keyframes, with an edge between two keyframes when they <strong>observe the same map points</strong> (weighted by how many). It lets local mapping and loop closing work on only the relevant neighbourhood.</p>
+</div>
+<div class="callout callout-term" id="term-orb-slam"><div class="callout-title"><a href="#term-orb-slam">ORB-SLAM</a></div>
+<p>A widely used open-source visual SLAM system (slide 44) built on ORB features, with <strong>three parallel threads</strong>: <strong>tracking</strong> (localise the camera every frame, decide when to insert a keyframe), <strong>local mapping</strong> (process new keyframes, run <strong>local BA</strong>) and <strong>loop closing</strong> (search for loops with every new keyframe, correct with the <strong>essential graph</strong>). It runs on monocular, stereo and RGB-D, e.g. on KITTI (slide 45).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-41.png" alt="Slide 41." loading="lazy"><figcaption>Slide 41. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-41">Week 10 · Visual Slam And Optimization · slide 41</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-42.png" alt="Slide 42: front end / back end." loading="lazy"><figcaption>Slide 42: front end / back end. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-42">Week 10 · Visual Slam And Optimization · slide 42</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-43.png" alt="Slide 43: keyframes, bags of words, co-visibility graph." loading="lazy"><figcaption>Slide 43: keyframes, bags of words, co-visibility graph. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-43">Week 10 · Visual Slam And Optimization · slide 43</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w10-visual-slam-and-optimization/p-44.png" alt="Slide 44: ORB-SLAM&#x27;s three threads." loading="lazy"><figcaption>Slide 44: ORB-SLAM's three threads. — <a class="slide-ref" href="slides-w10-visual-slam-and-optimization.html#p-44">Week 10 · Visual Slam And Optimization · slide 44</a></figcaption></figure></p>
+<hr />
+<h2 id="theory-checklist-read-before-the-exam">Theory checklist (read before the exam) <a class="header-anchor" href="#theory-checklist-read-before-the-exam">#</a></h2>
+<p>Week 10's own sum-up (slides 46–47) lists the same topics: terminology, pose-landmark graph SLAM, linear 1D SLAM, non-linear optimisation, bundle adjustment, SLAM architecture, ORB-SLAM.</p>
+<ul>
+<li>[ ] VO: pose from the apparent motion of a static world; alternative to wheel odometry; ~1%; no map (≠ SLAM), no full structure (≠ SfM). SfM ⊃ VSLAM ⊃ VO.</li>
+<li>[ ] Rotation matrix (unique, no gimbal lock), Euler (minimal, intuitive, gimbal lock, order matters), axis-angle (minimal, no gimbal lock), quaternion (smooth interpolation, no geometric picture).</li>
+<li>[ ] Optical flow: <span class="math-inline">I_xu + I_yv + I_t = 0</span> is one equation in two unknowns; LK assumes constant flow in a window (25 equations for 5×5); fails on edges (aperture) and for large motion → iterate / pyramid.</li>
+<li>[ ] 3D-3D: registration (3 points). 3D-2D: PnP (P3P: 3 points, up to 4 solutions; EPnP: n ≥ 4). 2D-2D: essential matrix, 5 points minimum, t only up to scale.</li>
+<li>[ ] Camera centre <span class="math-inline">C = -R^\top t</span>. Reprojection error = observed pixel − projected pixel.</li>
+<li>[ ] Monocular scale is unobservable: project(p) = project(s·p). An IMU (or stereo, odometry, known size) gives metric scale.</li>
+<li>[ ] 2D-2D and 3D-2D beat 3D-3D because they minimise image error, not noisy triangulated depth. Stereo gives scale.</li>
+<li>[ ] <span class="math-inline">C_n = T_n\cdots T_1 C_0</span> → drift; uncertainty always grows when chaining. Windowed BA reduces it.</li>
+<li>[ ] BA: minimise reprojection error over poses and 3D points; LM; good initialisation; sparse.</li>
+<li>[ ] VIO: camera slow and rich, IMU fast and noisy; state = pose, velocity, biases; IMU makes scale and gravity observable; loosely vs tightly coupled; slide 29's examples.</li>
+<li>[ ] Graph SLAM: nodes = poses / landmarks, edges = odometry / observations; minimise spring energy; loop closures constrain non-successive poses.</li>
+<li>[ ] 1D SLAM: <span class="math-inline">x = (A^\top A)^{-1}A^\top b</span>; weighted <span class="math-inline">(A^\top WA)^{-1}A^\top Wb</span>, weight = 1/variance; you need an anchor.</li>
+<li>[ ] GN (fast near the minimum, can overshoot), GD (slow), LM (mix, λ controls the mix and step length, robust).</li>
+<li>[ ] Front end (data association, loop detection, initialisation) / back end (filter or optimisation). Keyframes, bag of words, co-visibility graph. ORB-SLAM: tracking, local mapping, loop closing.</li>
+</ul>
+<nav class="prevnext"><a class="prev" href="09-classification-pca-detection.html"><span>← Previous</span>09 · Classification &amp; PCA</a><a class="next" href="11-learned-vs-classical.html"><span>Next →</span>11 · Learned vs classical</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#what-vo-is-and-is-not">What VO is (and is not)</a></li><li class="toc-l2"><a href="#orientation-attitude-representations">Orientation (attitude) representations</a></li><li class="toc-l2"><a href="#tracking-features-between-frames-slides-9-12">Tracking features between frames (slides 9–12)</a></li><li class="toc-l2"><a href="#relative-pose-three-cases">Relative pose: three cases</a></li><li class="toc-l3"><a href="#3d-3d-registration">3D-3D: registration</a></li><li class="toc-l3"><a href="#3d-2d-perspective-n-point-pnp">3D-2D: Perspective-n-Point (PnP)</a></li><li class="toc-l3"><a href="#where-is-the-camera-camera-centre-vs-t">Where is the camera? Camera centre vs t</a></li><li class="toc-l3"><a href="#2d-2d-the-essential-matrix">2D-2D: the essential matrix</a></li><li class="toc-l3"><a href="#the-scale-problem">The scale problem</a></li><li class="toc-l2"><a href="#the-three-vo-algorithms-slides-19-21">The three VO algorithms (slides 19–21)</a></li><li class="toc-l2"><a href="#drift-what-happens-over-time">Drift: what happens over time</a></li><li class="toc-l2"><a href="#bundle-adjustment">Bundle adjustment</a></li><li class="toc-l2"><a href="#visual-inertial-odometry-vio">Visual-inertial odometry (VIO)</a></li><li class="toc-l2"><a href="#slam">SLAM</a></li><li class="toc-l3"><a href="#graph-based-slam">Graph-based SLAM</a></li><li class="toc-l3"><a href="#1d-linear-slam-slides-18-25">1D linear SLAM (slides 18–25)</a></li><li class="toc-l2"><a href="#nonlinear-least-squares-gauss-newton-gradient-descent-levenberg-marquardt">Nonlinear least squares: Gauss-Newton, gradient descent, Levenberg-Marquardt</a></li><li class="toc-l2"><a href="#modern-visual-slam-systems-slides-41-45">Modern visual SLAM systems (slides 41–45)</a></li><li class="toc-l2"><a href="#theory-checklist-read-before-the-exam">Theory checklist (read before the exam)</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

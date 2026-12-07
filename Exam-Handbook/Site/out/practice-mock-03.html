@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Exam 03: questions and answers · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="practice-mock-03">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html" class="active">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Previous questions</div><h1>Mock Exam 03: questions and answers</h1><p class="summary">All 38 questions of Mock Exam 03 with the correct answer, why it is right, why each other option is wrong, and the slides it comes from. Search finds these as <b>mock Q</b> results.</p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Each question is shown as it was asked, followed by its answer. Grid questions have the answer filled in for every statement. The explanations are short; for the full theory, follow the slide reference to the topic chapter.</p>
+</div>
+<h2 id="q1-otsu-threshold-selection">Q1 · Otsu threshold selection <a class="header-anchor" href="#q1-otsu-threshold-selection">#</a></h2>
+<p><em>Mock 03 · Week 01 · 2%</em></p>
+<p>An engineer uses the lecture's basic Otsu method on a grayscale image. Mark each statement Correct or Wrong.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Item</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1.1</td>
+<td>It picks the threshold that minimizes the variance of all original intensities pooled into one class.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">1.2</td>
+<td>It evaluates the two class variances with equal weights even when the classes have different numbers of pixels.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">1.3</td>
+<td>It picks one threshold for the image by searching across candidate thresholds.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Wrong, 2 Wrong, 3 Correct</div>
+<ul>
+<li><strong>1.1 Wrong.</strong> It compares the weighted variances calculated within two classes. Pooling every original intensity would give the same variance for every threshold.</li>
+<li><strong>1.2 Wrong.</strong> Their weights reflect their pixel fractions.</li>
+<li><strong>1.3 Correct.</strong> The selected value may differ between images while remaining global within this image.</li>
+</ul>
+<p>Source — Week 01 - Image Processing, PDF pp. 45–46.</p>
+</div>
+<h2 id="q2-channels-and-pixel-locations">Q2 · Channels and pixel locations <a class="header-anchor" href="#q2-channels-and-pixel-locations">#</a></h2>
+<p><em>Mock 03 · Week 01 · 2%</em></p>
+<p>A 640 × 480, 8-bit RGB image has already been separated into three planes. How does the red plane relate to the full image?</p>
+<ul>
+<li><strong>A)</strong> It has one third as many pixel locations and the same 8-bit value at each sampled location.</li>
+<li><strong>B)</strong> It has the same number of pixel locations and one 8-bit value at each location.</li>
+<li><strong>C)</strong> It has the same number of pixel locations and three 8-bit values stored at each location.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A)</strong> This confuses the full RGB planes with a color-filter mosaic.</li>
+<li><strong>B)</strong> Each channel is a 2D array covering the same grid.</li>
+<li><strong>C)</strong> Three values describe the joint RGB pixel, rather than one plane.</li>
+</ul>
+<p>Source — Week 01 - Image Processing, PDF pp. 13–16.</p>
+</div>
+<h2 id="q3-denoising-before-thresholding-python">Q3 · Denoising before thresholding (Python) <a class="header-anchor" href="#q3-denoising-before-thresholding-python">#</a></h2>
+<p><em>Mock 03 · Week 01 · 5%</em></p>
+<p>Run the code to create a noisy grayscale mask candidate.</p>
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">413</span><span class="p">)</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">28</span><span class="p">,</span> <span class="mi">36</span><span class="p">),</span> <span class="mi">35</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span>
+<span class="n">img</span><span class="p">[</span><span class="mi">6</span><span class="p">:</span><span class="mi">23</span><span class="p">,</span> <span class="mi">8</span><span class="p">:</span><span class="mi">28</span><span class="p">]</span> <span class="o">=</span> <span class="mi">170</span>
+<span class="n">img</span> <span class="o">+=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="o">-</span><span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">img</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span>
+<span class="n">idx</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">img</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">85</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">img</span><span class="o">.</span><span class="n">flat</span><span class="p">[</span><span class="n">idx</span><span class="p">[:</span><span class="mi">50</span><span class="p">]]</span> <span class="o">=</span> <span class="mi">255</span>
+<span class="n">img</span><span class="o">.</span><span class="n">flat</span><span class="p">[</span><span class="n">idx</span><span class="p">[</span><span class="mi">50</span><span class="p">:]]</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+</code></pre></div>
+<ol>
+<li>On the original image, use <code>cv2.threshold</code> with threshold 135, maximum 255 and <code>cv2.THRESH_BINARY</code>. Count nonzero pixels with <code>np.count_nonzero</code>.</li>
+<li>Apply <code>cv2.medianBlur(img, 3)</code> to the original image and threshold the resulting image with the same settings. Count nonzero pixels again. Pixels strictly above 135 are foreground.</li>
+</ol>
+<p>What are the two counts, in step order?</p>
+<ul>
+<li><strong>A)</strong> 359 and 267</li>
+<li><strong>B)</strong> 359 and 336</li>
+<li><strong>C)</strong> 359 and 359</li>
+<li><strong>D)</strong> 336 and 336</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A)</strong> Use a 3 × 3 arithmetic mean with cv2.blur before the second threshold instead of a median.</li>
+<li><strong>B)</strong> Apply the median to the original image, then use the same threshold for the second count.</li>
+<li><strong>C)</strong> Skip median filtering and threshold the original image for both counts.</li>
+<li><strong>D)</strong> Use the median-filtered image for both counts, reporting the second stage's count twice.</li>
+</ul>
+<p>Source — Week 01 - Image Processing, PDF pp. 45, 48–50.</p>
+</div>
+<h2 id="q4-separating-joined-regions">Q4 · Separating joined regions <a class="header-anchor" href="#q4-separating-joined-regions">#</a></h2>
+<p><em>Mock 03 · Week 01 · 2%</em></p>
+<p>A binary mask contains two large filled squares joined by a one-pixel-wide straight foreground bridge. The squares are well separated apart from the bridge. You want to break the bridge and restore most of the surviving square interiors to their original extent. Which operation with a centered 3 × 3 square structuring element best fits the objective?</p>
+<ul>
+<li><strong>A)</strong> Erode once, then stop.</li>
+<li><strong>B)</strong> Dilate, then erode.</li>
+<li><strong>C)</strong> Erode, then dilate.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A)</strong> Erosion can remove the bridge but stopping there leaves the squares shrunken along their boundaries.</li>
+<li><strong>B)</strong> Closing initially reinforces the bridge. On this mask it does not remove existing foreground with the stated symmetric kernel.</li>
+<li><strong>C)</strong> The thin bridge cannot support the erosion kernel. Dilation then regrows the surviving interiors without regrowing the long bridge.</li>
+</ul>
+<p>Source — Week 01 - Image Processing, PDF pp. 54–57.</p>
+</div>
+<h2 id="q5-detail-addition-sharpening">Q5 · Detail-addition sharpening <a class="header-anchor" href="#q5-detail-addition-sharpening">#</a></h2>
+<p><em>Mock 03 · Week 01 · 3%</em></p>
+<p>Before sharpening, two neighboring pixels have intensities 140 and 80. The blurred image has values 110 and 105 at the same two positions. Apply detail-addition sharpening with detail gain 0.6. Use floating-point intensities without clipping and round the outputs to the nearest integer. What are the two sharpened intensities, in the same order?</p>
+<ul>
+<li><strong>A)</strong> 158 and 65</li>
+<li><strong>B)</strong> 122 and 95</li>
+<li><strong>C)</strong> 110 and 105</li>
+<li><strong>D)</strong> 102 and 33</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A)</strong> Add 0.6 times the original-minus-blurred difference at each pixel.</li>
+<li><strong>B)</strong> The sign of the detail layer is reversed.</li>
+<li><strong>C)</strong> The blurred image has been used as the output rather than as an ingredient.</li>
+<li><strong>D)</strong> This scales the original image and the detail together.</li>
+</ul>
+<p>Source — Week 01 - Image Processing, PDF pp. 38–43.</p>
+</div>
+<h2 id="q6-verifying-learned-correspondences">Q6 · Verifying learned correspondences <a class="header-anchor" href="#q6-verifying-learned-correspondences">#</a></h2>
+<p><em>Mock 03 · Week 02 · 3%</em></p>
+<p>LoFTR supplies confident candidate matches for two views of a repetitive facade. Some high-confidence matches land on the wrong repetition, with large residuals to the geometry shared by most matches. You need geometrically supported matches for pose estimation. What should you do next?</p>
+<ul>
+<li><strong>A)</strong> Tighten confidence filtering and treat the survivors as geometric inliers.</li>
+<li><strong>B)</strong> Fit a two-view model robustly and retain the geometrically consistent subset.</li>
+<li><strong>C)</strong> Switch to SuperPoint and LightGlue, then accept the matcher's predicted correspondences directly.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A)</strong> It interprets correspondence confidence as an epipolar inlier test.</li>
+<li><strong>B)</strong> RANSAC tests candidate matches against a common geometric model.</li>
+<li><strong>C)</strong> Changing the detector and matcher can affect correspondence quality. Geometric evidence still requires testing a shared model.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 62, 65–67.</p>
+</div>
+<h2 id="q7-sift-orientation-and-description">Q7 · SIFT orientation and description <a class="header-anchor" href="#q7-sift-orientation-and-description">#</a></h2>
+<p><em>Mock 03 · Week 02 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for the lecture's SIFT pipeline.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Item</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">7.1</td>
+<td>The orientation assignment uses a histogram of local gradient directions.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">7.2</td>
+<td>The orientation assigned to a keypoint gives the camera's physical orientation in the world frame.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">7.3</td>
+<td>The bins for orientation assignment and the bins in each spatial cell of the descriptor have the same angular resolution.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Wrong, 3 Wrong</div>
+<ul>
+<li><strong>7.1 Correct.</strong> The histogram summarizes nearby gradients at the keypoint's scale.</li>
+<li><strong>7.2 Wrong.</strong> The orientation is defined from local image structure.</li>
+<li><strong>7.3 Wrong.</strong> The lecture's assignment uses 36 bins, while descriptor cells use 8.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 27–31.</p>
+</div>
+<h2 id="q8-signed-derivatives-python">Q8 · Signed derivatives (Python) <a class="header-anchor" href="#q8-signed-derivatives-python">#</a></h2>
+<p><em>Mock 03 · Week 02 · 5%</em></p>
+<p>Run the code to generate an image containing vertical and horizontal intensity steps.</p>
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">806</span><span class="p">)</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">34</span><span class="p">,</span> <span class="mi">42</span><span class="p">),</span> <span class="mi">135</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span>
+<span class="n">img</span><span class="p">[:,</span> <span class="mi">16</span><span class="p">:]</span> <span class="o">-=</span> <span class="mi">50</span>
+<span class="n">img</span><span class="p">[</span><span class="mi">19</span><span class="p">:,</span> <span class="p">:]</span> <span class="o">+=</span> <span class="mi">27</span>
+<span class="n">img</span> <span class="o">+=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">img</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+</code></pre></div>
+<ol>
+<li>Compute the x- and y-derivative images with <code>cv2.Sobel</code>, <code>ddepth=cv2.CV_32F</code>, <code>ksize=3</code>, <code>scale=1</code>, <code>delta=0</code>. Use derivative orders (dx, dy) of (1, 0) and (0, 1), respectively.</li>
+<li>Use <code>np.median</code> to report the median x-derivative on <code>gx[4:14, 15]</code> and the median y-derivative on <code>gy[18, 22:32]</code>, in that order. Slices use zero-based [row, column] indices. Round both to one decimal.</li>
+</ol>
+<p>Which pair do you obtain?</p>
+<ul>
+<li><strong>A)</strong> 0.0 and 105.5</li>
+<li><strong>B)</strong> -52.0 and 27.0</li>
+<li><strong>C)</strong> -207.0 and 105.5</li>
+<li><strong>D)</strong> 2.5 and 0.0</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A)</strong> Use CV_8U for both derivatives. Negative values are clipped to zero.</li>
+<li><strong>B)</strong> Set ksize to 1, replacing the stated 3 × 3 Sobel kernels.</li>
+<li><strong>C)</strong> Keep the sign, take the indicated derivative in each region and use a 3 × 3 Sobel kernel.</li>
+<li><strong>D)</strong> Use the y derivative in the first region and the x derivative in the second.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 7–11.</p>
+</div>
+<h2 id="q9-hough-accumulator-resolution">Q9 · Hough accumulator resolution <a class="header-anchor" href="#q9-hough-accumulator-resolution">#</a></h2>
+<p><em>Mock 03 · Week 02 · 2%</em></p>
+<p>A line detector produces one cluster of votes around the parameters of a real line. The edge positions are noisy. You make both accumulator bin widths much smaller without changing the parameter ranges or noise. What is a plausible immediate effect?</p>
+<ul>
+<li><strong>A)</strong> The peak becomes more concentrated in one cell because each cell represents a more specific line.</li>
+<li><strong>B)</strong> The peak keeps the same number of votes because the edge map and vote rule are unchanged.</li>
+<li><strong>C)</strong> A single line's votes can spread over more cells, reducing the strongest cell's support.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A)</strong> Distinct noisy votes can land in different cells when each cell is narrower.</li>
+<li><strong>B)</strong> Total voting evidence is distinct from the number of votes landing in one quantized cell.</li>
+<li><strong>C)</strong> Finer quantization improves resolution but can split the noisy vote cluster.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 44–49, 52.</p>
+</div>
+<h2 id="q10-choosing-a-flow-estimator">Q10 · Choosing a flow estimator <a class="header-anchor" href="#q10-choosing-a-flow-estimator">#</a></h2>
+<p><em>Mock 03 · Week 02 · 2%</em></p>
+<p>A small-window Lucas–Kanade tracker performs well on tiny frame-to-frame shifts. You now need a dense image-plane field on pairs with much larger displacements and several independently moving objects. Among the following options, which most directly addresses both requirements?</p>
+<ul>
+<li><strong>A)</strong> Use RAFT to compare learned features across locations and refine a dense flow field.</li>
+<li><strong>B)</strong> Keep sparse Lucas–Kanade and sample additional points within each existing feature window.</li>
+<li><strong>C)</strong> Fit one homography to the tracked features and use it to predict every pixel's displacement.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A)</strong> All-pairs feature correlations provide evidence for larger matches, and the output is dense.</li>
+<li><strong>B)</strong> More equations in the same small neighborhood leave the small-displacement linearization and the sparse output in place.</li>
+<li><strong>C)</strong> One global model extrapolates densely but cannot express the stated independent motions.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 38–39, 63–64.</p>
+</div>
+<h2 id="q11-evaluating-robust-fits">Q11 · Evaluating robust fits <a class="header-anchor" href="#q11-evaluating-robust-fits">#</a></h2>
+<p><em>Mock 03 · Week 02 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for the RANSAC loop in the lecture.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Item</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">11.1</td>
+<td>The minimal subset supplies enough data to fit a candidate model.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">11.2</td>
+<td>The initial hypothesis is scored only on points in the subset that generated it.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">11.3</td>
+<td>Inlier membership can differ between two hypotheses even with the same residual cutoff.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">11.4</td>
+<td>The final refit uses all inliers supporting the selected hypothesis.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Wrong, 3 Correct, 4 Correct</div>
+<ul>
+<li><strong>11.1 Correct.</strong> Sampling begins with the number needed to produce the hypothesis.</li>
+<li><strong>11.2 Wrong.</strong> Its residuals are checked on all data to find consensus.</li>
+<li><strong>11.3 Correct.</strong> Their geometric predictions can differ.</li>
+<li><strong>11.4 Correct.</strong> The refit exploits the consensus instead of limiting itself to the original sample.</li>
+</ul>
+<p>Source — Week 02 - Edges, Features, Optical Flow and Robust Fitting, PDF pp. 50–53.</p>
+</div>
+<h2 id="q12-missing-stereo-evidence">Q12 · Missing stereo evidence <a class="header-anchor" href="#q12-missing-stereo-evidence">#</a></h2>
+<p><em>Mock 03 · Week 03 · 2%</em></p>
+<p>A small scene point is visible in the left rectified image but fully occluded in the right image. Your scanline matcher finds a similarly colored candidate on the correct right-image epipolar line. What follows?</p>
+<ul>
+<li><strong>A)</strong> The candidate is a valid match once its photometric cost is lower than every other candidate's.</li>
+<li><strong>B)</strong> A left-to-right match is unsupported for this scene point even if a candidate has a low cost.</li>
+<li><strong>C)</strong> Subpixel fitting around the candidate can recover the true correspondence if the intensity scores are smooth.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A)</strong> Being the best available candidate cannot create a projection of the hidden point.</li>
+<li><strong>B)</strong> The line restricts possible locations of a visible correspondence. Occlusion removes that evidence.</li>
+<li><strong>C)</strong> Subpixel fitting refines a supported minimum and cannot undo occlusion.</li>
+</ul>
+<p>Source — Week 03 - Stereo Vision, PDF pp. 45–47, 55.</p>
+</div>
+<h2 id="q13-epipolar-construction">Q13 · Epipolar construction <a class="header-anchor" href="#q13-epipolar-construction">#</a></h2>
+<p><em>Mock 03 · Week 03 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for a general two-camera rig with distinct centers and finite epipoles. The observed point lies off the camera baseline.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Item</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">13.1</td>
+<td>The camera centers and scene point determine an epipolar plane.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">13.2</td>
+<td>The epipole in an image is the principal point of that camera by definition.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">13.3</td>
+<td>Fixing one observed pixel fixes the 3D point on its viewing ray before the second image is used.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Wrong, 3 Wrong</div>
+<ul>
+<li><strong>13.1 Correct.</strong> The three noncollinear points define the plane.</li>
+<li><strong>13.2 Wrong.</strong> It is the projection of the other camera's center.</li>
+<li><strong>13.3 Wrong.</strong> The pixel fixes the ray direction, while the point's depth remains unknown.</li>
+</ul>
+<p>Source — Week 03 - Stereo Vision, PDF pp. 13–24.</p>
+</div>
+<h2 id="q14-regularization-in-stereo">Q14 · Regularization in stereo <a class="header-anchor" href="#q14-regularization-in-stereo">#</a></h2>
+<p><em>Mock 03 · Week 03 · 3%</em></p>
+<p>A joint stereo matcher minimizes a sum of data costs plus a weighted cost for changes in disparity between neighboring pixels. On a continuous wall of constant disparity, nearly periodic texture causes alternating disparities. Nonzero disparity jumps have positive penalty. Which change makes the constant-disparity solution more competitive without ruling out jumps at real depth boundaries?</p>
+<ul>
+<li><strong>A)</strong> Decrease the change penalty so the strongest local matches dominate.</li>
+<li><strong>B)</strong> Keep the change penalty and minimize each pixel's data cost independently.</li>
+<li><strong>C)</strong> Enforce equal disparity across every scanline, including where a foreground object crosses the wall.</li>
+<li><strong>D)</strong> Increase the relative weight of the disparity-change term in the joint objective.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: D</div>
+<ul>
+<li><strong>A)</strong> This lets small local cost differences favor the noisy alternating result.</li>
+<li><strong>B)</strong> Independent minimization discards the relative cost of neighboring disparities.</li>
+<li><strong>C)</strong> This can remove alternation but also rules out genuine disparities across an occluding foreground boundary. The request is about the relative costs in the given objective.</li>
+<li><strong>D)</strong> This costs the alternating solution more because it introduces jumps across the wall.</li>
+</ul>
+<p>Source — Week 03 - Stereo Vision, PDF pp. 56–59.</p>
+</div>
+<h2 id="q15-cropped-and-resized-stereo-pair">Q15 · Cropped and resized stereo pair <a class="header-anchor" href="#q15-cropped-and-resized-stereo-pair">#</a></h2>
+<p><em>Mock 03 · Week 03 · 3%</em></p>
+<p>In a rectified stereo pair, a point is at a left horizontal coordinate of 244 px and a right horizontal coordinate of 220 px. The focal length is 720 px and the baseline is 0.18 m. A display pipeline removes the first 12 columns from the left image only, then scales both horizontal coordinate systems by exactly 0.5 about their new origins. Coordinates are zero-based, and this calculation uses the exact coordinate transform without interpolation offsets.</p>
+<p>What are the <strong>displayed</strong> coordinate difference x_left − x_right in pixels and the <strong>true</strong> scene depth in metres? Round both to one decimal.</p>
+<ul>
+<li><strong>A)</strong> 6.0 px and 10.8 m</li>
+<li><strong>B)</strong> 12.0 px and 5.4 m</li>
+<li><strong>C)</strong> 6.0 px and 5.4 m</li>
+<li><strong>D)</strong> 18.0 px and 5.4 m</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A)</strong> The observed difference is computed correctly, but the changed principal-point offset is ignored in converting this difference to depth.</li>
+<li><strong>B)</strong> This accounts for resizing but forgets the left crop when reporting the displayed difference.</li>
+<li><strong>C)</strong> The left coordinate first becomes 232, then the displayed difference is (232 − 220)/2. True depth comes from the original calibrated disparity of 24 px.</li>
+<li><strong>D)</strong> This applies the crop offset with the opposite sign or to the right image instead of the left.</li>
+</ul>
+<p>Source — Week 03 - Stereo Vision, PDF pp. 32–43.</p>
+</div>
+<h2 id="q16-exposure-offset-in-local-matching">Q16 · Exposure offset in local matching <a class="header-anchor" href="#q16-exposure-offset-in-local-matching">#</a></h2>
+<p><em>Mock 03 · Week 03 · 2%</em></p>
+<p>A correct right-image patch differs from its left-image reference only by a nonzero additive brightness offset. A wrong candidate happens to have a lower raw SSD. The patches have nonzero variance, and the wrong candidate is not an affine copy of the reference. For normalized cross-correlation, center each patch by its own mean and scale it to unit Euclidean norm before taking the dot product. Which score ranks the correct patch above the wrong one?</p>
+<ul>
+<li><strong>A)</strong> Zero-mean normalized cross-correlation, maximizing the score.</li>
+<li><strong>B)</strong> SSD divided by the common number of pixels, minimizing the score.</li>
+<li><strong>C)</strong> Raw SSD after subtracting one common intensity offset from both patches, minimizing the score.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A)</strong> Subtracting patch means removes the offset. The correct patch then correlates perfectly.</li>
+<li><strong>B)</strong> This scales every raw SSD by the same positive factor, preserving their ranking.</li>
+<li><strong>C)</strong> Subtracting the same offset from both inputs leaves every pixel difference unchanged.</li>
+</ul>
+<p>Source — Week 03 - Stereo Vision, PDF pp. 46–47, 52–53.</p>
+</div>
+<h2 id="q17-where-the-camera-is-located">Q17 · Where the camera is located <a class="header-anchor" href="#q17-where-the-camera-is-located">#</a></h2>
+<p><em>Mock 03 · Week 04 · 3%</em></p>
+<p>Use a world-to-camera transform X_c = R X_w + t with column vectors. R is a +90° right-handed rotation about z, so it sends the world +x basis vector to camera +y. The translation is t = (2, −5, 1) m. What are the world coordinates of the camera center C, to the nearest metre?</p>
+<ul>
+<li><strong>A)</strong> (−2, 5, −1)</li>
+<li><strong>B)</strong> (5, 2, −1)</li>
+<li><strong>C)</strong> (−5, −2, −1)</li>
+<li><strong>D)</strong> (−5, −2, 1)</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A)</strong> This negates t without changing from the camera coordinate basis.</li>
+<li><strong>B)</strong> Set X_c = 0 and solve C = −Rᵀt.</li>
+<li><strong>C)</strong> This rotates by R instead of Rᵀ after negating t.</li>
+<li><strong>D)</strong> This applies Rᵀ to t without the minus sign.</li>
+</ul>
+<p>Source — Week 04 - Camera Projection and Calibration, PDF pp. 5–7.</p>
+</div>
+<h2 id="q18-a-calibration-system-with-excess-equations">Q18 · A calibration system with excess equations <a class="header-anchor" href="#q18-a-calibration-system-with-excess-equations">#</a></h2>
+<p><em>Mock 03 · Week 04 · 2%</em></p>
+<p>You try to estimate an unconstrained 3 × 4 projection matrix by DLT from 40 exact 3D–2D correspondences in one view. All world points lie on the plane Z = 0. What best explains why the full matrix is underdetermined even with many equations?</p>
+<ul>
+<li><strong>A)</strong> The terms multiplying world Z never contribute. The data determine at most a plane-to-image mapping.</li>
+<li><strong>B)</strong> The matrix becomes determined once you normalize the coordinates before SVD.</li>
+<li><strong>C)</strong> Forty points give 80 equations, so the full projection matrix is identifiable even for this planar target.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A)</strong> The corresponding coefficients cannot be recovered from these observations alone.</li>
+<li><strong>B)</strong> Normalization can improve conditioning but cannot supply missing out-of-plane measurements.</li>
+<li><strong>C)</strong> An equation count is necessary but does not establish rank. The plane makes the coefficients of Z invisible.</li>
+</ul>
+<p>Source — Week 04 - Camera Projection and Calibration, PDF pp. 10–14, 16–18.</p>
+</div>
+<h2 id="q19-using-a-fundamental-matrix-in-both-directions">Q19 · Using a fundamental matrix in both directions <a class="header-anchor" href="#q19-using-a-fundamental-matrix-in-both-directions">#</a></h2>
+<p><em>Mock 03 · Week 04 · 2%</em></p>
+<p>Use the lecture convention xᵀ F x′ = 0 for homogeneous pixels in image 1 and image 2, respectively. Mark each statement Correct or Wrong.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Item</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">19.1</td>
+<td>For a fixed x in image 1, the mapping to its epipolar line in image 2 is F x.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">19.2</td>
+<td>After swapping the image names, Fᵀ is a valid fundamental matrix in the same convention.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">19.3</td>
+<td>Knowing F and satisfying the constraint makes the original scanlines horizontal and aligned.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Wrong, 2 Correct, 3 Wrong</div>
+<ul>
+<li><strong>19.1 Wrong.</strong> The constraint is (Fᵀx)ᵀx′ = 0. The transpose belongs in this mapping direction.</li>
+<li><strong>19.2 Correct.</strong> Transposing the scalar leaves the equation unchanged and changes the matrix order.</li>
+<li><strong>19.3 Wrong.</strong> Rectification is a separate image warp. The constraint also applies before it.</li>
+</ul>
+<p>Source — Week 04 - Epipolar Geometry and the Fundamental Matrix, PDF pp. 8–12, 15–16.</p>
+</div>
+<h2 id="q20-what-learned-geometry-still-needs">Q20 · What learned geometry still needs <a class="header-anchor" href="#q20-what-learned-geometry-still-needs">#</a></h2>
+<p><em>Mock 03 · Week 04 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for the learned pipelines in the calibration and epipolar geometry lectures.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Item</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">20.1</td>
+<td>GeoCalib estimates camera parameters by fitting geometry to predicted measurements using a numerical optimizer.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">20.2</td>
+<td>At inference, GeoCalib's geometric fitting step updates the weights of the field-prediction network.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">20.3</td>
+<td>A single-image depth model trained to return relative depth can provide metric distances by sorting its predicted depths.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">20.4</td>
+<td>RAFT-Stereo replaces the matching stage but still expects rectified stereo images in the lecture pipeline.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Wrong, 3 Wrong, 4 Correct</div>
+<ul>
+<li><strong>20.1 Correct.</strong> The network supplies predicted fields and confidence for the geometric fit.</li>
+<li><strong>20.2 Wrong.</strong> At inference the optimizer estimates camera parameters from the predicted fields. Gradients through the solver help train the field predictor during training.</li>
+<li><strong>20.3 Wrong.</strong> Ordering imposes no metric length scale.</li>
+<li><strong>20.4 Correct.</strong> It predicts disparity from a rectified pair. Its output can then be converted using the rig geometry.</li>
+</ul>
+<p>Source — Week 04 - Camera Projection and Calibration / Epipolar Geometry and the Fundamental Matrix, PDF pp. 22–28 (Calibration), 21–24 (Epipolar).</p>
+</div>
+<h2 id="q21-low-icp-error-at-the-wrong-alignment">Q21 · Low ICP error at the wrong alignment <a class="header-anchor" href="#q21-low-icp-error-at-the-wrong-alignment">#</a></h2>
+<p><em>Mock 03 · Week 05 · 2%</em></p>
+<p>Two scans of a corridor contain repeated, nearly identical alcoves. ICP initialized one alcove away converges with low nearest-neighbor error, but its estimated pose is displaced by one alcove. A distinctive structure visible in both scans was omitted from the registration. Which next step directly addresses the failure?</p>
+<ul>
+<li><strong>A)</strong> Run more ICP iterations from the same converged alignment.</li>
+<li><strong>B)</strong> Use matches on the distinctive structure to initialize the alignment, then refine with ICP.</li>
+<li><strong>C)</strong> Reduce the distance cutoff so only the closest of the current pairs contribute.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A)</strong> A converged wrong local solution can remain stable under additional iterations.</li>
+<li><strong>B)</strong> Those matches can break the symmetry that misled nearest-neighbor assignment.</li>
+<li><strong>C)</strong> The incorrect repeated structures already form close pairs. Stricter gating can preserve them and discard less usual evidence.</li>
+</ul>
+<p>Source — Week 05 - Point Cloud Registration and Pose Estimation, PDF pp. 14–17, 26–28.</p>
+</div>
+<h2 id="q22-describing-a-3d-neighborhood">Q22 · Describing a 3D neighborhood <a class="header-anchor" href="#q22-describing-a-3d-neighborhood">#</a></h2>
+<p><em>Mock 03 · Week 05 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for the lecture's point-cloud descriptors.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Item</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">22.1</td>
+<td>A spin image accumulates neighbors in bins defined relative to the reference point's normal.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">22.2</td>
+<td>FPFH uses local surface normals and relative directions to construct a histogram.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">22.3</td>
+<td>Computing the FPFH descriptor at a single point directly estimates the rigid transform between two clouds.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Correct, 2 Correct, 3 Wrong</div>
+<ul>
+<li><strong>22.1 Correct.</strong> The binning grid is built around the surface normal.</li>
+<li><strong>22.2 Correct.</strong> It summarizes local angular relationships.</li>
+<li><strong>22.3 Wrong.</strong> Descriptors aid matching. Pose estimation needs relationships across the two clouds.</li>
+</ul>
+<p>Source — Week 05 - Point Cloud Registration and Pose Estimation, PDF pp. 29–33.</p>
+</div>
+<h2 id="q23-rigid-fitting-with-known-pairs-python">Q23 · Rigid fitting with known pairs (Python) <a class="header-anchor" href="#q23-rigid-fitting-with-known-pairs-python">#</a></h2>
+<p><em>Mock 03 · Week 05 · 6%</em></p>
+<p>Run the code to create matched 3D point sets in metres. Row i of <code>p</code> corresponds to row i of <code>q</code>. Fit the rigid transform from <code>p</code> to <code>q</code> using column vectors and the convention q ≈ Rp + t.</p>
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">541</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+    <span class="p">[</span><span class="mf">0.7</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.6</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">2.4</span><span class="p">,</span> <span class="mf">1.8</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">3.1</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">2.2</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">],</span>
+    <span class="p">[</span><span class="o">-</span><span class="mf">0.7</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">2.9</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.7</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">1.4</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.9</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.1</span><span class="p">],</span>
+<span class="p">])</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+    <span class="p">[</span><span class="mf">1.625</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.546</span><span class="p">,</span> <span class="mf">1.227</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">0.911</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.076</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.573</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">1.363</span><span class="p">,</span> <span class="mf">2.107</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.083</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">3.901</span><span class="p">,</span> <span class="mf">0.737</span><span class="p">,</span> <span class="mf">1.391</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">0.067</span><span class="p">,</span> <span class="mf">0.794</span><span class="p">,</span> <span class="mf">1.390</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">0.782</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.024</span><span class="p">,</span> <span class="mf">1.021</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">2.220</span><span class="p">,</span> <span class="mf">1.122</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.286</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">1.790</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.921</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.176</span><span class="p">],</span>
+<span class="p">])</span>
+<span class="n">q</span> <span class="o">+=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">q</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">probe</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">])</span>
+</code></pre></div>
+<ol>
+<li>Use <code>np.mean</code> along axis 0 to obtain both centroids and subtract them from their respective point sets. With centered row arrays <code>pc</code> and <code>qc</code>, apply <code>np.linalg.svd</code> to <code>qc.T @ pc</code> to obtain <code>U, _, Vt</code>. Use <code>R = U @ Vt</code>. The fitted determinant is positive for these data.</li>
+<li>Recover the translation as <code>t = q.mean(axis=0) - R @ p.mean(axis=0)</code>. Transform the supplied probe with <code>R @ probe + t</code>.</li>
+</ol>
+<p>What are the x-component of <code>t</code> and the y-component of the transformed probe, in metres? Round both to two decimals.</p>
+<ul>
+<li><strong>A)</strong> 0.59 and -0.46</li>
+<li><strong>B)</strong> 0.26 and -0.71</li>
+<li><strong>C)</strong> 0.19 and 0.19</li>
+<li><strong>D)</strong> 0.46 and -0.62</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: D</div>
+<ul>
+<li><strong>A)</strong> Transpose the fitted rotation and use it in both the translation and residual calculation.</li>
+<li><strong>B)</strong> Perform SVD on the uncentered cross-product q.T @ p, then compute translation with that rotation.</li>
+<li><strong>C)</strong> Take t as the direct centroid difference without rotating the source centroid first.</li>
+<li><strong>D)</strong> Center both clouds, use the fitted rotation from p to q and translate the rotated source centroid to the target centroid.</li>
+</ul>
+<p>Source — Week 05 - Point Cloud Registration and Pose Estimation, PDF pp. 21–23.</p>
+</div>
+<h2 id="q24-core-bridges">Q24 · Core bridges <a class="header-anchor" href="#q24-core-bridges">#</a></h2>
+<p><em>Mock 03 · Week 06 · 2%</em></p>
+<p>Two dense regions are joined by a sparse chain of core points in a DBSCAN result. The interior of each dense region will remain core under a modest increase in the required neighbor count. You keep ε fixed and raise that count until some bridge points cease to be core. There is then no path of core points between the interiors. What happens to the two interiors?</p>
+<ul>
+<li><strong>A)</strong> They remain in one cluster if a chain of border points still connects them.</li>
+<li><strong>B)</strong> They merge more strongly because a larger neighbor count relaxes the density requirement.</li>
+<li><strong>C)</strong> The core interiors split into two clusters.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A)</strong> Border points can join a cluster but cannot supply edges in a path of core points.</li>
+<li><strong>B)</strong> Raising the count tightens the criterion for core status.</li>
+<li><strong>C)</strong> The core regions are no longer density-connected through core edges.</li>
+</ul>
+<p>Source — Week 06 - Point Cloud Clustering and Regression, PDF pp. 43–49.</p>
+</div>
+<h2 id="q25-k-means-assignments">Q25 · k-means assignments <a class="header-anchor" href="#q25-k-means-assignments">#</a></h2>
+<p><em>Mock 03 · Week 06 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for standard Euclidean k-means.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Item</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">25.1</td>
+<td>For fixed centroids, the assignment step uses the mean distance from each point to all other members of each cluster.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">25.2</td>
+<td>For fixed nonempty memberships, replacing each center with its assigned samples' centroid minimizes the within-cluster sum of squared distances.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">25.3</td>
+<td>Once assignments stop changing, the resulting distortion is guaranteed to be the global minimum over all assignments.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Wrong, 2 Correct, 3 Wrong</div>
+<ul>
+<li><strong>25.1 Wrong.</strong> Assignment compares distances to centroids.</li>
+<li><strong>25.2 Correct.</strong> The mean minimizes squared Euclidean deviations for that fixed cluster.</li>
+<li><strong>25.3 Wrong.</strong> Initialization can lead to different locally stable assignments.</li>
+</ul>
+<p>Source — Week 06 - Point Cloud Clustering and Regression, PDF pp. 20–25.</p>
+</div>
+<h2 id="q26-testing-a-fitted-range-correction-python">Q26 · Testing a fitted range correction (Python) <a class="header-anchor" href="#q26-testing-a-fitted-range-correction-python">#</a></h2>
+<p><em>Mock 03 · Week 06 · 5%</em></p>
+<p>A sensor returns raw range x in metres. The reference range is y. Run the code to produce noisy calibration observations. The first 24 rows are for training. The last 9 rows are held out and come from a batch with a different offset.</p>
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">671</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">24</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mf">1.18</span> <span class="o">*</span> <span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1.7</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.18</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="n">y</span><span class="p">[</span><span class="mi">24</span><span class="p">:]</span> <span class="o">-=</span> <span class="mf">0.95</span>
+</code></pre></div>
+<ol>
+<li>Fit <code>sklearn.linear_model.LinearRegression(fit_intercept=True)</code> with <code>.fit(x[:24], y[:24])</code>.</li>
+<li>Use <code>.predict(x[24:])</code> and <code>sklearn.metrics.mean_squared_error</code> to find the held-out MSE.</li>
+</ol>
+<p>What are the predicted range at the first held-out row and the MSE over all held-out rows? Round both to two decimals.</p>
+<ul>
+<li><strong>A)</strong> 4.34 and 1.87</li>
+<li><strong>B)</strong> 5.17 and 0.40</li>
+<li><strong>C)</strong> 5.26 and 0.88</li>
+<li><strong>D)</strong> 5.26 and 0.03</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A)</strong> Fit with fit_intercept=False and force the regression through the origin.</li>
+<li><strong>B)</strong> Fit on all rows, leaking the held-out observations into training.</li>
+<li><strong>C)</strong> Fit the intercept and slope on the training rows, then evaluate on the held-out rows.</li>
+<li><strong>D)</strong> Predict from the correct model but report MSE on the training rows.</li>
+</ul>
+<p>Source — Week 06 - Point Cloud Clustering and Regression, PDF pp. 11–16.</p>
+</div>
+<h2 id="q27-a-change-of-bandwidth">Q27 · A change of bandwidth <a class="header-anchor" href="#q27-a-change-of-bandwidth">#</a></h2>
+<p><em>Mock 03 · Week 06 · 2%</em></p>
+<p>A mean-shift implementation uses a flat window. With a large bandwidth, windows started near two neighboring density peaks at first include samples from both groups and converge to one mode. Which change can make the groups separate, assuming both peaks remain well sampled?</p>
+<ul>
+<li><strong>A)</strong> Decrease the bandwidth so the updates near each peak draw on a more local neighborhood.</li>
+<li><strong>B)</strong> Increase the bandwidth so the two peaks exert influence over separate windows.</li>
+<li><strong>C)</strong> Keep the bandwidth and run additional updates after all starts have converged.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A)</strong> A smaller window reduces averaging across the gap.</li>
+<li><strong>B)</strong> Larger windows encompass at least as much of the other group at a fixed starting position.</li>
+<li><strong>C)</strong> Additional updates at the same fixed point do not separate the modes.</li>
+</ul>
+<p>Source — Week 06 - Point Cloud Clustering and Regression, PDF pp. 27–29, 37–39.</p>
+</div>
+<h2 id="q28-predicting-belief-near-a-boundary">Q28 · Predicting belief near a boundary <a class="header-anchor" href="#q28-predicting-belief-near-a-boundary">#</a></h2>
+<p><em>Mock 03 · Week 07 · 3%</em></p>
+<p>A robot has belief (0.20, 0.50, 0.30) over cells 1, 2, 3. Its next action independently leaves it in the same cell with probability 0.25 or moves it one cell to the right with probability 0.75. An intended move right out of cell 3 leaves it in cell 3. No new measurement is used. What are the predicted probabilities for cells 2 and 3, in that order? Round to three decimals.</p>
+<ul>
+<li><strong>A)</strong> 0.350 and 0.075</li>
+<li><strong>B)</strong> 0.355 and 0.581</li>
+<li><strong>C)</strong> 0.250 and 0.750</li>
+<li><strong>D)</strong> 0.275 and 0.675</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: D</div>
+<ul>
+<li><strong>A)</strong> This applies the shift to the left, with a matching stay-at-boundary rule.</li>
+<li><strong>B)</strong> This discards the blocked rightward mass and renormalizes the remainder.</li>
+<li><strong>C)</strong> This propagates only from the most likely starting cell.</li>
+<li><strong>D)</strong> Cell 2 gets stationary mass from cell 2 and incoming mass from cell 1. Cell 3 retains all its prior mass and receives right-moving mass from cell 2.</li>
+</ul>
+<p>Source — Week 07 - State Estimation - Histogram and Kalman Filters, PDF pp. 8–12.</p>
+</div>
+<h2 id="q29-retuning-for-unpredictable-motion">Q29 · Retuning for unpredictable motion <a class="header-anchor" href="#q29-retuning-for-unpredictable-motion">#</a></h2>
+<p><em>Mock 03 · Week 07 · 2%</em></p>
+<p>In a scalar Kalman model with x_k = x_(k−1) + w_k and z_k = x_k + v_k, the robot makes faster, less predictable maneuvers. You increase the process variance Q. For the next step, keep the same prior variance and sensor variance R &gt; 0. What happens to the predicted variance and to the measurement gain?</p>
+<ul>
+<li><strong>A)</strong> The predicted variance increases and the gain decreases.</li>
+<li><strong>B)</strong> The predicted variance and the gain both increase.</li>
+<li><strong>C)</strong> The predicted variance stays fixed and the gain decreases.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A)</strong> This uses the gain's response to increased measurement noise instead of process noise.</li>
+<li><strong>B)</strong> Process noise raises predicted variance, which raises its share of the total predicted measurement variance.</li>
+<li><strong>C)</strong> That describes an increase in R alone, which does not enter the state prediction.</li>
+</ul>
+<p>Source — Week 07 - State Estimation - Histogram and Kalman Filters, PDF pp. 22, 29–30.</p>
+</div>
+<h2 id="q30-approximating-nonlinear-or-ambiguous-beliefs">Q30 · Approximating nonlinear or ambiguous beliefs <a class="header-anchor" href="#q30-approximating-nonlinear-or-ambiguous-beliefs">#</a></h2>
+<p><em>Mock 03 · Week 07 · 2%</em></p>
+<p>Mark each statement Correct or Wrong for the lecture's state-estimation extensions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Item</th>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">30.1</td>
+<td>The UKF retains each sigma point as a persistent weighted location hypothesis so that its posterior can remain bimodal.</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">30.2</td>
+<td>A particle filter can weight samples by measurement likelihood before normalizing and resampling.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">30.3</td>
+<td>In the lecture's KalmanNet diagram, the neural gain estimate still acts on an innovation derived from the measurement and prediction.</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-answer"><div class="callout-title">Answers: 1 Wrong, 2 Correct, 3 Correct</div>
+<ul>
+<li><strong>30.1 Wrong.</strong> Its sigma points approximate moments of a single Gaussian.</li>
+<li><strong>30.2 Correct.</strong> This implements the measurement update on a sample representation.</li>
+<li><strong>30.3 Correct.</strong> It replaces gain computation while retaining the innovation-based correction.</li>
+</ul>
+<p>Source — Week 07 - State Estimation - Histogram and Kalman Filters, PDF pp. 31–34.</p>
+</div>
+<h2 id="q31-orientation-of-a-locally-planar-patch">Q31 · Orientation of a locally planar patch <a class="header-anchor" href="#q31-orientation-of-a-locally-planar-patch">#</a></h2>
+<p><em>Mock 03 · Week 08 · 2%</em></p>
+<p>A centered PCA of a lidar neighborhood on an approximately flat surface has two large, comparable eigenvalues and one much smaller eigenvalue. You need a normal that points toward the sensor. Which procedure is appropriate?</p>
+<ul>
+<li><strong>A)</strong> Choose the largest-eigenvalue direction and flip it toward the sensor.</li>
+<li><strong>B)</strong> Choose the smallest-eigenvalue direction and retain the sign returned by the solver.</li>
+<li><strong>C)</strong> Use the direction from the neighborhood centroid to the sensor as the surface normal.</li>
+<li><strong>D)</strong> Choose the least-variance direction and flip its sign toward the sensor.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: D</div>
+<ul>
+<li><strong>A)</strong> That direction follows large spread within the plane.</li>
+<li><strong>B)</strong> Eigenvector sign is arbitrary, so that sign does not guarantee sensor-facing orientation.</li>
+<li><strong>C)</strong> That is a viewing direction and is generally not perpendicular to the patch.</li>
+<li><strong>D)</strong> That direction is perpendicular to the two dominant directions. The dot product with the sensor direction determines the facing sign.</li>
+</ul>
+<p>Source — Week 08 - Classification, PCA and Object Detection, PDF pp. 19–21.</p>
+</div>
+<h2 id="q32-neighbor-votes-under-feature-noise-python">Q32 · Neighbor votes under feature noise (Python) <a class="header-anchor" href="#q32-neighbor-votes-under-feature-noise-python">#</a></h2>
+<p><em>Mock 03 · Week 08 · 5%</em></p>
+<p>Run the code to generate two local neighborhoods of labeled feature vectors and two query vectors. The two features are already on comparable scales.</p>
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">819</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+    <span class="p">[</span><span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.82</span><span class="p">,</span> <span class="mf">0.82</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.00</span><span class="p">,</span> <span class="mf">0.78</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.37</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">],</span>
+    <span class="p">[</span><span class="mf">6.45</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">],</span> <span class="p">[</span><span class="mf">6.85</span><span class="p">,</span> <span class="mf">0.87</span><span class="p">],</span> <span class="p">[</span><span class="mf">7.03</span><span class="p">,</span> <span class="mf">0.78</span><span class="p">],</span> <span class="p">[</span><span class="mf">7.41</span><span class="p">,</span> <span class="mf">0.03</span><span class="p">],</span>
+<span class="p">])</span>
+<span class="n">X</span> <span class="o">+=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.004</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">query</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">6.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>
+</code></pre></div>
+<ol>
+<li>Use <code>sklearn.neighbors.KNeighborsClassifier(n_neighbors=3, metric=&quot;euclidean&quot;, weights=&quot;uniform&quot;)</code> and fit it to <code>X, y</code>.</li>
+<li>Use <code>.predict_proba(query)</code> to extract the class-1 probability for each query. Select the column for the class labeled 1.</li>
+</ol>
+<p>Which probabilities result, in query row order? Round both to two decimals.</p>
+<ul>
+<li><strong>A)</strong> 0.43 and 0.58</li>
+<li><strong>B)</strong> 0.00 and 1.00</li>
+<li><strong>C)</strong> 0.67 and 0.33</li>
+<li><strong>D)</strong> 0.33 and 0.67</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A)</strong> Use inverse-distance weighting instead of uniform votes.</li>
+<li><strong>B)</strong> Use only the closest neighbor, producing a probability of 0 or 1.</li>
+<li><strong>C)</strong> Use the three Euclidean nearest neighbors of each query and divide the class-1 count by three.</li>
+<li><strong>D)</strong> Use Manhattan distance, which changes the third selected neighbor at each query.</li>
+</ul>
+<p>Source — Week 08 - Classification, PCA and Object Detection, PDF pp. 23–26.</p>
+</div>
+<h2 id="q33-finding-objects-at-an-unseen-scale">Q33 · Finding objects at an unseen scale <a class="header-anchor" href="#q33-finding-objects-at-an-unseen-scale">#</a></h2>
+<p><em>Mock 03 · Week 08 · 2%</em></p>
+<p>A single-scale sliding-window detector rarely proposes a high-scoring box for vehicles that occupy about half the pixel width and height it was trained on. Its features and classifier remain fixed. Which change most directly lets its fixed-size window evaluate those small vehicles at a comparable apparent size?</p>
+<ul>
+<li><strong>A)</strong> Use an image pyramid that includes a 2× enlargement of the original image.</li>
+<li><strong>B)</strong> Use an image pyramid that includes a 2× downsampling of the original image.</li>
+<li><strong>C)</strong> Halve the stride at the original scale.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A)</strong> The smaller vehicles occupy roughly the training footprint in that enlarged image.</li>
+<li><strong>B)</strong> That makes those vehicles even smaller relative to the window.</li>
+<li><strong>C)</strong> Finer placement helps alignment but does not change the ratio of object size to window size.</li>
+</ul>
+<p>Source — Week 08 - Classification, PCA and Object Detection, PDF pp. 38–41.</p>
+</div>
+<h2 id="q34-choosing-a-patch-for-local-tracking">Q34 · Choosing a patch for local tracking <a class="header-anchor" href="#q34-choosing-a-patch-for-local-tracking">#</a></h2>
+<p><em>Mock 03 · Week 09 · 2%</em></p>
+<p>For Lucas–Kanade tracking, two equally bright patches have the same number of pixels. Patch A shows a straight edge with image gradients in essentially one direction. Patch B shows a corner with gradients in two independent directions. Small constant motion and brightness constancy hold in both. Which claim about the local displacement estimate is best supported?</p>
+<ul>
+<li><strong>A)</strong> The two patches constrain it equally well because their linear systems contain the same number of equations.</li>
+<li><strong>B)</strong> Patch B better constrains both displacement components.</li>
+<li><strong>C)</strong> Patch A better constrains both components because the straight edge has a consistent gradient.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: B</div>
+<ul>
+<li><strong>A)</strong> Many equations from parallel gradients can still constrain just one motion component.</li>
+<li><strong>B)</strong> Independent gradient directions give independent motion constraints.</li>
+<li><strong>C)</strong> A consistent direction constrains motion across the edge while leaving motion along it weakly constrained.</li>
+</ul>
+<p>Source — Week 09 - Visual Odometry and VIO, PDF pp. 9–12.</p>
+</div>
+<h2 id="q35-biases-in-a-visual-inertial-state">Q35 · Biases in a visual-inertial state <a class="header-anchor" href="#q35-biases-in-a-visual-inertial-state">#</a></h2>
+<p><em>Mock 03 · Week 09 · 2%</em></p>
+<p>Which pair of calibration errors does the lecture's visual-inertial tracking state explicitly model as sensor biases alongside pose and velocity?</p>
+<ul>
+<li><strong>A)</strong> Camera principal-point bias and accelerometer bias.</li>
+<li><strong>B)</strong> Gyroscope bias and camera focal-length bias.</li>
+<li><strong>C)</strong> Accelerometer bias and gyroscope bias.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: C</div>
+<ul>
+<li><strong>A)</strong> The state discussed includes two IMU bias vectors. Camera principal point is an intrinsic parameter outside this listed state.</li>
+<li><strong>B)</strong> The gyroscope bias belongs here, while focal length is not the other inertial bias.</li>
+<li><strong>C)</strong> The state carries a separate bias for each inertial sensor.</li>
+</ul>
+<p>Source — Week 09 - Visual Odometry and VIO, PDF pp. 27–28.</p>
+</div>
+<h2 id="q36-an-appearance-match-after-a-long-loop">Q36 · An appearance match after a long loop <a class="header-anchor" href="#q36-an-appearance-match-after-a-long-loop">#</a></h2>
+<p><em>Mock 03 · Week 10 · 3%</em></p>
+<p>A visual SLAM system returns to a lobby after a long route. Appearance retrieval proposes an old keyframe that looks similar. Several different lobbies in the building have the same decor. Which use of the candidate is appropriate?</p>
+<ul>
+<li><strong>A)</strong> Add a loop constraint after geometric verification.</li>
+<li><strong>B)</strong> Treat it as the previous frame and overwrite only the current pose with the stored old pose.</li>
+<li><strong>C)</strong> Add a loop edge directly, with information proportional to visual similarity.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A)</strong> A verified loop edge lets the graph optimize the trajectory while respecting other measurements.</li>
+<li><strong>B)</strong> Old and new views may differ in pose. Overwriting one node also ignores the chain of graph constraints.</li>
+<li><strong>C)</strong> Similar appearance is retrieval evidence but does not establish a geometric relationship.</li>
+</ul>
+<p>Source — Week 10 - Visual SLAM and Optimization, PDF pp. 14–17, 42–43.</p>
+</div>
+<h2 id="q37-distributing-an-inconsistent-loop-residual">Q37 · Distributing an inconsistent loop residual <a class="header-anchor" href="#q37-distributing-an-inconsistent-loop-residual">#</a></h2>
+<p><em>Mock 03 · Week 10 · 3%</em></p>
+<p>In a 1D pose graph, anchor x₀ = 0 m. Two odometry edges measure x₁ − x₀ = +3 m and x₂ − x₁ = +5 m. A verified loop edge measures x₂ − x₀ = +5 m. All three residuals have equal weight. Choose x₁ and x₂ that minimize the sum of squared residuals. Round both to one decimal.</p>
+<ul>
+<li><strong>A)</strong> 1.5 m and 5.0 m</li>
+<li><strong>B)</strong> 3.0 m and 6.5 m</li>
+<li><strong>C)</strong> 3.0 m and 8.0 m</li>
+<li><strong>D)</strong> 2.0 m and 6.0 m</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: D</div>
+<ul>
+<li><strong>A)</strong> This treats the loop measurement as an exact constraint and only spreads the discrepancy across the odometry edges.</li>
+<li><strong>B)</strong> This fixes the first odometry edge exactly and compromises only at the last pose.</li>
+<li><strong>C)</strong> This satisfies both odometry edges exactly and puts the entire discrepancy on the loop.</li>
+<li><strong>D)</strong> The two odometry increments shrink by 1 m each and the loop residual is +1 m. Equal weights spread the discrepancy equally in magnitude.</li>
+</ul>
+<p>Source — Week 10 - Visual SLAM and Optimization, PDF pp. 15–16, 18–23.</p>
+</div>
+<h2 id="q38-redundant-views-in-visual-slam">Q38 · Redundant views in visual SLAM <a class="header-anchor" href="#q38-redundant-views-in-visual-slam">#</a></h2>
+<p><em>Mock 03 · Week 10 · 2%</em></p>
+<p>A keyframe-based visual SLAM system spends most of its compute in local mapping. A robot frequently stops, and the tracker inserts nearly identical frames as keyframes while it is stationary. Which change reduces redundant mapping inputs while retaining per-frame tracking and local bundle adjustment?</p>
+<ul>
+<li><strong>A)</strong> Keep tracking incoming frames but insert fewer near-duplicate keyframes into local mapping.</li>
+<li><strong>B)</strong> Keep every keyframe and raise the minimum similarity for detecting loops.</li>
+<li><strong>C)</strong> Keep every keyframe and reduce the number of local bundle-adjustment iterations.</li>
+</ul>
+<div class="callout callout-answer"><div class="callout-title">Answer: A</div>
+<ul>
+<li><strong>A)</strong> Tracking can continue per frame while mapping and bundle adjustment use a selected subset.</li>
+<li><strong>B)</strong> A stricter retrieval gate affects loop candidates, leaving the many duplicate keyframes in local mapping.</li>
+<li><strong>C)</strong> That reduces solver effort per update, while the duplicate keyframes still enter the map.</li>
+</ul>
+<p>Source — Week 10 - Visual SLAM and Optimization, PDF pp. 36, 41–44.</p>
+</div>
+<nav class="prevnext"><a class="prev" href="practice-mock-02.html"><span>← Previous</span>Mock 02 Q&amp;A</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#q1-otsu-threshold-selection">Q1 · Otsu threshold selection</a></li><li class="toc-l2"><a href="#q2-channels-and-pixel-locations">Q2 · Channels and pixel locations</a></li><li class="toc-l2"><a href="#q3-denoising-before-thresholding-python">Q3 · Denoising before thresholding (Python)</a></li><li class="toc-l2"><a href="#q4-separating-joined-regions">Q4 · Separating joined regions</a></li><li class="toc-l2"><a href="#q5-detail-addition-sharpening">Q5 · Detail-addition sharpening</a></li><li class="toc-l2"><a href="#q6-verifying-learned-correspondences">Q6 · Verifying learned correspondences</a></li><li class="toc-l2"><a href="#q7-sift-orientation-and-description">Q7 · SIFT orientation and description</a></li><li class="toc-l2"><a href="#q8-signed-derivatives-python">Q8 · Signed derivatives (Python)</a></li><li class="toc-l2"><a href="#q9-hough-accumulator-resolution">Q9 · Hough accumulator resolution</a></li><li class="toc-l2"><a href="#q10-choosing-a-flow-estimator">Q10 · Choosing a flow estimator</a></li><li class="toc-l2"><a href="#q11-evaluating-robust-fits">Q11 · Evaluating robust fits</a></li><li class="toc-l2"><a href="#q12-missing-stereo-evidence">Q12 · Missing stereo evidence</a></li><li class="toc-l2"><a href="#q13-epipolar-construction">Q13 · Epipolar construction</a></li><li class="toc-l2"><a href="#q14-regularization-in-stereo">Q14 · Regularization in stereo</a></li><li class="toc-l2"><a href="#q15-cropped-and-resized-stereo-pair">Q15 · Cropped and resized stereo pair</a></li><li class="toc-l2"><a href="#q16-exposure-offset-in-local-matching">Q16 · Exposure offset in local matching</a></li><li class="toc-l2"><a href="#q17-where-the-camera-is-located">Q17 · Where the camera is located</a></li><li class="toc-l2"><a href="#q18-a-calibration-system-with-excess-equations">Q18 · A calibration system with excess equations</a></li><li class="toc-l2"><a href="#q19-using-a-fundamental-matrix-in-both-directions">Q19 · Using a fundamental matrix in both directions</a></li><li class="toc-l2"><a href="#q20-what-learned-geometry-still-needs">Q20 · What learned geometry still needs</a></li><li class="toc-l2"><a href="#q21-low-icp-error-at-the-wrong-alignment">Q21 · Low ICP error at the wrong alignment</a></li><li class="toc-l2"><a href="#q22-describing-a-3d-neighborhood">Q22 · Describing a 3D neighborhood</a></li><li class="toc-l2"><a href="#q23-rigid-fitting-with-known-pairs-python">Q23 · Rigid fitting with known pairs (Python)</a></li><li class="toc-l2"><a href="#q24-core-bridges">Q24 · Core bridges</a></li><li class="toc-l2"><a href="#q25-k-means-assignments">Q25 · k-means assignments</a></li><li class="toc-l2"><a href="#q26-testing-a-fitted-range-correction-python">Q26 · Testing a fitted range correction (Python)</a></li><li class="toc-l2"><a href="#q27-a-change-of-bandwidth">Q27 · A change of bandwidth</a></li><li class="toc-l2"><a href="#q28-predicting-belief-near-a-boundary">Q28 · Predicting belief near a boundary</a></li><li class="toc-l2"><a href="#q29-retuning-for-unpredictable-motion">Q29 · Retuning for unpredictable motion</a></li><li class="toc-l2"><a href="#q30-approximating-nonlinear-or-ambiguous-beliefs">Q30 · Approximating nonlinear or ambiguous beliefs</a></li><li class="toc-l2"><a href="#q31-orientation-of-a-locally-planar-patch">Q31 · Orientation of a locally planar patch</a></li><li class="toc-l2"><a href="#q32-neighbor-votes-under-feature-noise-python">Q32 · Neighbor votes under feature noise (Python)</a></li><li class="toc-l2"><a href="#q33-finding-objects-at-an-unseen-scale">Q33 · Finding objects at an unseen scale</a></li><li class="toc-l2"><a href="#q34-choosing-a-patch-for-local-tracking">Q34 · Choosing a patch for local tracking</a></li><li class="toc-l2"><a href="#q35-biases-in-a-visual-inertial-state">Q35 · Biases in a visual-inertial state</a></li><li class="toc-l2"><a href="#q36-an-appearance-match-after-a-long-loop">Q36 · An appearance match after a long loop</a></li><li class="toc-l2"><a href="#q37-distributing-an-inconsistent-loop-residual">Q37 · Distributing an inconsistent loop residual</a></li><li class="toc-l2"><a href="#q38-redundant-views-in-visual-slam">Q38 · Redundant views in visual SLAM</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

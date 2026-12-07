@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point-cloud clustering &amp; regression · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="07-clustering-regression">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html" class="active">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Topics</div><h1>Point-cloud clustering &amp; regression</h1><p class="summary">Week 6. The machine-learning taxonomy (supervised / unsupervised / reinforcement; regression / classification / clustering), regression (linear, polynomial, locally weighted; MSE; line and plane fitting on point clouds), and the three clustering algorithms: k-means (distortion, elbow, silhouette, its issues), mean shift (kernel density, bandwidth, modes, attraction basins) and DBSCAN (ε, MinPts, core / border / noise, density-connected). Plus which feature space to cluster in (xyz, xyz + colour, xyz + normals).</p><p class="code-pointer"><a href="code-07-clustering-regression.html">⌨ All code for this chapter →</a></p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Read <strong><a href="#at-a-glance">At a glance</a></strong> first. Every algorithm has a picture, a step list, and a <strong>Tiny worked example</strong> with numbers small enough to do by hand. The runnable code is on the <strong><a href="code-07-clustering-regression.html">code page</a></strong>. Classification (k-NN, SVM) and PCA are the Week 8 topic: <a href="09-classification-pca-detection.html">chapter 09</a>.</p>
+</div>
+<h2 id="at-a-glance">At a glance <a class="header-anchor" href="#at-a-glance">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Kind</th>
+<th>You must choose</th>
+<th>Finds the number of clusters?</th>
+<th>Cluster shapes</th>
+<th>Noise handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Linear / polynomial regression</strong></td>
+<td>supervised, numeric target</td>
+<td>model (degree)</td>
+<td>–</td>
+<td>–</td>
+<td>outliers pull the fit (use RANSAC, <a href="03-robust-fitting.html">chapter 03</a>)</td>
+</tr>
+<tr>
+<td><strong>k-means</strong></td>
+<td>unsupervised</td>
+<td><strong>k</strong>, initial centres</td>
+<td><strong>no</strong>, you give k</td>
+<td><strong>convex</strong> only</td>
+<td>every point is assigned (no noise label)</td>
+</tr>
+<tr>
+<td><strong>Mean shift</strong></td>
+<td>unsupervised</td>
+<td><strong>bandwidth h</strong> (and kernel)</td>
+<td><strong>yes</strong></td>
+<td>any (follows density modes)</td>
+<td>every point goes to some mode</td>
+</tr>
+<tr>
+<td><strong>DBSCAN</strong></td>
+<td>unsupervised</td>
+<td><strong>ε</strong> and <strong>MinPts</strong></td>
+<td><strong>yes</strong></td>
+<td><strong>any</strong> (non-convex)</td>
+<td><strong>yes: noise points get label −1</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-03.png" alt="Slide 3: outline." loading="lazy"><figcaption>Slide 3: outline. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-3">Week 6 · Point Cloud Clustering And Regression · slide 3</a></figcaption></figure></p>
+<hr />
+<h2 id="what-are-clustering-and-regression-slides-5-8">What are clustering and regression? (slides 5–8) <a class="header-anchor" href="#what-are-clustering-and-regression-slides-5-8">#</a></h2>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_taxonomy.png" alt="The machine-learning taxonomy from slide 6." loading="lazy"><figcaption>The machine-learning taxonomy from slide 6.</figcaption></figure></p>
+<div class="callout callout-term" id="term-supervised-learning"><div class="callout-title"><a href="#term-supervised-learning">Supervised learning</a></div>
+<p>Learning from examples whose <strong>target values are known</strong> (slide 6): every training sample comes with the right answer (a number or a label). Two kinds: <strong>regression</strong> and <strong>classification</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-unsupervised-learning"><div class="callout-title"><a href="#term-unsupervised-learning">Unsupervised learning</a></div>
+<p>Learning when the <strong>target values are unknown</strong> (slide 6): no labels, only the data. <strong>Clustering</strong> groups together similar instances. Advantage: no labelled data needed (slide 52).</p>
+</div>
+<div class="callout callout-term" id="term-reinforcement-learning"><div class="callout-title"><a href="#term-reinforcement-learning">Reinforcement learning</a></div>
+<p>Interacting with a dynamic environment where the system must perform a certain goal (slide 6), learning from rewards rather than from labelled examples. Not examined in detail in this course.</p>
+</div>
+<div class="callout callout-term" id="term-regression"><div class="callout-title"><a href="#term-regression">Regression</a></div>
+<p>Supervised learning where the <strong>target value is numeric</strong> (slides 6, 10), e.g. predict a height, a distance, the z of a surface at (x, y).</p>
+</div>
+<div class="callout callout-term" id="term-classification"><div class="callout-title"><a href="#term-classification">Classification</a></div>
+<p>Supervised learning where the <strong>target value is nominal</strong>, a category (slide 6), e.g. car / pedestrian / cyclist. Full treatment in <a href="09-classification-pca-detection.html">chapter 09</a>.</p>
+</div>
+<div class="callout callout-term" id="term-clustering"><div class="callout-title"><a href="#term-clustering">Clustering</a></div>
+<p>Unsupervised: <strong>partition a point cloud (or any data) into groups of similar points</strong>, i.e. clusters, finding the underlying structure (slides 18–19). No labels are given; the algorithm decides what &quot;similar&quot; means through a distance in some feature space.</p>
+</div>
+<div class="callout callout-why"><div class="callout-title">Why is ML important for perception? (slide 8)</div>
+<ul>
+<li>Create <strong>initial object hypotheses</strong>, e.g. cluster a scene into separate objects, then feed each cluster to <strong>pose estimation</strong> (<a href="06-point-cloud-registration.html">chapter 06</a>).</li>
+<li>Build an <strong>abstract representation of the scene</strong> (ground plane + walls + objects instead of a million points).</li>
+<li>Also: fit models (lines, planes, surfaces) to noisy sensor data; detect anomalies like <strong>potholes</strong> (slide 53).</li>
+</ul>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-06.png" alt="Slide 6: a taxonomy of ML algorithms." loading="lazy"><figcaption>Slide 6: a taxonomy of ML algorithms. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-6">Week 6 · Point Cloud Clustering And Regression · slide 6</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-08.png" alt="Slide 8: why ML matters for perception." loading="lazy"><figcaption>Slide 8: why ML matters for perception. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-8">Week 6 · Point Cloud Clustering And Regression · slide 8</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: which kind of problem is it?</div>
+<ul>
+<li>&quot;Predict the depth (in metres) of a pixel&quot;: number → <strong>regression</strong>.</li>
+<li>&quot;Is this LiDAR point ground, building or pole?&quot; with labelled training data: category → <strong>classification</strong>.</li>
+<li>&quot;Split this point cloud into separate objects&quot;, no labels: → <strong>clustering</strong>.</li>
+<li>&quot;A robot learns to drive by trial and error with rewards&quot;: → <strong>reinforcement learning</strong>.</li>
+</ul>
+</div>
+<hr />
+<h2 id="regression-slides-10-16">Regression (slides 10–16) <a class="header-anchor" href="#regression-slides-10-16">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-10.png" alt="Slide 10: regression is supervised, numeric target." loading="lazy"><figcaption>Slide 10: regression is supervised, numeric target. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-10">Week 6 · Point Cloud Clustering And Regression · slide 10</a></figcaption></figure></p>
+<p>Regression assigns the correct <strong>significance (weights)</strong> to the input variables and forms a <strong>weighted linear combination</strong> of them that predicts the output (slide 11). With 1 input and 1 output the result is a <strong>regression line</strong>; with <span class="math-inline">n-1</span> inputs and 1 output it is an <strong><span class="math-inline">(n-1)</span>-dimensional hyperplane</strong> in <span class="math-inline">n</span>-dimensional space (e.g. 2 inputs x, y → a plane for z).</p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-11.png" alt="Slide 11: regression weights the inputs." loading="lazy"><figcaption>Slide 11: regression weights the inputs. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-11">Week 6 · Point Cloud Clustering And Regression · slide 11</a></figcaption></figure></p>
+<div class="callout callout-def"><div class="callout-title">The regression model (slide 12)</div>
+<p>Find a function <span class="math-inline">f</span> with <span class="math-inline">y = f(x) + \varepsilon</span>, where <span class="math-inline">\varepsilon</span> is noise.</p>
+<ul>
+<li><strong><a class="term" href="03-robust-fitting.html#term-least-squares" data-term="least squares">Linear regression</a>:</strong> assumes <span class="math-inline">f</span> is linear.</li>
+<li><strong>Locally weighted regression:</strong> fits <strong>multiple linear models on small neighbourhoods</strong> of the data (each prediction uses a line fitted to the nearby points, weighted by closeness), so the overall curve can bend.</li>
+</ul>
+</div>
+<div class="callout callout-term" id="term-mse"><div class="callout-title"><a href="#term-mse">MSE</a><span class="aliases">also: mean squared error</span></div>
+<p>The standard error function for regression (slide 13):
+<div class="math-block">\text{MSE} = \frac1N\sum_{n=1}^{N}(t_n - y_n)^2</div>
+<span class="math-inline">t_n</span> = true value, <span class="math-inline">y_n</span> = predicted value. Squared, so large errors count a lot (and outliers dominate). RMSE = <span class="math-inline">\sqrt{\text{MSE}}</span> (same unit as <span class="math-inline">y</span>); SSE = <span class="math-inline">\sum(t_n - y_n)^2</span> = <span class="math-inline">N\cdot</span>MSE.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in y = bᵀx + c (slide 14)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">x = (x_1, \dots, x_n)</span></td>
+<td>the inputs (features) of one sample</td>
+</tr>
+<tr>
+<td><span class="math-inline">b = (b_1, \dots, b_n)</span></td>
+<td><strong>regression coefficients</strong> (weights), one per input</td>
+</tr>
+<tr>
+<td><span class="math-inline">c</span></td>
+<td>intercept (offset), the output when all inputs are 0</td>
+</tr>
+<tr>
+<td><span class="math-inline">y = b_1x_1 + \dots + b_nx_n + c = b^\top x + c</span></td>
+<td>predicted output</td>
+</tr>
+<tr>
+<td>goal</td>
+<td>find <span class="math-inline">b</span> (and <span class="math-inline">c</span>) minimising the squared error between true and predicted outputs</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>The closed-form solution is least squares: stack the samples in <span class="math-inline">X</span> (with a column of 1s for <span class="math-inline">c</span>) and solve <span class="math-inline">\beta = (X^\top X)^{-1}X^\top y</span>; for one input, slope <span class="math-inline">= \text{Cov}(x, y)/\text{Var}(x)</span> and intercept <span class="math-inline">= \bar y - \text{slope}\cdot\bar x</span>. The derivation, total least squares and the outlier problem are in <a href="03-robust-fitting.html#least-squares">chapter 03</a>.</p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-12.png" alt="Slide 12: y = f(x) + ε." loading="lazy"><figcaption>Slide 12: y = f(x) + ε. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-12">Week 6 · Point Cloud Clustering And Regression · slide 12</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-13.png" alt="Slide 13: mean squared error." loading="lazy"><figcaption>Slide 13: mean squared error. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-13">Week 6 · Point Cloud Clustering And Regression · slide 13</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-14.png" alt="Slide 14: linear regression." loading="lazy"><figcaption>Slide 14: linear regression. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-14">Week 6 · Point Cloud Clustering And Regression · slide 14</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-polynomial-regression"><div class="callout-title"><a href="#term-polynomial-regression">Polynomial regression</a></div>
+<p>When a straight line does not fit, <strong>add dimensions to the input</strong>: <span class="math-inline">X = [x, x^2, x^3, \dots, x^n]</span> (slide 15). The model is then still <strong>linear in the coefficients</strong>, so it is solved exactly like linear regression. The <strong>degree <span class="math-inline">n</span> is found by cross-validation</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-cross-validation"><div class="callout-title"><a href="#term-cross-validation">Cross-validation</a><span class="aliases">also: k-fold cross-validation</span></div>
+<p>Estimating how well a model works on <strong>unseen</strong> data: split the data into <span class="math-inline">k</span> parts (folds), train on <span class="math-inline">k-1</span>, measure the error on the held-out fold, rotate, average. Used to choose a degree, a k, a bandwidth… The <strong>training</strong> error always falls as the model gets more complex; the <strong>cross-validated</strong> error falls and then rises again.</p>
+</div>
+<div class="callout callout-term" id="term-overfitting"><div class="callout-title"><a href="#term-overfitting">Overfitting</a><span class="aliases">also: underfitting</span></div>
+<p><strong>Underfitting:</strong> the model is too simple to follow the data (a line through a parabola): high error on training and test data. <strong>Overfitting:</strong> the model is so flexible it fits the noise (degree-12 polynomial through 18 points): tiny training error, large error on new data.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_regression.png" alt="Underfit, good fit and overfit; residuals are the vertical red bars." loading="lazy"><figcaption>Underfit, good fit and overfit; residuals are the vertical red bars.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-15.png" alt="Slide 15: polynomial regression." loading="lazy"><figcaption>Slide 15: polynomial regression. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-15">Week 6 · Point Cloud Clustering And Regression · slide 15</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: fit a line by hand</div>
+<p>Points <span class="math-inline">(0, 1), (1, 3), (2, 4), (3, 6)</span>.</p>
+<ol>
+<li>Means: <span class="math-inline">\bar x = 1.5</span>, <span class="math-inline">\bar y = 3.5</span>.</li>
+<li><span class="math-inline">\text{Cov}(x, y) = \frac14[(-1.5)(-2.5) + (-0.5)(-0.5) + (0.5)(0.5) + (1.5)(2.5)] = \frac14[3.75 + 0.25 + 0.25 + 3.75] = 2.0</span>.</li>
+<li><span class="math-inline">\text{Var}(x) = \frac14[2.25 + 0.25 + 0.25 + 2.25] = 1.25</span>.</li>
+<li>Slope <span class="math-inline">b = 2.0/1.25 = 1.6</span>; intercept <span class="math-inline">c = 3.5 - 1.6\cdot1.5 = 1.1</span>. Line: <span class="math-inline">y = 1.6x + 1.1</span>.</li>
+<li>Predictions <span class="math-inline">1.1, 2.7, 4.3, 5.9</span>; errors <span class="math-inline">-0.1, 0.3, -0.3, 0.1</span>; MSE <span class="math-inline">= (0.01 + 0.09 + 0.09 + 0.01)/4 = 0.05</span>.</li>
+</ol>
+</div>
+<div class="callout callout-why"><div class="callout-title">Regression on 3D point clouds (slide 16)</div>
+<ul>
+<li><strong>Line fitting:</strong> a wall in a 2D LiDAR scan (Week 6 exercise 3: polar readings → <span class="math-inline">x = r\cos\theta</span>, <span class="math-inline">y = r\sin\theta</span> → <code>RANSACRegressor</code>).</li>
+<li><strong>Plane fitting:</strong> the ground: <span class="math-inline">z = c + b_1x + b_2y</span> (two inputs, one output).</li>
+<li><strong>Non-linear surfaces:</strong> polynomial regression in x and y.</li>
+</ul>
+<p>Plain regression minimises <strong>vertical</strong> errors (in <span class="math-inline">y</span> or <span class="math-inline">z</span>); for a near-vertical wall, model <span class="math-inline">x</span> as a function of <span class="math-inline">y</span> instead, or use total least squares / a RANSAC plane (<a href="03-robust-fitting.html">chapter 03</a>, <a href="06-point-cloud-registration.html">chapter 06</a>).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-16.png" alt="Slide 16: regression on point clouds." loading="lazy"><figcaption>Slide 16: regression on point clouds. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-16">Week 6 · Point Cloud Clustering And Regression · slide 16</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-07-clustering-regression.html#r-regression-fit"><span class="rl-kind">Code</span><span class="rl-title">regression. Linear regression by hand (normal equations and cov/var), MSE, polynomial regression with the</span><code>regression_fit.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="clustering-slides-18-19">Clustering (slides 18–19) <a class="header-anchor" href="#clustering-slides-18-19">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-18.png" alt="Slide 18: clustering is unsupervised." loading="lazy"><figcaption>Slide 18: clustering is unsupervised. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-18">Week 6 · Point Cloud Clustering And Regression · slide 18</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-19.png" alt="Slide 19: partition a point cloud into groups." loading="lazy"><figcaption>Slide 19: partition a point cloud into groups. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-19">Week 6 · Point Cloud Clustering And Regression · slide 19</a></figcaption></figure></p>
+<hr />
+<h2 id="k-means-slides-20-26">k-means (slides 20–26) <a class="header-anchor" href="#k-means-slides-20-26">#</a></h2>
+<div class="callout callout-term" id="term-k-means"><div class="callout-title"><a href="#term-k-means">k-means</a><span class="aliases">also: kmeans, k means</span></div>
+<p>Partitions the data into <strong>k clusters</strong> so that each point belongs to exactly one cluster, choosing the assignment that <strong>minimises the distortion</strong> (slide 20). <strong>k must be known in advance.</strong></p>
+</div>
+<div class="callout callout-term" id="term-distortion"><div class="callout-title"><a href="#term-distortion">Distortion</a><span class="aliases">also: inertia, within-cluster sum of squares, WCSS</span></div>
+<p>The k-means objective (slide 20):
+<div class="math-block">J = \sum_{k}\sum_{n \in k} d(x_n, \mu_k)^2</div>
+the sum, over all points, of the <strong>squared</strong> Euclidean distance between each point <span class="math-inline">x_n</span> and the centroid <span class="math-inline">\mu_k</span> of the cluster it is assigned to. sklearn calls it <code>inertia_</code>. It always <strong>decreases</strong> when <span class="math-inline">k</span> grows (with <span class="math-inline">k = N</span> it is 0).</p>
+</div>
+<div class="callout callout-steps"><div class="callout-title">k-means (slides 21–22)</div>
+<ol>
+<li><strong>Initialise</strong> <span class="math-inline">k</span> cluster centres randomly (often <span class="math-inline">k</span> random data points).</li>
+<li><strong>Assign</strong> each point to its <strong>nearest</strong> cluster centre.</li>
+<li><strong>Re-compute</strong> each centre as the <strong>centroid (mean)</strong> of all points assigned to it.</li>
+<li>Check convergence (assignments no longer change, or centres move less than a tolerance); otherwise repeat steps 2–4.</li>
+</ol>
+<p>Each step 2 and step 3 can only lower <span class="math-inline">J</span>, so it always converges, but to a <strong>local</strong> minimum.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_kmeans_steps.png" alt="One k-means iteration on 7 points." loading="lazy"><figcaption>One k-means iteration on 7 points.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-20.png" alt="Slide 20: the distortion objective." loading="lazy"><figcaption>Slide 20: the distortion objective. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-20">Week 6 · Point Cloud Clustering And Regression · slide 20</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-21.png" alt="Slide 21: the iterative process." loading="lazy"><figcaption>Slide 21: the iterative process. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-21">Week 6 · Point Cloud Clustering And Regression · slide 21</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-22.png" alt="Slide 22: the iterations, animated." loading="lazy"><figcaption>Slide 22: the iterations, animated. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-22">Week 6 · Point Cloud Clustering And Regression · slide 22</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: one k-means iteration</div>
+<p>Points <span class="math-inline">(1,1), (1.5,2), (3,4.5), (5,7), (3.5,5), (4.5,5), (3.5,4.5)</span>; initial centres <span class="math-inline">\mu_1 = (1,1)</span>, <span class="math-inline">\mu_2 = (5,7)</span>.</p>
+<ol>
+<li>Assign: <span class="math-inline">(1.5, 2)</span> is <span class="math-inline">1.12</span> from <span class="math-inline">\mu_1</span> and <span class="math-inline">6.10</span> from <span class="math-inline">\mu_2</span> → cluster 1. <span class="math-inline">(3, 4.5)</span>: <span class="math-inline">\sqrt{4 + 12.25} = 4.03</span> vs <span class="math-inline">\sqrt{4 + 6.25} = 3.20</span> → cluster 2. All others are closer to <span class="math-inline">\mu_2</span>. Clusters: <span class="math-inline">\{(1,1), (1.5,2)\}</span> and the other five.</li>
+<li>Update: <span class="math-inline">\mu_1 = ((1 + 1.5)/2, (1 + 2)/2) = (1.25, 1.5)</span>; <span class="math-inline">\mu_2 = ((3 + 5 + 3.5 + 4.5 + 3.5)/5, (4.5 + 7 + 5 + 5 + 4.5)/5) = (3.9, 5.2)</span>.</li>
+<li>Assign again: nothing changes → converged. <span class="math-inline">J = 0.625 + 7.0 = 7.625</span>.</li>
+</ol>
+</div>
+<h3 id="how-to-choose-k-slides-23-24">How to choose k (slides 23–24) <a class="header-anchor" href="#how-to-choose-k-slides-23-24">#</a></h3>
+<div class="callout callout-term" id="term-elbow-method"><div class="callout-title"><a href="#term-elbow-method">Elbow method</a></div>
+<p>Run k-means for several <span class="math-inline">k</span>, compute the distortion for each, <strong>plot distortion vs k</strong>, and pick the <span class="math-inline">k</span> where the curve <strong>stops decreasing rapidly</strong> (the &quot;elbow&quot;) (slide 23). After that point, extra clusters only split real clusters.</p>
+</div>
+<div class="callout callout-term" id="term-silhouette"><div class="callout-title"><a href="#term-silhouette">Silhouette</a><span class="aliases">also: silhouette coefficient, silhouette analysis</span></div>
+<p>For each point (slide 24): <span class="math-inline">a</span> = its mean distance to the points of <strong>its own</strong> cluster, <span class="math-inline">b</span> = its mean distance to the points of the <strong>nearest other</strong> cluster,
+<div class="math-block">s = \frac{b - a}{\max(a, b)} \in [-1, 1]</div>
+<strong>+1</strong>: far from other clusters (good); <strong>0</strong>: on the boundary; <strong>−1</strong>: on average closer to another cluster (probably wrong cluster). In the silhouette plot, <strong>thickness = cluster size</strong>. <strong>Avoid a k</strong> that gives clusters scoring below the average, individual scores &lt; 0, or big differences in cluster sizes. Choose the k with the highest mean silhouette.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_elbow_silhouette.png" alt="Elbow and silhouette on three blobs: both say k = 3." loading="lazy"><figcaption>Elbow and silhouette on three blobs: both say k = 3.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-23.png" alt="Slide 23: the elbow method." loading="lazy"><figcaption>Slide 23: the elbow method. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-23">Week 6 · Point Cloud Clustering And Regression · slide 23</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-24.png" alt="Slide 24: silhouette analysis." loading="lazy"><figcaption>Slide 24: silhouette analysis. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-24">Week 6 · Point Cloud Clustering And Regression · slide 24</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: one silhouette value</div>
+<p>A point whose mean distance to its own cluster is <span class="math-inline">a = 1</span> and to the nearest other cluster is <span class="math-inline">b = 4</span>: <span class="math-inline">s = (4 - 1)/4 = 0.75</span>, well clustered. With <span class="math-inline">a = 3</span>, <span class="math-inline">b = 2</span>: <span class="math-inline">s = (2 - 3)/3 = -0.33</span>, closer to the other cluster.</p>
+</div>
+<h3 id="issues-with-k-means-slide-25">Issues with k-means (slide 25) <a class="header-anchor" href="#issues-with-k-means-slide-25">#</a></h3>
+<div class="callout callout-trap"><div class="callout-title">k-means issues (slide 25)</div>
+<ul>
+<li>You must <strong>define k</strong>.</li>
+<li>The final assignments <strong>depend on initialisation</strong>: different runs can give different clusters, and k-means <strong>may not reach the global optimum</strong> (fix: run several times, <code>n_init=10</code>, and keep the lowest <span class="math-inline">J</span>; or k-means++ initialisation).</li>
+<li>It can describe only <strong>convex</strong> cluster geometries (each cluster is the set of points closer to its centre than to any other: a convex Voronoi cell). Two interleaved moons cannot be separated.</li>
+<li><strong>Computationally demanding</strong> as the number of points and dimensions grows.</li>
+<li>(Also: every point is forced into a cluster: no notion of noise; sensitive to feature scaling.)</li>
+</ul>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_kmeans_vs_dbscan.png" alt="k-means vs DBSCAN on non-convex data." loading="lazy"><figcaption>k-means vs DBSCAN on non-convex data.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-25.png" alt="Slide 25: issues." loading="lazy"><figcaption>Slide 25: issues. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-25">Week 6 · Point Cloud Clustering And Regression · slide 25</a></figcaption></figure></p>
+<h3 id="which-space-to-cluster-in-slides-26-41">Which space to cluster in? (slides 26, 41) <a class="header-anchor" href="#which-space-to-cluster-in-slides-26-41">#</a></h3>
+<div class="callout callout-term" id="term-feature-space"><div class="callout-title"><a href="#term-feature-space">Feature space</a></div>
+<p>The space whose coordinates are the numbers you give the clustering algorithm for each point. For a point cloud (slides 26, 41):</p>
+<ul>
+<li><strong>3D:</strong> X, Y, Z (position only: splits by location);</li>
+<li><strong>6D:</strong> X, Y, Z, R, G, B, or X, Y, Z + L, U, V, or X, Y, Z + H, S, V (position + colour);</li>
+<li><strong>&gt; 6D:</strong> add gradients, texture, <strong>normals</strong>, FPFH…</li>
+</ul>
+<p>Distances mix units, so <strong>scale or weight</strong> the columns. In the Week 6 exercise, k-means on a cube with xyz only cut the cube into 6 spatial chunks; normals alone confused opposite faces; <strong>xyz + 5 × normals</strong> gave the 6 faces.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-26.png" alt="Slide 26: which space for k-means?" loading="lazy"><figcaption>Slide 26: which space for k-means? — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-26">Week 6 · Point Cloud Clustering And Regression · slide 26</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-07-clustering-regression.html#r-kmeans-by-hand"><span class="rl-kind">Code</span><span class="rl-title">k-means. One iteration BY HAND (assign -&gt; recompute centroids), the full loop, distortion J,</span><code>kmeans_by_hand.py</code><span class="rl-go">→</span></a></div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: why weight the features</div>
+<p>Two points on adjacent cube faces, 0.05 m apart, with normals <span class="math-inline">(0,0,1)</span> and <span class="math-inline">(1,0,0)</span>. With xyz only, their distance is 0.05: same cluster. With <span class="math-inline">[x, y, z, 5n]</span>, the normal part adds <span class="math-inline">5\cdot\Vert(0,0,1) - (1,0,0)\Vert = 5\cdot1.41 = 7.1</span>: now they are far apart, so different faces separate.</p>
+</div>
+<hr />
+<h2 id="mean-shift-slides-27-42">Mean shift (slides 27–42) <a class="header-anchor" href="#mean-shift-slides-27-42">#</a></h2>
+<div class="callout callout-term" id="term-mean-shift"><div class="callout-title"><a href="#term-mean-shift">Mean shift</a></div>
+<p>An algorithm that finds the <strong>maxima (modes) of a density function</strong> given discrete samples of it: a <strong>density hill-climbing</strong> algorithm (slide 27). Every point starts its own window; each window repeatedly moves to the <strong>mean of the points inside it</strong> until it stops; windows that end at the same mode form one cluster. <strong>No need to set the number of clusters</strong>, but you must set the <strong>bandwidth</strong> (and the kernel).</p>
+</div>
+<div class="callout callout-term" id="term-bandwidth"><div class="callout-title"><a href="#term-bandwidth">Bandwidth</a><span class="aliases">also: kernel bandwidth</span></div>
+<p>The radius of the window (or width of the kernel), <span class="math-inline">h</span> (slide 27). <strong>Small h</strong> → many small modes → <strong>many clusters</strong>; <strong>large h</strong> → the density is smoothed → <strong>few clusters</strong> (eventually one).</p>
+</div>
+<div class="callout callout-term" id="term-kernel-density-estimation"><div class="callout-title"><a href="#term-kernel-density-estimation">Kernel density estimation</a><span class="aliases">also: KDE, density estimate</span></div>
+<p>A smooth estimate of the data density from the samples (slide 29):
+<div class="math-block">\hat f_h(x) = \frac{1}{nh}\sum_{i=1}^{n}K\!\left(\frac{x - x_i}{h}\right), \qquad K\!\left(\frac{x - x_i}{h}\right) = \frac{1}{\sqrt{2\pi}}\,e^{-\frac{(x - x_i)^2}{2h^2}}\ \text{(Gaussian kernel, typically used)}</div>
+Put a small bump on every data point and add them up. Mean shift climbs this curve without computing it explicitly.</p>
+</div>
+<div class="callout callout-term" id="term-mode"><div class="callout-title"><a href="#term-mode">Mode</a><span class="aliases">also: density mode</span></div>
+<p>A <strong>local maximum</strong> of the density: where mean shift windows stop moving (the mean-shift vector is zero there).</p>
+</div>
+<div class="callout callout-term" id="term-mean-shift-vector"><div class="callout-title"><a href="#term-mean-shift-vector">Mean-shift vector</a></div>
+<p>The step from the window's current centre to the <strong>centre of mass</strong> of the points inside it (slides 30–36): <span class="math-inline">m(x) = \frac{\sum_i K(x - x_i)\,x_i}{\sum_i K(x - x_i)} - x</span>. It points uphill on the density.</p>
+</div>
+<div class="callout callout-term" id="term-attraction-basin"><div class="callout-title"><a href="#term-attraction-basin">Attraction basin</a></div>
+<p>The region for which <strong>all trajectories lead to the same mode</strong> (slide 37). A <strong>cluster</strong> = all data points in the attraction basin of one mode.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_meanshift.png" alt="Mean shift on 8 points in 1D with h = 2: two modes, two basins, two clusters." loading="lazy"><figcaption>Mean shift on 8 points in 1D with h = 2: two modes, two basins, two clusters.</figcaption></figure></p>
+<div class="callout callout-steps"><div class="callout-title">Mean shift clustering (slide 39)</div>
+<ol>
+<li>Choose a kernel and a bandwidth.</li>
+<li>For each point:
+a. centre a window on that point;
+b. compute the (kernel-weighted) mean of the data in the window;
+c. move the window centre to that mean;
+d. repeat b–c until convergence.</li>
+<li>Assign points whose windows lead to <strong>nearby modes</strong> to the <strong>same cluster</strong>.</li>
+</ol>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-27.png" alt="Slide 27: mean shift." loading="lazy"><figcaption>Slide 27: mean shift. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-27">Week 6 · Point Cloud Clustering And Regression · slide 27</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-28.png" alt="Slide 28: find the modes." loading="lazy"><figcaption>Slide 28: find the modes. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-28">Week 6 · Point Cloud Clustering And Regression · slide 28</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-29.png" alt="Slide 29: kernel density estimation." loading="lazy"><figcaption>Slide 29: kernel density estimation. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-29">Week 6 · Point Cloud Clustering And Regression · slide 29</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-30.png" alt="Slides 30–36: region of interest, centre of mass, mean-shift vector; the window moves until it stops." loading="lazy"><figcaption>Slides 30–36: region of interest, centre of mass, mean-shift vector; the window moves until it stops. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-30">Week 6 · Point Cloud Clustering And Regression · slide 30</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-36.png" alt="Slide 36: converged at the mode." loading="lazy"><figcaption>Slide 36: converged at the mode. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-36">Week 6 · Point Cloud Clustering And Regression · slide 36</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-37.png" alt="Slide 37: attraction basin." loading="lazy"><figcaption>Slide 37: attraction basin. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-37">Week 6 · Point Cloud Clustering And Regression · slide 37</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-38.png" alt="Slide 38: attraction basins in an image." loading="lazy"><figcaption>Slide 38: attraction basins in an image. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-38">Week 6 · Point Cloud Clustering And Regression · slide 38</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-39.png" alt="Slide 39: the algorithm." loading="lazy"><figcaption>Slide 39: the algorithm. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-39">Week 6 · Point Cloud Clustering And Regression · slide 39</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-07-clustering-regression.html#r-mean-shift"><span class="rl-kind">Code</span><span class="rl-title">mean shift. Kernel density estimate, one mean-shift step BY HAND (flat and Gaussian kernel),</span><code>mean_shift.py</code><span class="rl-go">→</span></a></div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: one mean-shift step (flat kernel)</div>
+<p>Data <span class="math-inline">1, 2, 2.5, 3, 8, 8.5, 9, 9.5</span>; window centred at <span class="math-inline">x = 1</span> with radius <span class="math-inline">h = 2</span>. Points inside <span class="math-inline">[-1, 3]</span>: <span class="math-inline">1, 2, 2.5, 3</span>. New centre <span class="math-inline">= (1 + 2 + 2.5 + 3)/4 = 2.125</span>; mean-shift vector <span class="math-inline">= +1.125</span>. Next step: points within 2 of 2.125 are the same four → mean 2.125 → <strong>converged at the mode 2.125</strong>. A window starting at 9.5 ends at <span class="math-inline">(8 + 8.5 + 9 + 9.5)/4 = 8.75</span>. Two modes → <strong>2 clusters</strong>. With <span class="math-inline">h = 6</span> every window covers everything → 1 cluster.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: the Gaussian-kernel step</div>
+<p>Same data, start at 1, <span class="math-inline">h = 2</span>: weights <span class="math-inline">e^{-(1 - x_i)^2/8}</span> are <span class="math-inline">1, 0.88, 0.75, 0.61</span> for the left group and ≈ 0 for the right. New centre <span class="math-inline">= \frac{1\cdot1 + 0.88\cdot2 + 0.75\cdot2.5 + 0.61\cdot3}{1 + 0.88 + 0.75 + 0.61} \approx 2.00</span>. Far points get almost no weight.</p>
+</div>
+<h3 id="mean-shift-for-segmentation-slides-40-42">Mean shift for segmentation (slides 40–42) <a class="header-anchor" href="#mean-shift-for-segmentation-slides-40-42">#</a></h3>
+<div class="callout callout-steps"><div class="callout-title">2D image segmentation by mean shift (slide 40)</div>
+<ol>
+<li>Compute <strong>features for each pixel</strong> (colour, gradients, texture…).</li>
+<li>Set a kernel size for the features <span class="math-inline">K_f</span> and for the position <span class="math-inline">K_s</span>.</li>
+<li>Initialise windows at individual pixel locations.</li>
+<li>Run mean shift for each window until convergence.</li>
+<li><strong>Merge windows</strong> that end within width <span class="math-inline">K_f</span> and <span class="math-inline">K_s</span> of each other.</li>
+</ol>
+</div>
+<p>For a 3D point cloud the same question as for k-means applies: which space (slide 41)? XYZ, XYZ + RGB/LUV/HSV, or more.</p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-40.png" alt="Slide 40: image segmentation by mean shift." loading="lazy"><figcaption>Slide 40: image segmentation by mean shift. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-40">Week 6 · Point Cloud Clustering And Regression · slide 40</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-41.png" alt="Slide 41: which space for mean shift?" loading="lazy"><figcaption>Slide 41: which space for mean shift? — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-41">Week 6 · Point Cloud Clustering And Regression · slide 41</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-42.png" alt="Slide 42: segmentation results." loading="lazy"><figcaption>Slide 42: segmentation results. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-42">Week 6 · Point Cloud Clustering And Regression · slide 42</a></figcaption></figure></p>
+<hr />
+<h2 id="dbscan-slides-43-50">DBSCAN (slides 43–50) <a class="header-anchor" href="#dbscan-slides-43-50">#</a></h2>
+<div class="callout callout-term" id="term-dbscan"><div class="callout-title"><a href="#term-dbscan">DBSCAN</a><span class="aliases">also: density-based clustering</span></div>
+<p><strong>Density-Based Spatial Clustering of Applications with Noise</strong> (slide 43): partition the points into <strong>dense regions separated by not-so-dense regions</strong>. A cluster is a <strong>maximal set of density-connected points</strong>, so clusters can have <strong>arbitrary shape</strong>. <strong>Density at a point p</strong> = the number of points within a circle/sphere of radius <strong>ε</strong> around p; a region is <strong>dense</strong> if that circle contains at least <strong>MinPts</strong> points.</p>
+</div>
+<div class="callout callout-term" id="term-section"><div class="callout-title"><a href="#term-section">ε</a><span class="aliases">also: eps, epsilon radius</span></div>
+<p>The neighbourhood radius in DBSCAN. sklearn <code>DBSCAN(eps=…)</code>, Open3D <code>cluster_dbscan(eps=…)</code>.</p>
+</div>
+<div class="callout callout-term" id="term-minpts"><div class="callout-title"><a href="#term-minpts">MinPts</a><span class="aliases">also: min_samples, min_points</span></div>
+<p>The minimum number of points within ε (<strong>including the point itself</strong>, slide 44) for a point to be a core point. sklearn <code>min_samples</code> also counts the point itself.</p>
+</div>
+<div class="callout callout-term" id="term-core-point"><div class="callout-title"><a href="#term-core-point">Core point</a></div>
+<p>A point with <strong>at least MinPts points within ε, including itself</strong> (slide 44). (The slide says &quot;more than a specified number… including itself&quot;; the standard definition and sklearn use <strong>≥ MinPts</strong>.)</p>
+</div>
+<div class="callout callout-term" id="term-border-point"><div class="callout-title"><a href="#term-border-point">Border point</a></div>
+<p>A point with <strong>fewer than MinPts</strong> within ε, but which <strong>lies in the ε-neighbourhood of a core point</strong> (slide 44). It joins that core point's cluster (the closest core point's cluster if several, slide 48).</p>
+</div>
+<div class="callout callout-term" id="term-noise-point"><div class="callout-title"><a href="#term-noise-point">Noise point</a><span class="aliases">also: outlier point</span></div>
+<p>Any point that is <strong>neither core nor border</strong> (slide 44). It is not assigned to any cluster: label <strong>−1</strong> in sklearn and Open3D.</p>
+</div>
+<div class="callout callout-term" id="term-density-edge"><div class="callout-title"><a href="#term-density-edge">Density edge</a><span class="aliases">also: density-connected, density-reachable</span></div>
+<p>A <strong>density edge</strong> joins two <strong>core</strong> points <span class="math-inline">p</span> and <span class="math-inline">q</span> that are within ε of each other. <span class="math-inline">p</span> is <strong>density-connected</strong> to <span class="math-inline">q</span> if there is a <strong>path of density edges</strong> from <span class="math-inline">p</span> to <span class="math-inline">q</span> (slide 47). A cluster = all core points connected this way + their border points.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_dbscan_types.png" alt="Core, border and noise with ε = 1, MinPts = 4." loading="lazy"><figcaption>Core, border and noise with ε = 1, MinPts = 4.</figcaption></figure></p>
+<div class="callout callout-steps"><div class="callout-title">DBSCAN algorithm (slide 48)</div>
+<ol>
+<li>Label every point as <strong>core, border or noise</strong>.</li>
+<li><strong>Eliminate noise</strong> points.</li>
+<li>For every core point <span class="math-inline">p</span> not yet in a cluster: create a new cluster with <span class="math-inline">p</span> and <strong>all points density-connected to <span class="math-inline">p</span></strong>.</li>
+<li>Assign each <strong>border</strong> point to the cluster of its <strong>closest core point</strong>.</li>
+</ol>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-43.png" alt="Slide 43: DBSCAN, density definition." loading="lazy"><figcaption>Slide 43: DBSCAN, density definition. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-43">Week 6 · Point Cloud Clustering And Regression · slide 43</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-44.png" alt="Slide 44: core, border and noise points." loading="lazy"><figcaption>Slide 44: core, border and noise points. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-44">Week 6 · Point Cloud Clustering And Regression · slide 44</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-45.png" alt="Slide 45: an example, ε = 1, MinPts = 4." loading="lazy"><figcaption>Slide 45: an example, ε = 1, MinPts = 4. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-45">Week 6 · Point Cloud Clustering And Regression · slide 45</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-46.png" alt="Slide 46: what are A, B and C?" loading="lazy"><figcaption>Slide 46: what are A, B and C? — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-46">Week 6 · Point Cloud Clustering And Regression · slide 46</a></figcaption></figure></p>
+<div class="callout callout-answer"><div class="callout-title">Slide 46: A, B, C</div>
+<p>Count the points inside each circle, <strong>including the point itself</strong>:</p>
+<ul>
+<li><strong>A</strong>: A + 4 others = <strong>5 ≥ 4</strong> → <strong>core</strong>.</li>
+<li><strong>B</strong>: B, A and one more = <strong>3 &lt; 4</strong> → not core; but B is inside A's circle and A is core → <strong>border</strong>.</li>
+<li><strong>C</strong>: C + 1 other = <strong>2 &lt; 4</strong>, and no core point within ε → <strong>noise</strong>.</li>
+</ul>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-47.png" alt="Slide 47: density edge, density-connected." loading="lazy"><figcaption>Slide 47: density edge, density-connected. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-47">Week 6 · Point Cloud Clustering And Regression · slide 47</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-48.png" alt="Slide 48: the algorithm." loading="lazy"><figcaption>Slide 48: the algorithm. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-48">Week 6 · Point Cloud Clustering And Regression · slide 48</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-49.png" alt="Slide 49: original points and the clusters found." loading="lazy"><figcaption>Slide 49: original points and the clusters found. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-49">Week 6 · Point Cloud Clustering And Regression · slide 49</a></figcaption></figure></p>
+<div class="callout callout-exam"><div class="callout-title">DBSCAN pros and cons (slide 50)</div>
+<p><strong>Pros:</strong> clusters can have <strong>non-convex shape</strong>; <strong>no need to define the number of clusters</strong>; <strong>resistant to noise</strong>.
+<strong>Cons:</strong> some points (noise) are <strong>not assigned to any cluster</strong> (not necessarily bad); you must define <strong>ε and MinPts</strong>; problems with point clouds that contain <strong>regions of varying density</strong> (one ε cannot fit both a dense and a sparse region).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-50.png" alt="Slide 50: pros and cons." loading="lazy"><figcaption>Slide 50: pros and cons. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-50">Week 6 · Point Cloud Clustering And Regression · slide 50</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-07-clustering-regression.html#r-dbscan-by-hand"><span class="rl-kind">Code</span><span class="rl-title">DBSCAN. Label every point core / border / noise BY HAND (count neighbours within eps, INCLUDING itself),</span><code>dbscan_by_hand.py</code><span class="rl-go">→</span></a></div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: DBSCAN by hand</div>
+<p>Points <span class="math-inline">(0,0), (0.5,0), (0, 0.5), (0.5,0.5), (1.3,0.5)</span> and far away <span class="math-inline">(4,4), (4.4,4), (4,4.4), (4.4,4.4)</span> and <span class="math-inline">(2.5,2.5)</span>; ε = 0.9, MinPts = 4.</p>
+<ol>
+<li><span class="math-inline">(0.5, 0.5)</span> has 5 points within 0.9 (the four square corners + <span class="math-inline">(1.3, 0.5)</span>, distance 0.8) → core. The other three corners each have 4 → core.</li>
+<li><span class="math-inline">(1.3, 0.5)</span> has only itself and <span class="math-inline">(0.5, 0.5)</span> → 2 → not core, but next to a core point → <strong>border</strong>, joins cluster 1.</li>
+<li>The far square: each corner has 4 (all within <span class="math-inline">0.4\sqrt2 = 0.57</span>) → 4 core points → cluster 2.</li>
+<li><span class="math-inline">(2.5, 2.5)</span>: only itself → <strong>noise</strong>.</li>
+</ol>
+<p>Result: <strong>2 clusters, 1 noise point</strong>. Raise MinPts to 5 → the corners of the far square (4 each) become noise.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Effect of the parameters</div>
+<ul>
+<li><strong>ε larger</strong> → more neighbours → more core points, clusters <strong>merge</strong>, less noise.</li>
+<li><strong>ε smaller</strong> → clusters split, more <strong>noise</strong>.</li>
+<li><strong>MinPts larger</strong> → stricter density → fewer core points, more noise.</li>
+<li>MinPts = 1 → every point is core → each connected group is a cluster, no noise.</li>
+</ul>
+</div>
+<hr />
+<h2 id="summary-slides-52-53">Summary (slides 52–53) <a class="header-anchor" href="#summary-slides-52-53">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-52.png" alt="Slide 52: summary." loading="lazy"><figcaption>Slide 52: summary. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-52">Week 6 · Point Cloud Clustering And Regression · slide 52</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w06-point-cloud-clustering-and-regression/p-53.png" alt="Slide 53: regression and clustering in practice: pothole detection." loading="lazy"><figcaption>Slide 53: regression and clustering in practice: pothole detection. — <a class="slide-ref" href="slides-w06-point-cloud-clustering-and-regression.html#p-53">Week 6 · Point Cloud Clustering And Regression · slide 53</a></figcaption></figure></p>
+<hr />
+<h2 id="theory-checklist">Theory checklist <a class="header-anchor" href="#theory-checklist">#</a></h2>
+<ul>
+<li>[ ] Supervised (targets known: regression = numeric, classification = nominal), unsupervised (targets unknown: clustering), reinforcement (act in an environment towards a goal).</li>
+<li>[ ] ML in perception: initial object hypotheses (input to pose estimation), abstract scene representation, model fitting.</li>
+<li>[ ] Regression: <span class="math-inline">y = f(x) + \varepsilon</span>; linear <span class="math-inline">y = b^\top x + c</span>; 1 input → line, <span class="math-inline">n-1</span> inputs → hyperplane; locally weighted = many local linear models; MSE <span class="math-inline">= \frac1N\sum(t_n - y_n)^2</span>.</li>
+<li>[ ] Polynomial regression: inputs <span class="math-inline">[x, x^2, \dots, x^n]</span>, still linear in the coefficients; degree by <strong>cross-validation</strong>; overfitting vs underfitting.</li>
+<li>[ ] Point-cloud regression: line, plane, non-linear surface fitting.</li>
+<li>[ ] k-means: needs k; minimises the distortion (sum of <strong>squared</strong> distances to the assigned centroid); 4 steps; depends on initialisation; local optimum; convex clusters only; slow for many points/dimensions.</li>
+<li>[ ] Choosing k: elbow (distortion vs k), silhouette <span class="math-inline">(b - a)/\max(a, b)</span>: +1 good, 0 boundary, −1 wrong; avoid clusters below average, negative scores, very unequal sizes.</li>
+<li>[ ] Feature space: xyz, xyz + RGB/LUV/HSV, + normals, gradients, texture; scale the columns.</li>
+<li>[ ] Mean shift: density hill climbing; finds modes; no k but needs bandwidth h + kernel; KDE formula with Gaussian kernel; attraction basin = cluster; small h → many clusters.</li>
+<li>[ ] DBSCAN: ε, MinPts (incl. itself); core / border / noise; density edge, density-connected; algorithm; arbitrary shapes, no k, robust to noise; fails with varying density; noise label −1.</li>
+</ul>
+<nav class="prevnext"><a class="prev" href="06-point-cloud-registration.html"><span>← Previous</span>06 · Point-cloud registration</a><a class="next" href="08-state-estimation.html"><span>Next →</span>08 · State estimation (Kalman)</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#what-are-clustering-and-regression-slides-5-8">What are clustering and regression? (slides 5–8)</a></li><li class="toc-l2"><a href="#regression-slides-10-16">Regression (slides 10–16)</a></li><li class="toc-l2"><a href="#clustering-slides-18-19">Clustering (slides 18–19)</a></li><li class="toc-l2"><a href="#k-means-slides-20-26">k-means (slides 20–26)</a></li><li class="toc-l3"><a href="#how-to-choose-k-slides-23-24">How to choose k (slides 23–24)</a></li><li class="toc-l3"><a href="#issues-with-k-means-slide-25">Issues with k-means (slide 25)</a></li><li class="toc-l3"><a href="#which-space-to-cluster-in-slides-26-41">Which space to cluster in? (slides 26, 41)</a></li><li class="toc-l2"><a href="#mean-shift-slides-27-42">Mean shift (slides 27–42)</a></li><li class="toc-l3"><a href="#mean-shift-for-segmentation-slides-40-42">Mean shift for segmentation (slides 40–42)</a></li><li class="toc-l2"><a href="#dbscan-slides-43-50">DBSCAN (slides 43–50)</a></li><li class="toc-l2"><a href="#summary-slides-52-53">Summary (slides 52–53)</a></li><li class="toc-l2"><a href="#theory-checklist">Theory checklist</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

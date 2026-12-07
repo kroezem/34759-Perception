@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point clouds, pose &amp; registration (ICP, Kabsch, RANSAC, FPFH) · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="06-point-cloud-registration">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html" class="active">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Topics</div><h1>Point clouds, pose &amp; registration (ICP, Kabsch, RANSAC, FPFH)</h1><p class="summary">Week 5. How to find the rotation and translation that line up two 3D scans: ICP for the fine step, 3D descriptors + RANSAC for the rough step, Kabsch inside both. Every term, every symbol, a tiny example for each idea.</p><p class="code-pointer"><a href="code-06-point-cloud-registration.html">⌨ All code for this chapter →</a></p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Read <strong><a href="#at-a-glance">At a glance</a></strong> first (two minutes). Then jump to whatever the question is about using the right-hand table of contents or search (⌘K / Ctrl K). Dotted <a class="term">teal words</a> are defined terms: hover them to see the definition. Every slide image links to the full slide deck.</p>
+</div>
+<h2 id="at-a-glance">At a glance <a class="header-anchor" href="#at-a-glance">#</a></h2>
+<p><strong>The problem.</strong> You have two 3D scans of the same object or scene, taken from different places. You want the <strong>rotation</strong> and <strong>translation</strong> that move one scan onto the other. That rotation + translation is called the <a class="term" href="06-point-cloud-registration.html#term-pose" data-term="pose">pose</a>. Finding it is called <a class="term" href="06-point-cloud-registration.html#term-registration" data-term="registration">registration</a>.</p>
+<p><strong>The lecture's answer</strong> comes in two stages (slide 12 and the summary slide 39):</p>
+<ol>
+<li><strong><a class="term" href="06-point-cloud-registration.html#term-global-alignment" data-term="global alignment">Global alignment</a> (rough):</strong> compute a 3D <a class="term" href="06-point-cloud-registration.html#term-feature-descriptor" data-term="feature descriptor">feature descriptor</a> (<a class="term" href="06-point-cloud-registration.html#term-spin-image" data-term="spin image">spin image</a>, <a class="term" href="06-point-cloud-registration.html#term-pfh" data-term="pfh">PFH</a> or <a class="term" href="06-point-cloud-registration.html#term-fpfh" data-term="fpfh">FPFH</a>) at many points, match descriptors between the scans, and use <a class="term" href="06-point-cloud-registration.html#term-ransac" data-term="ransac">RANSAC</a> to find a pose that most matches agree with. This works from <strong>any</strong> starting position.</li>
+<li><strong><a class="term" href="06-point-cloud-registration.html#term-local-alignment" data-term="local alignment">Local alignment</a> (precise):</strong> starting from the rough pose, run <a class="term" href="06-point-cloud-registration.html#term-icp" data-term="icp">ICP</a>. ICP repeatedly pairs every point with its nearest neighbour in the other scan and solves for the best rigid transform with the <a class="term" href="06-point-cloud-registration.html#term-kabsch-algorithm" data-term="kabsch algorithm">Kabsch algorithm</a>. It is precise but needs a good start.</li>
+</ol>
+<p><strong>Kabsch</strong> is the closed-form &quot;given matched pairs, what is the best rotation and translation?&quot; solver. ICP calls it <strong>every iteration</strong>, and RANSAC calls it on <strong>every sample</strong>.</p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/reg_pipeline.png" alt="The whole pipeline used in the Week 5 exercise (Open3D). v = voxel size." loading="lazy"><figcaption>The whole pipeline used in the Week 5 exercise (Open3D). v = voxel size.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-39.png" alt="Lecture summary slide: global (descriptors + RANSAC) then local (ICP + Kabsch)." loading="lazy"><figcaption>Lecture summary slide: global (descriptors + RANSAC) then local (ICP + Kabsch). — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-39">Week 5 · Point Cloud Registration And Pose Estimation · slide 39</a></figcaption></figure></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>If the exam question says…</th>
+<th>It is about</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;ICP&quot;, &quot;closest point&quot;, &quot;converge&quot;, &quot;initial pose&quot;</td>
+<td>Local alignment</td>
+<td><a href="#icp-iterative-closest-point">ICP</a></td>
+</tr>
+<tr>
+<td>&quot;given pairs&quot;, &quot;corresponding points&quot;, &quot;SVD&quot;, &quot;centroid&quot;, &quot;rotation from matches&quot;</td>
+<td>Kabsch</td>
+<td><a href="#kabsch-algorithm-procrustes-analysis">Kabsch</a></td>
+</tr>
+<tr>
+<td>&quot;some pairs are wrong&quot;, &quot;outliers&quot;, &quot;triples&quot;, &quot;consensus&quot;</td>
+<td>RANSAC + Kabsch</td>
+<td><a href="#ransac-in-3d">RANSAC in 3D</a> and <a href="#recipe-ransac-kabsch-on-pairs-with-outliers">recipe</a></td>
+</tr>
+<tr>
+<td>&quot;spin image&quot;, &quot;PFH&quot;, &quot;FPFH&quot;, &quot;descriptor&quot;, &quot;rough alignment&quot;</td>
+<td>Global alignment</td>
+<td><a href="#global-alignment-3d-feature-descriptors">3D descriptors</a></td>
+</tr>
+<tr>
+<td>&quot;fitness&quot;, &quot;inlier RMSE&quot;, &quot;which registration is better&quot;</td>
+<td>Quality metrics</td>
+<td><a href="#judging-a-registration-fitness-and-inlier-rmse">Fitness vs RMSE</a></td>
+</tr>
+<tr>
+<td>&quot;4×4&quot;, &quot;inverse&quot;, &quot;compose&quot;, &quot;frame&quot;</td>
+<td>Transform algebra</td>
+<td><a href="#rigid-transforms-in-detail">Transforms</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="basic-vocabulary">Basic vocabulary <a class="header-anchor" href="#basic-vocabulary">#</a></h2>
+<div class="callout callout-term" id="term-point-cloud"><div class="callout-title"><a href="#term-point-cloud">Point cloud</a><span class="aliases">also: point clouds, cloud</span></div>
+<p>A set of 3D points <span class="math-inline">\{(x_i, y_i, z_i)\}</span>, usually from a LiDAR, a depth camera (RGB-D) or stereo. In NumPy it is an array of shape <strong>(N, 3)</strong>: one <strong>row</strong> per point, columns x, y, z. A cloud may also carry a colour and a <a class="term" href="06-point-cloud-registration.html#term-normal" data-term="normal">normal</a> per point. There is <strong>no grid</strong> (unlike an image), so &quot;neighbours&quot; must be searched for.</p>
+</div>
+<div class="callout callout-term" id="term-pose"><div class="callout-title"><a href="#term-pose">Pose</a><span class="aliases">also: 6-DoF pose</span></div>
+<p>The <strong>rotation + translation</strong> that maps one point cloud (model) onto another point cloud of the same object or scene (fully or partially overlapping). Equivalently (Szeliski, quoted on slide 8): <em>&quot;determining a camera's position relative to a known 3D object or scene.&quot;</em> In 3D a pose has <strong>6 degrees of freedom</strong>: 3 for rotation and 3 for translation.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-08.png" alt="Slide 8: the lecture&#x27;s definition of pose." loading="lazy"><figcaption>Slide 8: the lecture's definition of pose. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-8">Week 5 · Point Cloud Registration And Pose Estimation · slide 8</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-degrees-of-freedom"><div class="callout-title"><a href="#term-degrees-of-freedom">Degrees of freedom</a><span class="aliases">also: DoF</span></div>
+<p>The number of independent numbers you need to describe something. A 3D rotation has 3 (for example, roll, pitch and yaw), a 3D translation has 3 (x, y, z), so a 3D rigid pose has <strong>6</strong>. A 2D rigid pose has 3 (one angle + x, y).</p>
+</div>
+<div class="callout callout-term" id="term-registration"><div class="callout-title"><a href="#term-registration">Registration</a><span class="aliases">also: point cloud registration, alignment</span></div>
+<p>Finding the <a class="term" href="06-point-cloud-registration.html#term-pose" data-term="pose">pose</a> that brings two point clouds of the same object into the same coordinate frame, so that the overlapping parts lie on top of each other. The lecture splits it into <a class="term" href="06-point-cloud-registration.html#term-global-alignment" data-term="global alignment">global alignment</a> (rough) and then <a class="term" href="06-point-cloud-registration.html#term-local-alignment" data-term="local alignment">local alignment</a> (precise).</p>
+</div>
+<div class="callout callout-term" id="term-rigid-transform"><div class="callout-title"><a href="#term-rigid-transform">Rigid transform</a><span class="aliases">also: rigid transformation, rigid-body transform</span></div>
+<p>A transform that only <strong>rotates and translates</strong>: distances and angles between points are unchanged. It cannot scale, shear or mirror. Written <span class="math-inline">q = R\,p + t</span>.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/reg_rigid_transform.png" alt="A rigid transform: the shape keeps its size and handedness, it is only turned and moved." loading="lazy"><figcaption>A rigid transform: the shape keeps its size and handedness, it is only turned and moved.</figcaption></figure></p>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in  q = R p + t</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Shape</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">p</span></td>
+<td>a point in the <strong>source</strong> cloud (model 1), written as a column vector <span class="math-inline">(x, y, z)^\top</span></td>
+<td>3×1</td>
+<td>metres (or whatever the data uses)</td>
+</tr>
+<tr>
+<td><span class="math-inline">q</span></td>
+<td>the <strong>same physical point</strong> expressed in the <strong>target</strong> cloud's frame (model 2)</td>
+<td>3×1</td>
+<td>same as <span class="math-inline">p</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">R</span></td>
+<td><a class="term" href="06-point-cloud-registration.html#term-rotation-matrix" data-term="rotation matrix">rotation matrix</a>: turns the point about the origin</td>
+<td>3×3</td>
+<td>none</td>
+</tr>
+<tr>
+<td><span class="math-inline">t</span></td>
+<td><a class="term" href="06-point-cloud-registration.html#term-translation-vector" data-term="translation vector">translation vector</a>: shifts the point after rotating</td>
+<td>3×1</td>
+<td>same as <span class="math-inline">p</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-term" id="term-rotation-matrix"><div class="callout-title"><a href="#term-rotation-matrix">Rotation matrix</a></div>
+<p>A 3×3 matrix <span class="math-inline">R</span> with <span class="math-inline">R^\top R = I</span> (its columns are perpendicular unit vectors) and <span class="math-inline">\det R = +1</span>. Multiplying a point by <span class="math-inline">R</span> turns it about the origin. Its inverse is just its transpose: <span class="math-inline">R^{-1} = R^\top</span>. If <span class="math-inline">\det R = -1</span> the matrix is a <strong><a class="term" href="06-point-cloud-registration.html#term-reflection" data-term="reflection">reflection</a></strong> (a mirror image), not a rotation.</p>
+</div>
+<div class="callout callout-term" id="term-translation-vector"><div class="callout-title"><a href="#term-translation-vector">Translation vector</a></div>
+<p>The 3-vector <span class="math-inline">t = (t_x, t_y, t_z)</span> added after rotating. In <span class="math-inline">q = Rp + t</span> it is <strong>where the source origin ends up in the target frame</strong>. It is <em>not</em> in general &quot;where the camera is&quot;: see <a class="term" href="10-visual-odometry-slam.html#term-camera-centre" data-term="camera centre">camera centre</a>.</p>
+</div>
+<div class="callout callout-term" id="term-reflection"><div class="callout-title"><a href="#term-reflection">Reflection</a><span class="aliases">also: mirror, improper rotation</span></div>
+<p>A matrix with <span class="math-inline">R^\top R = I</span> but <span class="math-inline">\det R = -1</span>. It mirrors space, like seeing your left hand become a right hand. No physical motion can do that, so a registration result must never contain one. The SVD step in Kabsch can produce one when the data are noisy or nearly flat, so Kabsch includes a <strong>determinant check</strong> that flips it back.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/reg_reflection.png" alt="Mirror vs rotation. The red shape cannot be reached from the orange one by turning it." loading="lazy"><figcaption>Mirror vs rotation. The red shape cannot be reached from the orange one by turning it.</figcaption></figure></p>
+<div class="callout callout-term" id="term-homogeneous-transform"><div class="callout-title"><a href="#term-homogeneous-transform">Homogeneous transform</a><span class="aliases">also: 4x4 transform, transformation matrix</span></div>
+<p>The rotation and translation packed into one 4×4 matrix
+<span class="math-inline">T = \begin{bmatrix} R &amp; t \\ 0\;0\;0 &amp; 1 \end{bmatrix}</span>. A point is written with a 1 appended, <span class="math-inline">\tilde p = (x, y, z, 1)^\top</span>, and then <span class="math-inline">\tilde q = T\tilde p</span>. Its advantage is that chaining transforms becomes plain matrix multiplication. Open3D's <code>result.transformation</code> is one of these.</p>
+</div>
+<div class="callout callout-term" id="term-correspondence"><div class="callout-title"><a href="#term-correspondence">Correspondence</a><span class="aliases">also: correspondences, pair, match</span></div>
+<p>A claimed pair <span class="math-inline">(p_i, q_i)</span>: &quot;point <span class="math-inline">p_i</span> in the source and point <span class="math-inline">q_i</span> in the target are the <strong>same physical point</strong>&quot;. In ICP they come from <a class="term" href="06-point-cloud-registration.html#term-nearest-neighbour" data-term="nearest neighbour">nearest neighbour</a> search; in global alignment they come from matching <a class="term" href="06-point-cloud-registration.html#term-feature-descriptor" data-term="feature descriptor">descriptors</a>; in an exam CSV they may simply be given row by row. Some correspondences can be wrong (<a class="term" href="06-point-cloud-registration.html#term-outlier" data-term="outlier">outliers</a>).</p>
+</div>
+<div class="callout callout-term" id="term-normal"><div class="callout-title"><a href="#term-normal">Normal</a><span class="aliases">also: surface normal, normals</span></div>
+<p>The unit vector perpendicular to the surface at a point, i.e. the direction the local surface patch faces. A point cloud has no surface, so normals are <strong>estimated</strong>: take the neighbours within a radius, fit a plane (PCA of the neighbours), and use the plane's perpendicular direction (the smallest-variance <a class="term" href="06-point-cloud-registration.html#term-principal-component" data-term="principal component">principal component</a>). Open3D: <code>pcd.estimate_normals(KDTreeSearchParamHybrid(radius=…, max_nn=…))</code>. Normals are needed by <a class="term" href="06-point-cloud-registration.html#term-point-to-plane" data-term="point-to-plane">point-to-plane</a> ICP, <a class="term" href="06-point-cloud-registration.html#term-spin-image" data-term="spin image">spin images</a>, <a class="term" href="06-point-cloud-registration.html#term-pfh" data-term="pfh">PFH</a> and <a class="term" href="06-point-cloud-registration.html#term-fpfh" data-term="fpfh">FPFH</a>.</p>
+</div>
+<div class="callout callout-term" id="term-principal-component"><div class="callout-title"><a href="#term-principal-component">Principal component</a></div>
+<p>A direction of greatest (or least) spread in a set of points, found as an eigenvector of their covariance matrix. For normal estimation you take the direction with the <strong>smallest</strong> spread. (Full treatment: <a href="09-classification-pca-detection.html#dimensionality-reduction-and-pca-slides-12-17">PCA in chapter 09</a>.)</p>
+</div>
+<div class="callout callout-why"><div class="callout-title">Why 3D point clouds at all? (slide 6)</div>
+<ul>
+<li>The world is 3D: objects are not fully described by 2D images, and 3D geometry and shape often matter (for grasping, inspection, AR, map building; slide 10).</li>
+<li><strong>But</strong> 3D operations are computationally heavy, and <strong>SIFT/SURF and other image descriptors do not work on point clouds.</strong> That is why 3D needs its own descriptors (spin images, PFH, FPFH).</li>
+</ul>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-06.png" alt="Slide 6." loading="lazy"><figcaption>Slide 6. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-6">Week 5 · Point Cloud Registration And Pose Estimation · slide 6</a></figcaption></figure></p>
+<hr />
+<h2 id="rigid-transforms-in-detail">Rigid transforms in detail <a class="header-anchor" href="#rigid-transforms-in-detail">#</a></h2>
+<p>You will constantly need to <strong>apply</strong>, <strong>invert</strong> and <strong>chain</strong> transforms. Getting the direction wrong is the most common numerical mistake.</p>
+<h3 id="reading-the-direction-of-a-transform">Reading the direction of a transform <a class="header-anchor" href="#reading-the-direction-of-a-transform">#</a></h3>
+<p>Name every transform after what it does: <span class="math-inline">T_{BA}</span> (&quot;B from A&quot;) takes a point written in frame A and gives the same point written in frame B:
+<div class="math-block">\tilde p_B = T_{BA}\,\tilde p_A</div></p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/reg_frames.png" alt="Chaining transforms: read right to left." loading="lazy"><figcaption>Chaining transforms: read right to left.</figcaption></figure></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Formula</th>
+<th>NumPy (rows = points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apply to one point</td>
+<td><span class="math-inline">q = R p + t</span></td>
+<td><code>q = R @ p + t</code></td>
+</tr>
+<tr>
+<td>Apply to N points stored as rows (N×3)</td>
+<td>each row <span class="math-inline">q_i^\top = p_i^\top R^\top + t^\top</span></td>
+<td><code>Q = P @ R.T + t</code></td>
+</tr>
+<tr>
+<td>Inverse (&quot;A from B&quot;)</td>
+<td><span class="math-inline">R^{-1} = R^\top,\; t^{-1} = -R^\top t</span></td>
+<td><code>R.T</code>, <code>-R.T @ t</code></td>
+</tr>
+<tr>
+<td>Chain: first A→B, then B→C</td>
+<td><span class="math-inline">T_{CA} = T_{CB}\,T_{BA}</span></td>
+<td><code>T_CA = T_CB @ T_BA</code></td>
+</tr>
+<tr>
+<td>Rotation angle</td>
+<td><span class="math-inline">\theta = \arccos\big((\operatorname{trace} R - 1)/2\big)</span></td>
+<td><code>np.degrees(np.arccos((np.trace(R)-1)/2))</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-trap"><div class="callout-title">Rows vs columns</div>
+<p>Maths on the slides uses <strong>column</strong> vectors: <span class="math-inline">q = Rp + t</span>. NumPy data has <strong>one point per row</strong>, so the same thing is <code>Q = P @ R.T + t</code>. Writing <code>P @ R</code> instead applies <span class="math-inline">R^\top</span>, the <strong>inverse</strong> rotation, and you get the wrong answer while everything still &quot;runs&quot;.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">`cloud.transform(T)` changes the cloud in place</div>
+<p>In Open3D, <code>pcd.transform(T)</code> modifies <code>pcd</code> itself and returns it. If you still need the original, <code>copy.deepcopy(pcd)</code> first. That is why the instructor's <code>draw_registrations</code> deep-copies.</p>
+</div>
+<div class="callout callout-tip"><div class="callout-title">Camera position is not t</div>
+<p>For a world → camera pose <span class="math-inline">x_{cam} = RX + t</span>, the camera's position in the world is the <a class="term" href="10-visual-odometry-slam.html#term-camera-centre" data-term="camera centre">camera centre</a> <span class="math-inline">C = -R^\top t</span>, not <span class="math-inline">t</span>. Full picture on the <a href="10-visual-odometry-slam.html#where-is-the-camera-camera-centre-vs-t">VO page</a>.</p>
+</div>
+<div class="recipe-link"><a href="code-06-point-cloud-registration.html#r-transforms-4x4"><span class="rl-kind">Code</span><span class="rl-title">everything you can do with a 4x4 rigid transform (build, apply, invert, compose, read off angles)</span><code>transforms_4x4.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="registration-global-then-local">Registration = global, then local <a class="header-anchor" href="#registration-global-then-local">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-12.png" alt="Slide 12: registration needs two steps." loading="lazy"><figcaption>Slide 12: registration needs two steps. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-12">Week 5 · Point Cloud Registration And Pose Estimation · slide 12</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-global-alignment"><div class="callout-title"><a href="#term-global-alignment">Global alignment</a><span class="aliases">also: rough alignment, coarse alignment</span></div>
+<p>The first registration step. It brings two clouds into <strong>rough</strong> alignment <strong>from any starting pose</strong>, without needing an initial guess. Course method: compute 3D <a class="term" href="06-point-cloud-registration.html#term-feature-descriptor" data-term="feature descriptor">descriptors</a> → match them → <a class="term" href="06-point-cloud-registration.html#term-ransac" data-term="ransac">RANSAC</a> with <a class="term" href="06-point-cloud-registration.html#term-kabsch-algorithm" data-term="kabsch algorithm">Kabsch</a> on 3 pairs at a time.</p>
+</div>
+<div class="callout callout-term" id="term-local-alignment"><div class="callout-title"><a href="#term-local-alignment">Local alignment</a><span class="aliases">also: fine alignment, refinement</span></div>
+<p>The second registration step. <strong>Starting from a rough initial alignment</strong>, it finds the exact, precise alignment. Course method: <a class="term" href="06-point-cloud-registration.html#term-icp" data-term="icp">ICP</a>. It can only fix small errors: if the start is too far off, it converges to a wrong pose (<a class="term" href="06-point-cloud-registration.html#term-local-minimum" data-term="local minimum">local minimum</a>).</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">What each step does in the registration pipeline</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Input</th>
+<th>Job</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Descriptors (FPFH, spin images)</td>
+<td>each cloud (with normals)</td>
+<td>describe each point's neighbourhood</td>
+<td>one feature vector per point</td>
+</tr>
+<tr>
+<td>Matching</td>
+<td>the two sets of descriptors</td>
+<td>pair points with similar descriptors</td>
+<td><strong>tentative</strong> matches, <strong>many false</strong></td>
+</tr>
+<tr>
+<td><strong>RANSAC + Kabsch</strong></td>
+<td>the tentative matches</td>
+<td>try many 3-pair hypotheses, keep the pose <strong>most other matches agree with</strong> (consensus); false matches are <strong>ignored</strong>, not averaged in</td>
+<td>a <strong>coarse</strong> rigid pose</td>
+</tr>
+<tr>
+<td>ICP</td>
+<td>the coarse pose + both clouds</td>
+<td>nearest-neighbour pairs, Kabsch, repeat</td>
+<td>the <strong>precise</strong> pose</td>
+</tr>
+</tbody>
+</table></div>
+<p>RANSAC does <strong>not</strong> average all matches (one wrong match would drag an average), compute normals, build the k-d tree (that serves ICP's nearest-neighbour search) or label points.</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Order matters</div>
+<p><strong>Global first, local second.</strong> Any statement claiming local alignment comes first is <strong>false</strong>: local alignment (ICP) needs the rough pose that global alignment provides.</p>
+</div>
+<hr />
+<h2 id="icp-iterative-closest-point">ICP (Iterative Closest Point) <a class="header-anchor" href="#icp-iterative-closest-point">#</a></h2>
+<div class="callout callout-term" id="term-icp"><div class="callout-title"><a href="#term-icp">ICP</a><span class="aliases">also: iterative closest point</span></div>
+<p>The local alignment algorithm of Besl &amp; McKay (1992). It repeats four steps until the error stops changing:</p>
+<ol>
+<li>For <strong>each</strong> point <span class="math-inline">p</span> in model 1 (source), find the <strong>nearest</strong> point <span class="math-inline">q</span> in model 2 (target).</li>
+<li>Use all those pairs <span class="math-inline">(p, q)</span> to estimate the transformation from model 1 to model 2 (with <a class="term" href="06-point-cloud-registration.html#term-kabsch-algorithm" data-term="kabsch algorithm">Kabsch</a>).</li>
+<li>Apply that transformation to the points of model 1.</li>
+<li>Repeat steps 1–3 until <a class="term" href="06-point-cloud-registration.html#term-convergence" data-term="convergence">convergence</a> or a stop criterion is met.</li>
+</ol>
+<p>It needs <strong>no</strong> descriptors and <strong>no</strong> known pairs, but it does need the clouds to start <strong>roughly aligned</strong>.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-14.png" alt="Slide 14: the local alignment question. Two models that are almost aligned: what transformation fully aligns them?" loading="lazy"><figcaption>Slide 14: the local alignment question. Two models that are almost aligned: what transformation fully aligns them? — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-14">Week 5 · Point Cloud Registration And Pose Estimation · slide 14</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-15.png" alt="Slide 15: the four ICP steps exactly as the lecture states them." loading="lazy"><figcaption>Slide 15: the four ICP steps exactly as the lecture states them. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-15">Week 5 · Point Cloud Registration And Pose Estimation · slide 15</a></figcaption></figure></p>
+<h3 id="what-it-looks-like">What it looks like <a class="header-anchor" href="#what-it-looks-like">#</a></h3>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-16.png" alt="Slide 16: the lecture&#x27;s ICP demo (a video in the original slides), showing a scan being aligned iteratively in software." loading="lazy"><figcaption>Slide 16: the lecture's ICP demo (a video in the original slides), showing a scan being aligned iteratively in software. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-16">Week 5 · Point Cloud Registration And Pose Estimation · slide 16</a></figcaption></figure></p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/reg_icp_iterations.png" alt="Four real ICP iterations. Grey lines are the nearest-neighbour pairs used in that iteration. Early pairs are mostly wrong, but the Kabsch fit to them still moves the source in the right direction. With better alignment the pairs get better, and so on." loading="lazy"><figcaption>Four real ICP iterations. Grey lines are the nearest-neighbour pairs used in that iteration. Early pairs are mostly wrong, but the Kabsch fit to them still moves the source in the right direction. With better alignment the pairs get better, and so on.</figcaption></figure></p>
+<h3 id="every-symbol-in-icp">Every symbol in ICP <a class="header-anchor" href="#every-symbol-in-icp">#</a></h3>
+<div class="callout callout-vars"><div class="callout-title">What ICP minimises in each iteration</div>
+<div class="math-block">\min_{R,\,t}\;\sum_{i=1}^{N} \big\Vert \,R\,p_i + t - q_{j(i)}\big\Vert ^2</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">p_i</span></td>
+<td>the <span class="math-inline">i</span>-th source point, <strong>already moved</strong> by the transform estimated so far</td>
+</tr>
+<tr>
+<td><span class="math-inline">N</span></td>
+<td>number of source points (after any downsampling and rejection of far pairs)</td>
+</tr>
+<tr>
+<td><span class="math-inline">j(i)</span></td>
+<td>index of the target point nearest to <span class="math-inline">p_i</span>: <span class="math-inline">j(i) = \arg\min_j \Vert p_i - q_j\Vert </span></td>
+</tr>
+<tr>
+<td><span class="math-inline">q_{j(i)}</span></td>
+<td>that nearest target point. It is the &quot;partner&quot; for this iteration only</td>
+</tr>
+<tr>
+<td><span class="math-inline">R, t</span></td>
+<td>the <strong>incremental</strong> rotation and translation solved this iteration (by Kabsch)</td>
+</tr>
+<tr>
+<td><span class="math-inline">\Vert \cdot\Vert </span></td>
+<td>Euclidean length of a vector</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-term" id="term-nearest-neighbour"><div class="callout-title"><a href="#term-nearest-neighbour">Nearest neighbour</a><span class="aliases">also: closest point, nearest neighbor</span></div>
+<p>For a query point, the point of the other cloud at the smallest Euclidean distance. ICP step 1 uses it as a <strong>guess</strong> for the correspondence. The guess is wrong when the clouds are far apart, which is why ICP needs a good start.</p>
+</div>
+<div class="callout callout-term" id="term-k-d-tree"><div class="callout-title"><a href="#term-k-d-tree">k-d tree</a><span class="aliases">also: kd-tree, KDTree</span></div>
+<p>A data structure that recursively splits space along one coordinate axis at a time (x, then y, then z, …), like a binary search tree for points. It makes nearest-neighbour search roughly <span class="math-inline">O(\log M)</span> per query instead of <span class="math-inline">O(M)</span>. <strong>Slide 19:</strong> with X points in model 1 and Y in model 2, brute force needs <strong>X·Y</strong> distance computations; k-d trees speed this up significantly. Open3D's <code>KDTreeSearchParamHybrid(radius, max_nn)</code> means &quot;neighbours within <code>radius</code>, but at most <code>max_nn</code> of them&quot;.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-19.png" alt="Slide 19: the brute-force cost and the k-d tree fix." loading="lazy"><figcaption>Slide 19: the brute-force cost and the k-d tree fix. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-19">Week 5 · Point Cloud Registration And Pose Estimation · slide 19</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-convergence"><div class="callout-title"><a href="#term-convergence">Convergence</a><span class="aliases">also: converge, stop criterion</span></div>
+<p>ICP stops when the change in error (or in the transform) between iterations is below a tolerance, or after a maximum number of iterations. <strong>Converging does not mean converging to the right answer:</strong> see <a class="term" href="06-point-cloud-registration.html#term-local-minimum" data-term="local minimum">local minimum</a>.</p>
+</div>
+<div class="callout callout-term" id="term-local-minimum"><div class="callout-title"><a href="#term-local-minimum">Local minimum</a><span class="aliases">also: local minima, wrong convergence</span></div>
+<p>A pose where ICP's error cannot be reduced by small moves, even though a much better pose exists further away. ICP only &quot;looks downhill&quot; from where it starts, so a bad initial pose leads it into the wrong valley. This is why <strong>global alignment comes first</strong>.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/reg_icp_local_minimum.png" alt="Same clouds, same ICP. The only difference is the start. Right: ICP &quot;converges&quot; happily to a wrong pose." loading="lazy"><figcaption>Same clouds, same ICP. The only difference is the start. Right: ICP "converges" happily to a wrong pose.</figcaption></figure></p>
+<div class="callout callout-term" id="term-deterministic"><div class="callout-title"><a href="#term-deterministic">Deterministic</a></div>
+<p>Gives the same output every time for the same input. <strong>ICP is deterministic</strong>: there is no randomness in nearest neighbours or in Kabsch. <strong>RANSAC is not</strong> (random samples), unless you fix the random seed.</p>
+</div>
+<h3 id="why-does-icp-run-kabsch-at-every-iteration-slide-23-question">Why does ICP run Kabsch at every iteration? (slide 23 question) <a class="header-anchor" href="#why-does-icp-run-kabsch-at-every-iteration-slide-23-question">#</a></h3>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-23.png" alt="Slide 23: the lecture&#x27;s own question." loading="lazy"><figcaption>Slide 23: the lecture's own question. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-23">Week 5 · Point Cloud Registration And Pose Estimation · slide 23</a></figcaption></figure></p>
+<div class="callout callout-answer"><div class="callout-title">Answer</div>
+<p>Because the <strong>pairs change</strong> every iteration. After moving the source, each source point has a (usually different) nearest target point, and the old transform was only optimal for the old pairs. Kabsch is the closed-form solution for the <strong>current</strong> pairs, so it has to be re-run each time. ICP alternates two things: (1) fix the transform and choose pairs; (2) fix the pairs and solve the transform (Kabsch).</p>
+</div>
+<h3 id="point-to-point-vs-point-to-plane">Point-to-point vs point-to-plane <a class="header-anchor" href="#point-to-point-vs-point-to-plane">#</a></h3>
+<div class="callout callout-term" id="term-point-to-point"><div class="callout-title"><a href="#term-point-to-point">Point-to-point</a><span class="aliases">also: point-to-point ICP</span></div>
+<p>The ICP variant that minimises the full 3D distance <span class="math-inline">\Vert Rp + t - q\Vert ^2</span> between paired points. Its solution step is Kabsch. Open3D: <code>TransformationEstimationPointToPoint(False)</code> (<code>False</code> = no scaling).</p>
+</div>
+<div class="callout callout-term" id="term-point-to-plane"><div class="callout-title"><a href="#term-point-to-plane">Point-to-plane</a><span class="aliases">also: point-to-plane ICP</span></div>
+<p>The ICP variant that minimises only the part of the error <strong>along the target's <a class="term" href="06-point-cloud-registration.html#term-normal" data-term="normal">normal</a></strong>: <span class="math-inline">\big((Rp + t - q)\cdot n_q\big)^2</span>. A point may slide along the surface without penalty. It usually converges in fewer iterations on smooth surfaces, needs <strong>target normals</strong>, and has no closed form (it is linearised and solved by least squares). Open3D: <code>TransformationEstimationPointToPlane()</code>.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/reg_point_to_plane.png" alt="The point-to-plane error is the green arrow (the part along the normal), not the full black arrow." loading="lazy"><figcaption>The point-to-plane error is the green arrow (the part along the normal), not the full black arrow.</figcaption></figure></p>
+<div class="callout callout-vars"><div class="callout-title">Symbols in the point-to-plane error</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">p</span></td>
+<td>source point (after current transform)</td>
+</tr>
+<tr>
+<td><span class="math-inline">q</span></td>
+<td>its nearest target point</td>
+</tr>
+<tr>
+<td><span class="math-inline">n_q</span></td>
+<td>unit normal of the target surface at <span class="math-inline">q</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">(p-q)\cdot n_q</span></td>
+<td>dot product = signed distance from <span class="math-inline">p</span> to the tangent plane at <span class="math-inline">q</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<h3 id="true-or-false-icp-facts">True or false: ICP facts <a class="header-anchor" href="#true-or-false-icp-facts">#</a></h3>
+<div class="callout callout-exam"><div class="callout-title">True or false? Facts about ICP and Kabsch</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th></th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICP is deterministic</td>
+<td><strong>true</strong></td>
+<td>No random step: same input → same output. (RANSAC is random.)</td>
+</tr>
+<tr>
+<td>ICP converges to the right pose from any starting pose</td>
+<td><strong>false</strong></td>
+<td>A bad start leads to a <a class="term" href="06-point-cloud-registration.html#term-local-minimum" data-term="local minimum">local minimum</a>. That is why global alignment comes first.</td>
+</tr>
+<tr>
+<td>ICP needs known correspondences</td>
+<td><strong>false</strong></td>
+<td>It guesses them with nearest neighbours each iteration.</td>
+</tr>
+<tr>
+<td>ICP is used inside the Kabsch algorithm</td>
+<td><strong>false</strong></td>
+<td>The reverse: Kabsch is the solver inside each ICP iteration.</td>
+</tr>
+<tr>
+<td>In ICP the same cloud (the source, model 1) is moved every iteration</td>
+<td><strong>true</strong></td>
+<td>The target stays fixed (slide step 3).</td>
+</tr>
+<tr>
+<td>ICP uses spin images or FPFH to find its transforms</td>
+<td><strong>false</strong></td>
+<td>Descriptors are for <strong>global</strong> alignment; ICP pairs by nearest neighbour.</td>
+</tr>
+<tr>
+<td>ICP is robust to outliers</td>
+<td><strong>false</strong></td>
+<td>Every pair counts in the least-squares fit, so far-off points pull the result.</td>
+</tr>
+<tr>
+<td>Kabsch and Procrustes analysis are interchangeable names for the transform step</td>
+<td><strong>true</strong></td>
+<td>The slides say &quot;Kabsch algorithm / Procrustes analysis&quot;.</td>
+</tr>
+<tr>
+<td>Kabsch is used in both global and local alignment</td>
+<td><strong>true</strong></td>
+<td>RANSAC calls it for every 3-pair sample; ICP for every iteration.</td>
+</tr>
+<tr>
+<td>k-d trees speed up ICP's nearest-neighbour search</td>
+<td><strong>true</strong></td>
+<td>Brute force costs X·Y distance computations (slide 19).</td>
+</tr>
+<tr>
+<td>Point-to-plane ICP needs normals</td>
+<td><strong>true</strong></td>
+<td>For the target surface.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr />
+<h2 id="kabsch-algorithm-procrustes-analysis">Kabsch algorithm (Procrustes analysis) <a class="header-anchor" href="#kabsch-algorithm-procrustes-analysis">#</a></h2>
+<div class="callout callout-term" id="term-kabsch-algorithm"><div class="callout-title"><a href="#term-kabsch-algorithm">Kabsch algorithm</a><span class="aliases">also: Kabsch, Procrustes analysis, Procrustes, orthogonal Procrustes</span></div>
+<p>The closed-form (no iterations) solution to: <em>&quot;given N matched pairs <span class="math-inline">(p_i, q_i)</span>, find the rotation <span class="math-inline">R</span> and translation <span class="math-inline">t</span> that minimise <span class="math-inline">\sum_i \Vert R p_i + t - q_i\Vert ^2</span>.&quot;</em> Steps: subtract the <a class="term" href="06-point-cloud-registration.html#term-centroid" data-term="centroid">centroids</a>, build the 3×3 <a class="term" href="06-point-cloud-registration.html#term-cross-covariance-matrix" data-term="cross-covariance matrix">cross-covariance matrix</a>, take its <a class="term" href="06-point-cloud-registration.html#term-svd" data-term="svd">SVD</a>, read off <span class="math-inline">R</span> (with a <a class="term" href="06-point-cloud-registration.html#term-reflection" data-term="reflection">reflection</a> fix), then <span class="math-inline">t</span> from the centroids. <strong>It needs the pairs to be known and correct</strong>: with wrong pairs, wrap it in <a class="term" href="06-point-cloud-registration.html#term-ransac" data-term="ransac">RANSAC</a>.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-22.png" alt="Slide 22: Kabsch as written in the lecture. Note the R = UVᵀ convention, explained in the trap box below." loading="lazy"><figcaption>Slide 22: Kabsch as written in the lecture. Note the R = UVᵀ convention, explained in the trap box below. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-22">Week 5 · Point Cloud Registration And Pose Estimation · slide 22</a></figcaption></figure></p>
+<h3 id="the-steps-with-a-picture">The steps, with a picture <a class="header-anchor" href="#the-steps-with-a-picture">#</a></h3>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/reg_kabsch_steps.png" alt="The four Kabsch steps on real numbers." loading="lazy"><figcaption>The four Kabsch steps on real numbers.</figcaption></figure></p>
+<div class="callout callout-steps"><div class="callout-title">Kabsch, step by step</div>
+<ol>
+<li><strong>Centroids.</strong> <span class="math-inline">c_p = \frac1N\sum_i p_i</span>, <span class="math-inline">\;c_q = \frac1N\sum_i q_i</span>.</li>
+<li><strong>Centre</strong> both sets so their centroids sit at the origin: <span class="math-inline">p_i&#x27; = p_i - c_p</span>, <span class="math-inline">\;q_i&#x27; = q_i - c_q</span>. Now only a rotation separates them.</li>
+<li><strong>Cross-covariance:</strong> <span class="math-inline">H = \sum_i p_i&#x27;\,{q_i&#x27;}^\top</span>, a 3×3 matrix. In NumPy with points as rows: <code>H = (P - cp).T @ (Q - cq)</code>.</li>
+<li><strong>SVD:</strong> <span class="math-inline">H = U S V^\top</span>.</li>
+<li><strong>Rotation:</strong> <span class="math-inline">R = V\,D\,U^\top</span> with <span class="math-inline">D = \operatorname{diag}(1, 1, \det(VU^\top))</span>. The <span class="math-inline">D</span> makes <span class="math-inline">\det R = +1</span> (no mirror).</li>
+<li><strong>Translation:</strong> <span class="math-inline">t = c_q - R\,c_p</span> (moves the rotated source centroid onto the target centroid).</li>
+</ol>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in Kabsch</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">p_i, q_i</span></td>
+<td>the <span class="math-inline">i</span>-th matched pair: source point and the target point it should land on</td>
+<td>3×1 each</td>
+</tr>
+<tr>
+<td><span class="math-inline">N</span></td>
+<td>number of pairs (at least 3, not all on one line)</td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><span class="math-inline">c_p, c_q</span></td>
+<td><a class="term" href="06-point-cloud-registration.html#term-centroid" data-term="centroid">centroids</a> (means) of the source and target points</td>
+<td>3×1</td>
+</tr>
+<tr>
+<td><span class="math-inline">p_i&#x27;, q_i&#x27;</span></td>
+<td>centred points</td>
+<td>3×1</td>
+</tr>
+<tr>
+<td><span class="math-inline">H</span> (slides: <span class="math-inline">C_{pq}</span>)</td>
+<td>cross-covariance matrix of the centred pairs</td>
+<td>3×3</td>
+</tr>
+<tr>
+<td><span class="math-inline">U, V</span></td>
+<td>orthogonal matrices from the SVD (left and right singular vectors)</td>
+<td>3×3</td>
+</tr>
+<tr>
+<td><span class="math-inline">S</span></td>
+<td>diagonal matrix of singular values (how strongly the data constrain each axis)</td>
+<td>3×3</td>
+</tr>
+<tr>
+<td><span class="math-inline">D</span></td>
+<td>reflection-fix matrix: identity, except <span class="math-inline">-1</span> in the last slot if <span class="math-inline">\det(VU^\top) = -1</span></td>
+<td>3×3</td>
+</tr>
+<tr>
+<td><span class="math-inline">R, t</span></td>
+<td>the answer: <span class="math-inline">q_i \approx R p_i + t</span></td>
+<td>3×3, 3×1</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-term" id="term-centroid"><div class="callout-title"><a href="#term-centroid">Centroid</a><span class="aliases">also: centroids, mean point</span></div>
+<p>The average of a set of points, <span class="math-inline">c = \frac1N\sum_i p_i</span>: the &quot;centre of mass&quot; if every point weighs the same. In Kabsch, subtracting the centroids removes the translation so that the rotation can be solved on its own.</p>
+</div>
+<div class="callout callout-term" id="term-cross-covariance-matrix"><div class="callout-title"><a href="#term-cross-covariance-matrix">Cross-covariance matrix</a><span class="aliases">also: C_pq</span></div>
+<p>In Kabsch: <span class="math-inline">H = \sum_i p_i&#x27; {q_i&#x27;}^\top</span> (3×3). Entry <span class="math-inline">(a, b)</span> measures how coordinate <span class="math-inline">a</span> of the centred source points co-varies with coordinate <span class="math-inline">b</span> of the centred target points. All the rotation information is in this matrix.</p>
+</div>
+<div class="callout callout-term" id="term-svd"><div class="callout-title"><a href="#term-svd">SVD</a><span class="aliases">also: singular value decomposition</span></div>
+<p>Any matrix can be written <span class="math-inline">H = U S V^\top</span> with <span class="math-inline">U, V</span> orthogonal (rotations or reflections) and <span class="math-inline">S</span> diagonal with non-negative entries (singular values). NumPy: <code>U, S, Vt = np.linalg.svd(H)</code>. <strong>Note:</strong> NumPy returns <span class="math-inline">V^\top</span> (<code>Vt</code>), not <span class="math-inline">V</span>, so <span class="math-inline">V</span> = <code>Vt.T</code>.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">The slide formula gives the inverse rotation</div>
+<p>Slide 22 writes <span class="math-inline">C_{pq} = \sum p&#x27; q&#x27;^\top = USV^\top</span> and <strong><span class="math-inline">R = UV^\top</span></strong>. With <span class="math-inline">C_{pq}</span> defined that way, the rotation that maps <span class="math-inline">p</span> onto <span class="math-inline">q</span> is <span class="math-inline">VU^\top</span>. The slide's <span class="math-inline">UV^\top</span> is its transpose, i.e. the <strong>inverse</strong> (<span class="math-inline">q \to p</span>). Both conventions appear in textbooks, depending on whether <span class="math-inline">C</span> is <span class="math-inline">\sum p&#x27;q&#x27;^\top</span> or <span class="math-inline">\sum q&#x27;p&#x27;^\top</span>.</p>
+<ul>
+<li><strong>Theory question:</strong> recognise the slide's steps (centre → covariance → SVD → R from U and V → <span class="math-inline">T = c_q - R c_p</span>). Don't fight the slide.</li>
+<li><strong>Code:</strong> use <code>R = Vt.T @ D @ U.T</code> with <code>H = (P-cp).T @ (Q-cq)</code>, then <strong>check</strong> by applying it: <code>np.allclose(P @ R.T + t, Q, atol=…)</code>.</li>
+</ul>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Forgetting the determinant check</div>
+<p>Without <span class="math-inline">D</span>, noisy or nearly planar data can give <span class="math-inline">\det R = -1</span>, a mirror image. Always check <code>np.linalg.det(R)</code> is <span class="math-inline">+1</span>.</p>
+</div>
+<div class="callout callout-tip"><div class="callout-title">Minimum number of pairs</div>
+<p>A 3D rigid transform has 6 <a class="term" href="06-point-cloud-registration.html#term-degrees-of-freedom" data-term="degrees of freedom">degrees of freedom</a>, and each pair gives 3 equations, so <strong>3 non-collinear pairs</strong> is the minimum (2 pairs leave a rotation about the line through them undetermined). In 2D: 2 pairs. This is why 3D RANSAC samples <strong>3</strong> pairs.</p>
+</div>
+<h3 id="recipe-kabsch-on-known-pairs">Recipe: Kabsch on known pairs <a class="header-anchor" href="#recipe-kabsch-on-known-pairs">#</a></h3>
+<div class="recipe-link"><a href="code-06-point-cloud-registration.html#r-kabsch-known-pairs"><span class="rl-kind">Code</span><span class="rl-title">rigid transform (R, t) from point pairs you ALREADY KNOW match  (Kabsch / Procrustes)</span><code>kabsch_known_pairs.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="global-alignment-3d-feature-descriptors">Global alignment: 3D feature descriptors <a class="header-anchor" href="#global-alignment-3d-feature-descriptors">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-28.png" alt="Slide 28: we cannot use ICP if the initial poses are too different, so match 3D &quot;features&quot;." loading="lazy"><figcaption>Slide 28: we cannot use ICP if the initial poses are too different, so match 3D "features". — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-28">Week 5 · Point Cloud Registration And Pose Estimation · slide 28</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-feature-descriptor"><div class="callout-title"><a href="#term-feature-descriptor">Feature descriptor</a><span class="aliases">also: descriptor, 3D descriptor, 3D feature descriptor</span></div>
+<p>A vector of numbers summarising the <strong>local shape around a point</strong>, designed so that the same surface spot in two scans gives (nearly) the same vector <strong>regardless of the scans' poses</strong>. Matching descriptors (nearest neighbour in descriptor space) gives candidate <a class="term" href="06-point-cloud-registration.html#term-correspondence" data-term="correspondence">correspondences</a> without any initial alignment. It is the 3D counterpart of SIFT, which does not work on point clouds.</p>
+</div>
+<h3 id="spin-images">Spin images <a class="header-anchor" href="#spin-images">#</a></h3>
+<div class="callout callout-term" id="term-spin-image"><div class="callout-title"><a href="#term-spin-image">Spin image</a><span class="aliases">also: spin images</span></div>
+<p>A 3D descriptor (Johnson &amp; Hebert, 1999). Take a point <span class="math-inline">p</span> with normal <span class="math-inline">n</span>. Imagine a 2D grid attached to the normal axis and <strong>spin it around the normal</strong>. Every neighbouring point falls into one grid cell as the grid sweeps past, and the count in each cell is accumulated. The descriptor is that 2D grid of counts, an &quot;image&quot;. Spinning removes the dependence on the rotation about the normal.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">The two coordinates of a neighbour x in the spin image of (p, n)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Formula</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">\beta</span></td>
+<td><span class="math-inline">n \cdot (x - p)</span></td>
+<td><strong>height</strong> of <span class="math-inline">x</span> above the tangent plane, measured along the normal (grid row)</td>
+</tr>
+<tr>
+<td><span class="math-inline">\alpha</span></td>
+<td><span class="math-inline">\sqrt{\Vert x-p\Vert ^2 - \beta^2}</span></td>
+<td><strong>radial distance</strong> of <span class="math-inline">x</span> from the normal axis (grid column)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-29.png" alt="Slide 29: spin images." loading="lazy"><figcaption>Slide 29: spin images. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-29">Week 5 · Point Cloud Registration And Pose Estimation · slide 29</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-30.png" alt="Slide 30: building a spin image by spinning the grid around the normal." loading="lazy"><figcaption>Slide 30: building a spin image by spinning the grid around the normal. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-30">Week 5 · Point Cloud Registration And Pose Estimation · slide 30</a></figcaption></figure></p>
+<h3 id="pfh-point-feature-histograms">PFH (Point Feature Histograms) <a class="header-anchor" href="#pfh-point-feature-histograms">#</a></h3>
+<div class="callout callout-term" id="term-pfh"><div class="callout-title"><a href="#term-pfh">PFH</a><span class="aliases">also: point feature histogram, point feature histograms</span></div>
+<p>A 3D descriptor (Rusu et al., 2008). For <strong>every pair</strong> of points within radius <span class="math-inline">r</span> of the query point, compute 3 angles <span class="math-inline">(\alpha, \phi, \theta)</span> (and optionally their distance <span class="math-inline">d</span>) describing how the two normals are oriented relative to each other and to the line between the points. Bin all these triplets (or quadruplets) into one multi-dimensional histogram. Cost <span class="math-inline">O(n\,k^2)</span> for <span class="math-inline">n</span> points with <span class="math-inline">k</span> neighbours each (all pairs of neighbours).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-31.png" alt="Slide 31: PFH. The three angles are computed for all pairs within radius r." loading="lazy"><figcaption>Slide 31: PFH. The three angles are computed for all pairs within radius r. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-31">Week 5 · Point Cloud Registration And Pose Estimation · slide 31</a></figcaption></figure></p>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in the PFH angles (slide 31)</div>
+<p>For a pair of points <span class="math-inline">p_s</span> (source) and <span class="math-inline">p_t</span> (target) with normals <span class="math-inline">n_s, n_t</span>, build a local frame (the &quot;Darboux frame&quot;) at <span class="math-inline">p_s</span>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Formula</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">d</span></td>
+<td><span class="math-inline">\Vert p_t - p_s\Vert </span></td>
+<td>distance between the two points</td>
+</tr>
+<tr>
+<td><span class="math-inline">u</span></td>
+<td><span class="math-inline">n_s</span></td>
+<td>first axis = source normal</td>
+</tr>
+<tr>
+<td><span class="math-inline">v</span></td>
+<td><span class="math-inline">u \times \frac{p_t - p_s}{d}</span></td>
+<td>second axis, perpendicular to <span class="math-inline">u</span> and to the connecting line</td>
+</tr>
+<tr>
+<td><span class="math-inline">w</span></td>
+<td><span class="math-inline">u \times v</span></td>
+<td>third axis</td>
+</tr>
+<tr>
+<td><span class="math-inline">\alpha</span></td>
+<td><span class="math-inline">\arccos(v \cdot n_t)</span></td>
+<td>tilt of the target normal relative to <span class="math-inline">v</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">\phi</span></td>
+<td><span class="math-inline">\arccos\big(u \cdot \frac{p_t - p_s}{d}\big)</span></td>
+<td>angle between the source normal and the connecting line</td>
+</tr>
+<tr>
+<td><span class="math-inline">\theta</span></td>
+<td><span class="math-inline">\arctan(w \cdot n_t,\; u \cdot n_t)</span></td>
+<td>twist of the target normal around <span class="math-inline">u</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>They depend only on the <strong>relative</strong> geometry, so they do not change when the whole cloud is rotated or moved. That is what makes them usable for matching.</p>
+</div>
+<h3 id="fpfh-fast-point-feature-histograms">FPFH (Fast Point Feature Histograms) <a class="header-anchor" href="#fpfh-fast-point-feature-histograms">#</a></h3>
+<div class="callout callout-term" id="term-fpfh"><div class="callout-title"><a href="#term-fpfh">FPFH</a><span class="aliases">also: fast point feature histogram, fast point feature histograms</span></div>
+<p>A faster simplification of <a class="term" href="06-point-cloud-registration.html#term-pfh" data-term="pfh">PFH</a> (Rusu et al., 2009) that <strong>reduces computational complexity</strong> from <span class="math-inline">O(nk^2)</span> to <span class="math-inline">O(nk)</span> while <strong>retaining most of PFH's discriminative power</strong>.</p>
+<ol>
+<li>For each point, compute the angles only between <strong>the point and each of its own neighbours</strong> (not all neighbour pairs). This gives the &quot;simplified PFH&quot; (SPFH).</li>
+<li>The point's FPFH = its own SPFH + a distance-weighted average of its neighbours' SPFHs: <span class="math-inline">\text{FPFH}(p) = \text{SPFH}(p) + \frac{1}{k}\sum_{i=1}^{k}\frac{1}{\omega_i}\,\text{SPFH}(p_i)</span>, where <span class="math-inline">\omega_i</span> is the distance to neighbour <span class="math-inline">p_i</span>.</li>
+</ol>
+<p>In Open3D it is a <strong>33-dimensional</strong> vector per point (3 angles × 11 bins). The Week 5 solution uses feature radius = <strong>5 × voxel size</strong> and normal radius = <strong>2 × voxel size</strong>.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-32.png" alt="Slide 32: FPFH algorithm as stated in the lecture." loading="lazy"><figcaption>Slide 32: FPFH algorithm as stated in the lecture. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-32">Week 5 · Point Cloud Registration And Pose Estimation · slide 32</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-33.png" alt="Slide 33: FPFH examples." loading="lazy"><figcaption>Slide 33: FPFH examples. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-33">Week 5 · Point Cloud Registration And Pose Estimation · slide 33</a></figcaption></figure></p>
+<div class="callout callout-exam"><div class="callout-title">Key facts: 3D descriptors</div>
+<ul>
+<li><strong>SIFT/SURF do not work on point clouds</strong> (slide 6).</li>
+<li><strong>Spin image</strong> = spin a 2D grid around the normal, count points per bin; the descriptor is that 2D image.</li>
+<li><strong>PFH</strong> = 3 angles (+ distance) for all pairs within radius r, binned in a histogram.</li>
+<li><strong>FPFH</strong> = simplified PFH: lower complexity, keeps most discriminative power, uses each point plus its neighbours' SPFH.</li>
+<li>All three need <strong>normals</strong>.</li>
+<li>Descriptors are for <strong>global</strong> alignment, not for ICP.</li>
+</ul>
+</div>
+<hr />
+<h2 id="ransac-in-3d">RANSAC in 3D <a class="header-anchor" href="#ransac-in-3d">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-35.png" alt="Slide 35: matching 3D features gives many false matches. Fancier descriptors bring only a small gain for a big cost, so use an algorithm robust to outliers." loading="lazy"><figcaption>Slide 35: matching 3D features gives many false matches. Fancier descriptors bring only a small gain for a big cost, so use an algorithm robust to outliers. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-35">Week 5 · Point Cloud Registration And Pose Estimation · slide 35</a></figcaption></figure></p>
+<div class="callout callout-term" id="term-ransac"><div class="callout-title"><a href="#term-ransac">RANSAC</a><span class="aliases">also: random sample consensus</span></div>
+<p>A robust fitting method: repeatedly (1) pick a <strong>minimal random sample</strong> of data, (2) fit the model to just that sample, (3) count how many of <strong>all</strong> data agree with it (<a class="term" href="06-point-cloud-registration.html#term-inlier" data-term="inlier">inliers</a>); keep the model with the most inliers, then refit it on all of its inliers. It tolerates a large fraction of wrong data because a sample containing no outliers eventually turns up. For 3D registration: the data are descriptor <a class="term" href="06-point-cloud-registration.html#term-correspondence" data-term="correspondence">matches</a>, the minimal sample is <strong>3 pairs</strong>, and the model fit is <a class="term" href="06-point-cloud-registration.html#term-kabsch-algorithm" data-term="kabsch algorithm">Kabsch</a>. (General RANSAC and its iteration formula are on the robust-fitting page.)</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-36.png" alt="Slide 36: why RANSAC: matching 3D features gives many false matches. RANSAC uses model 1 and model 2 (points with normals) plus the feature matches (with many outliers) to estimate the rough pose difference." loading="lazy"><figcaption>Slide 36: why RANSAC: matching 3D features gives many false matches. RANSAC uses model 1 and model 2 (points with normals) plus the feature matches (with many outliers) to estimate the rough pose difference. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-36">Week 5 · Point Cloud Registration And Pose Estimation · slide 36</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w05-point-cloud-registration-and-pose-estimation/p-37.png" alt="Slide 37: RANSAC in 3D exactly as the lecture describes it." loading="lazy"><figcaption>Slide 37: RANSAC in 3D exactly as the lecture describes it. — <a class="slide-ref" href="slides-w05-point-cloud-registration-and-pose-estimation.html#p-37">Week 5 · Point Cloud Registration And Pose Estimation · slide 37</a></figcaption></figure></p>
+<div class="callout callout-steps"><div class="callout-title">RANSAC for registration, step by step (slide 37)</div>
+<ol>
+<li>Randomly choose <strong>3 pairs</strong> of matched points.</li>
+<li>Estimate the relative pose from those 3 pairs (Kabsch).</li>
+<li>Apply that transform and assess its &quot;validity&quot;: the <strong>number of inliers</strong>, i.e. matched pairs whose distance became small after applying the transform (or the sum of distances).</li>
+<li>Keep the transformation with the most inliers.</li>
+<li>Repeat random sampling. At the end, refit Kabsch on all inliers of the best model.</li>
+</ol>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/reg_ransac_pairs.png" alt="Left: matches, some wrong. Middle: a sample containing a wrong pair gives a pose that almost nothing agrees with. Right: a clean sample gives a pose most pairs agree with (green)." loading="lazy"><figcaption>Left: matches, some wrong. Middle: a sample containing a wrong pair gives a pose that almost nothing agrees with. Right: a clean sample gives a pose most pairs agree with (green).</figcaption></figure></p>
+<div class="callout callout-term" id="term-inlier"><div class="callout-title"><a href="#term-inlier">Inlier</a><span class="aliases">also: inliers</span></div>
+<p>A data item that agrees with the current model within a threshold. For registration: a pair <span class="math-inline">(p_i, q_i)</span> with <span class="math-inline">\Vert R p_i + t - q_i\Vert  &lt;</span> threshold.</p>
+</div>
+<div class="callout callout-term" id="term-outlier"><div class="callout-title"><a href="#term-outlier">Outlier</a><span class="aliases">also: outliers</span></div>
+<p>A data item that does not fit the model, here a wrong correspondence (bad descriptor match, or a &quot;bad pair&quot; in an exam CSV). Least-squares methods like Kabsch and ICP are badly affected by outliers; RANSAC is designed to ignore them.</p>
+</div>
+<div class="callout callout-term" id="term-consensus-set"><div class="callout-title"><a href="#term-consensus-set">Consensus set</a><span class="aliases">also: consensus</span></div>
+<p>The set of inliers of a candidate model. &quot;Prefer higher consensus&quot; = prefer the model with more inliers.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">How many RANSAC iterations? (needed for exam questions)</div>
+<div class="math-block">k = \frac{\log(1-p)}{\log\!\big(1-w^{s}\big)}</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">k</span></td>
+<td>number of iterations (random samples) needed; round <strong>up</strong></td>
+</tr>
+<tr>
+<td><span class="math-inline">p</span></td>
+<td>desired probability that at least one sample is outlier-free (e.g. 0.99)</td>
+</tr>
+<tr>
+<td><span class="math-inline">w</span></td>
+<td>fraction of inliers among all data</td>
+</tr>
+<tr>
+<td><span class="math-inline">s</span></td>
+<td>sample size: <strong>3</strong> for 3D rigid registration, 2 for a 2D line, 4 for a homography</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="math-inline">k</span> does <strong>not</strong> depend on how many data points there are (so doubling the dataset does not change it).</p>
+</div>
+<h3 id="recipe-ransac-kabsch-on-pairs-with-outliers">Recipe: RANSAC + Kabsch on pairs with outliers <a class="header-anchor" href="#recipe-ransac-kabsch-on-pairs-with-outliers">#</a></h3>
+<p>Use this when the question hands you matched rows and says some are wrong. Do <strong>not</strong> reach for FPFH / Open3D here: the pairs are already given.</p>
+<div class="recipe-link"><a href="code-06-point-cloud-registration.html#r-ransac-kabsch-pairs"><span class="rl-kind">Code</span><span class="rl-title">robust rigid transform from proposed point pairs, SOME OF WHICH ARE WRONG (RANSAC + Kabsch)</span><code>ransac_kabsch_pairs.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="judging-a-registration-fitness-and-inlier-rmse">Judging a registration: fitness and inlier RMSE <a class="header-anchor" href="#judging-a-registration-fitness-and-inlier-rmse">#</a></h2>
+<p>These are the two numbers Open3D prints for every registration result (Week 5 exercise). They are easy to misread.</p>
+<div class="callout callout-term" id="term-correspondence-distance-threshold"><div class="callout-title"><a href="#term-correspondence-distance-threshold">Correspondence distance threshold</a><span class="aliases">also: max_correspondence_distance, distance threshold</span></div>
+<p>The largest distance at which a source point and its nearest target point still count as a pair. Pairs further apart are ignored, both when fitting and when scoring. The Week 5 solution uses <span class="math-inline">1.5\times</span> the voxel size for RANSAC. <strong>Fitness and RMSE are only comparable at the same threshold.</strong></p>
+</div>
+<div class="callout callout-term" id="term-fitness"><div class="callout-title"><a href="#term-fitness">Fitness</a><span class="aliases">also: fitness score</span></div>
+<div class="math-block">\text{fitness} = \frac{\#\{\text{source points with a target point within the threshold}\}}{\#\{\text{source points}\}}</div>
+<p>A number between 0 and 1: the <strong>fraction of the source that found a partner</strong>, i.e. roughly the overlap. <strong>Higher is better.</strong> Open3D: <code>result.fitness</code>.</p>
+</div>
+<div class="callout callout-term" id="term-inlier-rmse"><div class="callout-title"><a href="#term-inlier-rmse">Inlier RMSE</a><span class="aliases">also: inlier_rmse, RMSE</span></div>
+<p>Root-mean-square distance, <strong>computed only over the pairs that passed the threshold</strong>:
+<div class="math-block">\text{inlier RMSE} = \sqrt{\frac{1}{M}\sum_{i \in \text{inliers}} \Vert R p_i + t - q_{j(i)}\Vert ^2}</div>
+where <span class="math-inline">M</span> is the number of inlier pairs. <strong>Lower is better, but only together with a high fitness</strong>: points that were rejected do not count at all. Open3D: <code>result.inlier_rmse</code>.</p>
+</div>
+<div class="callout callout-term" id="term-correspondence-set"><div class="callout-title"><a href="#term-correspondence-set">Correspondence set</a><span class="aliases">also: correspondence_set</span></div>
+<p>Open3D's list of the inlier index pairs <code>(source_index, target_index)</code> used for the fitness and RMSE. <code>len(result.correspondence_set) / len(source.points)</code> = fitness.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/reg_fitness_rmse.png" alt="Two registrations with the same threshold. A has the lower RMSE, but only because 83% of its points were thrown away. B is the correct alignment." loading="lazy"><figcaption>Two registrations with the same threshold. A has the lower RMSE, but only because 83% of its points were thrown away. B is the correct alignment.</figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: reading two results</div>
+<p>Same threshold for both. Result A: fitness 0.08, inlier RMSE 0.01. Result B: fitness 0.79, inlier RMSE 0.02.
+A's error is measured on <strong>8%</strong> of the points: the other 92% found no partner at all, so A is almost certainly a wrong alignment that happens to overlap in one small patch. B matches most of the cloud with a small error. Prefer B, but look at both before deciding. A lower RMSE alone <strong>never</strong> proves a better registration.</p>
+</div>
+<div class="callout callout-tip"><div class="callout-title">Judging in practice</div>
+<ol>
+<li>Same threshold for every result you compare.</li>
+<li>High fitness (most of the expected overlap is matched) <strong>and</strong> low RMSE.</li>
+<li>Look at it: <code>draw_registrations(source, target, T, recolor=True)</code> from the instructor code paints the source orange and the target blue.</li>
+</ol>
+</div>
+<hr />
+<h2 id="preprocessing-voxel-downsampling-and-normals">Preprocessing: voxel downsampling and normals <a class="header-anchor" href="#preprocessing-voxel-downsampling-and-normals">#</a></h2>
+<div class="callout callout-term" id="term-voxel"><div class="callout-title"><a href="#term-voxel">Voxel</a><span class="aliases">also: voxel size</span></div>
+<p>A small cube in a regular 3D grid (a &quot;volume pixel&quot;). The voxel size is the side length of the cube, in the cloud's units.</p>
+</div>
+<div class="callout callout-term" id="term-voxel-downsampling"><div class="callout-title"><a href="#term-voxel-downsampling">Voxel downsampling</a><span class="aliases">also: voxel_down_sample, downsample</span></div>
+<p>Divide space into voxels of a chosen size and replace all points inside each occupied voxel by <strong>one point</strong> (their average). The cloud gets much smaller and its density more even, which speeds up normals, descriptors and matching. Open3D: <code>pcd.voxel_down_sample(voxel_size)</code>.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/reg_voxel.png" alt="Voxel downsampling: one point survives per occupied cube." loading="lazy"><figcaption>Voxel downsampling: one point survives per occupied cube.</figcaption></figure></p>
+<div class="callout callout-tip"><div class="callout-title">The Week 5 radii (memorise the ratios)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Downsample</td>
+<td><code>voxel_size</code></td>
+<td><span class="math-inline">v</span> (0.05 in the exercise)</td>
+</tr>
+<tr>
+<td>Normals</td>
+<td><code>KDTreeSearchParamHybrid(radius=…, max_nn=30)</code></td>
+<td>radius <span class="math-inline">= 2v</span></td>
+</tr>
+<tr>
+<td>FPFH</td>
+<td><code>KDTreeSearchParamHybrid(radius=…, max_nn=100)</code></td>
+<td>radius <span class="math-inline">= 5v</span></td>
+</tr>
+<tr>
+<td>RANSAC inlier threshold</td>
+<td><code>distance_threshold</code></td>
+<td><span class="math-inline">1.5v</span></td>
+</tr>
+<tr>
+<td>ICP threshold</td>
+<td>(instructor's refinement)</td>
+<td>about <span class="math-inline">0.4v</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The radii scale with <span class="math-inline">v</span> so the neighbourhoods contain a sensible number of points whatever the density.</p>
+</div>
+<hr />
+<h2 id="open3d-the-full-week-5-pipeline">Open3D: the full Week 5 pipeline <a class="header-anchor" href="#open3d-the-full-week-5-pipeline">#</a></h2>
+<div class="callout callout-term" id="term-open3d"><div class="callout-title"><a href="#term-open3d">Open3D</a></div>
+<p>The Python library used in Week 5 for point clouds: reading (<code>o3d.io.read_point_cloud</code>), downsampling, normals, FPFH, RANSAC registration (<code>registration_ransac_based_on_feature_matching</code>), ICP (<code>registration_icp</code>) and display (<code>o3d.visualization.draw_geometries</code>). <strong>The 2026 exam announcement only asks you to install numpy, opencv and scikit-learn</strong>, so a point-cloud question is likely solvable with NumPy alone. That is what the <a href="#recipe-icp-with-numpy-only">NumPy ICP recipe</a> is for.</p>
+</div>
+<div class="callout callout-term" id="term-mutual-filter"><div class="callout-title"><a href="#term-mutual-filter">Mutual filter</a><span class="aliases">also: mutual_filter</span></div>
+<p>In Open3D's RANSAC feature matching: keep a descriptor match <span class="math-inline">(a, b)</span> only if <span class="math-inline">b</span> is <span class="math-inline">a</span>'s best match <strong>and</strong> <span class="math-inline">a</span> is <span class="math-inline">b</span>'s best match. This removes many wrong matches before RANSAC starts.</p>
+</div>
+<div class="callout callout-term" id="term-correspondence-checker"><div class="callout-title"><a href="#term-correspondence-checker">Correspondence checker</a><span class="aliases">also: CorrespondenceCheckerBasedOnEdgeLength, CorrespondenceCheckerBasedOnDistance</span></div>
+<p>Quick tests Open3D applies to each RANSAC sample <strong>before</strong> scoring it. <code>EdgeLength(0.9)</code>: the 3 source points and the 3 target points must form triangles with similar side lengths (ratio &gt; 0.9). A rigid motion cannot change lengths, so a sample that fails contains a wrong pair. <code>Distance(thr)</code>: after the transform, the sample pairs must be within <code>thr</code>.</p>
+</div>
+<div class="recipe-link"><a href="code-06-point-cloud-registration.html#r-open3d-global-icp"><span class="rl-kind">Code</span><span class="rl-title">full Open3D registration exactly like the Week 5 exercise:</span><code>open3d_global_icp.py</code><span class="rl-go">→</span></a></div>
+<div class="callout callout-read"><div class="callout-title">How to read the printed result</div>
+<p><code>RegistrationResult with fitness=0.93, inlier_rmse=0.0051, and correspondence_set size of 1704</code> means 93% of the (downsampled) source points ended within the threshold of a target point; over those, the RMS distance is 5.1 mm (if metres); 1704 pairs were used. <code>result.transformation</code> is the 4×4 <a class="term" href="06-point-cloud-registration.html#term-homogeneous-transform" data-term="homogeneous transform">homogeneous transform</a> <strong>source → target</strong>.</p>
+</div>
+<h3 id="recipe-icp-with-numpy-only">Recipe: ICP with NumPy only <a class="header-anchor" href="#recipe-icp-with-numpy-only">#</a></h3>
+<p>If Open3D is not available, or the data arrive as NumPy arrays from a code block:</p>
+<div class="recipe-link"><a href="code-06-point-cloud-registration.html#r-icp-numpy"><span class="rl-kind">Code</span><span class="rl-title">ICP (Iterative Closest Point) with only NumPy + scikit-learn  — no Open3D needed</span><code>icp_numpy.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="theory-checklist-read-before-the-exam">Theory checklist (read before the exam) <a class="header-anchor" href="#theory-checklist-read-before-the-exam">#</a></h2>
+<ul>
+<li>[ ] Pose = rotation + translation mapping one cloud onto another of the same object (6 DoF in 3D).</li>
+<li>[ ] Applications: grasping/manipulation, quality inspection, AR, progressive map building.</li>
+<li>[ ] SIFT/SURF do not work on point clouds; 3D is computationally heavy.</li>
+<li>[ ] Registration = <strong>global</strong> (rough, descriptors + RANSAC) <strong>then local</strong> (precise, ICP).</li>
+<li>[ ] ICP: nearest neighbour pairs → Kabsch → apply to model 1 → repeat. Needs a good start. Deterministic. Not robust to outliers. k-d trees speed up the X·Y neighbour search.</li>
+<li>[ ] Kabsch: centroids → centre → <span class="math-inline">C = \sum p&#x27;q&#x27;^\top</span> → SVD → R → <span class="math-inline">T = c_q - R c_p</span>. Needs known pairs. Fix <span class="math-inline">\det R = -1</span>. Re-run every ICP iteration because the pairs change.</li>
+<li>[ ] Spin image (2D grid spun about the normal, point counts), PFH (3 angles for all pairs in radius r → histogram), FPFH (faster, <span class="math-inline">O(nk)</span>, keeps most power, 33-D in Open3D).</li>
+<li>[ ] 3D matches have many false matches → RANSAC: 3 random pairs → Kabsch → count inliers → keep best → refit.</li>
+<li>[ ] Fitness = fraction of source with a partner within the threshold; inlier RMSE = error over those only. Compare at the same threshold.</li>
+</ul>
+<nav class="prevnext"><a class="prev" href="05-camera-calibration-epipolar.html"><span>← Previous</span>05 · Calibration &amp; epipolar</a><a class="next" href="07-clustering-regression.html"><span>Next →</span>07 · Clustering &amp; regression</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#basic-vocabulary">Basic vocabulary</a></li><li class="toc-l2"><a href="#rigid-transforms-in-detail">Rigid transforms in detail</a></li><li class="toc-l3"><a href="#reading-the-direction-of-a-transform">Reading the direction of a transform</a></li><li class="toc-l2"><a href="#registration-global-then-local">Registration = global, then local</a></li><li class="toc-l2"><a href="#icp-iterative-closest-point">ICP (Iterative Closest Point)</a></li><li class="toc-l3"><a href="#what-it-looks-like">What it looks like</a></li><li class="toc-l3"><a href="#every-symbol-in-icp">Every symbol in ICP</a></li><li class="toc-l3"><a href="#why-does-icp-run-kabsch-at-every-iteration-slide-23-question">Why does ICP run Kabsch at every iteration? (slide 23 question)</a></li><li class="toc-l3"><a href="#point-to-point-vs-point-to-plane">Point-to-point vs point-to-plane</a></li><li class="toc-l3"><a href="#true-or-false-icp-facts">True or false: ICP facts</a></li><li class="toc-l2"><a href="#kabsch-algorithm-procrustes-analysis">Kabsch algorithm (Procrustes analysis)</a></li><li class="toc-l3"><a href="#the-steps-with-a-picture">The steps, with a picture</a></li><li class="toc-l3"><a href="#recipe-kabsch-on-known-pairs">Recipe: Kabsch on known pairs</a></li><li class="toc-l2"><a href="#global-alignment-3d-feature-descriptors">Global alignment: 3D feature descriptors</a></li><li class="toc-l3"><a href="#spin-images">Spin images</a></li><li class="toc-l3"><a href="#pfh-point-feature-histograms">PFH (Point Feature Histograms)</a></li><li class="toc-l3"><a href="#fpfh-fast-point-feature-histograms">FPFH (Fast Point Feature Histograms)</a></li><li class="toc-l2"><a href="#ransac-in-3d">RANSAC in 3D</a></li><li class="toc-l3"><a href="#recipe-ransac-kabsch-on-pairs-with-outliers">Recipe: RANSAC + Kabsch on pairs with outliers</a></li><li class="toc-l2"><a href="#judging-a-registration-fitness-and-inlier-rmse">Judging a registration: fitness and inlier RMSE</a></li><li class="toc-l2"><a href="#preprocessing-voxel-downsampling-and-normals">Preprocessing: voxel downsampling and normals</a></li><li class="toc-l2"><a href="#open3d-the-full-week-5-pipeline">Open3D: the full Week 5 pipeline</a></li><li class="toc-l3"><a href="#recipe-icp-with-numpy-only">Recipe: ICP with NumPy only</a></li><li class="toc-l2"><a href="#theory-checklist-read-before-the-exam">Theory checklist (read before the exam)</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

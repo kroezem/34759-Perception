@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stereo vision — epipolar geometry, disparity, depth, correspondence · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="04-stereo-vision">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html" class="active">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Topics</div><h1>Stereo vision — epipolar geometry, disparity, depth, correspondence</h1><p class="summary">Week 3. Two cameras give depth: the pinhole model, epipolar geometry (baseline, epipole, epipolar plane and line, 1D search), rectification, depth from disparity Z = fB/d, the correspondence problem and its soft constraints, sparse vs dense, local (SAD/SSD/NCC windows) vs global (energy minimisation) matching, template matching, StereoBM/SGBM.</p><p class="code-pointer"><a href="code-04-stereo-vision.html">⌨ All code for this chapter →</a></p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>The Week 3 &quot;Stereo Vision&quot; deck. The general two-view case with the <strong>fundamental and essential matrix</strong> is in the Week 4 epipolar deck: <a href="05-camera-calibration-epipolar.html">chapter 05</a>. For numbers, jump to <strong><a href="code-04-stereo-vision.html">Which recipe?</a></strong>.</p>
+</div>
+<h2 id="at-a-glance">At a glance <a class="header-anchor" href="#at-a-glance">#</a></h2>
+<p>Two cameras a known distance apart see the same scene. A point that is <strong>close</strong> appears at very different x-positions in the two images; a point <strong>far away</strong> appears at almost the same position. That horizontal shift, the <strong>disparity</strong>, gives the depth:</p>
+<div class="math-block">Z = \frac{f\cdot B}{d}, \qquad d = x_L - x_R</div>
+<p>The rest of the lecture is about <strong>finding which pixel in the right image matches each pixel in the left</strong> (the correspondence problem), using epipolar geometry to shrink the search to a single line.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geometry</td>
+<td>the match of <span class="math-inline">p</span> must lie on the <strong>epipolar line</strong>: a 1D search</td>
+<td>13–24</td>
+</tr>
+<tr>
+<td>Rectification</td>
+<td>warp both images so epipolar lines are <strong>horizontal rows</strong></td>
+<td>26–30</td>
+</tr>
+<tr>
+<td>Depth</td>
+<td>similar triangles → <span class="math-inline">Z = fB/d</span></td>
+<td>32–43</td>
+</tr>
+<tr>
+<td>Correspondence</td>
+<td>soft constraints; sparse vs dense; local windows (SAD/SSD/NCC) vs global energy</td>
+<td>45–59</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-03.png" alt="Slide 3: outline." loading="lazy"><figcaption>Slide 3: outline. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-3">Week 3 · Stereo Vision · slide 3</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-09.png" alt="Slide 9: stereo computation. Left + right image → disparity map → 3D." loading="lazy"><figcaption>Slide 9: stereo computation. Left + right image → disparity map → 3D. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-9">Week 3 · Stereo Vision · slide 9</a></figcaption></figure></p>
+<hr />
+<h2 id="what-is-stereo-vision">What is stereo vision? <a class="header-anchor" href="#what-is-stereo-vision">#</a></h2>
+<div class="callout callout-term" id="term-stereo-vision"><div class="callout-title"><a href="#term-stereo-vision">Stereo vision</a><span class="aliases">also: stereo, binocular vision</span></div>
+<p>Recovering <strong>depth (3D structure)</strong> from <strong>two images</strong> of the same scene taken from slightly different positions, like our two eyes. &quot;The mind perceives an object of three dimensions by means of the two dissimilar pictures projected by it on the two retinae&quot; (Wheatstone 1838, slide 8). Applications include 3D cinema and TV (slide 6), stereo cameras on robots, and depth sensors.</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Baseline size (slide 7)</div>
+<p>Human eyes are ~<strong>6 cm</strong> apart; a hammerhead shark's ~<strong>50 cm</strong>. A <strong>larger baseline gives larger disparities</strong>, so better depth resolution at long range, but makes matching harder (the views differ more and more points are seen by only one camera).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-06.png" alt="Slide 6: stereo in 3D cinema and TV." loading="lazy"><figcaption>Slide 6: stereo in 3D cinema and TV. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-6">Week 3 · Stereo Vision · slide 6</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-07.png" alt="Slide 7: baselines in nature." loading="lazy"><figcaption>Slide 7: baselines in nature. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-7">Week 3 · Stereo Vision · slide 7</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-08.png" alt="Slide 8: Wheatstone 1838 and stereo cameras." loading="lazy"><figcaption>Slide 8: Wheatstone 1838 and stereo cameras. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-8">Week 3 · Stereo Vision · slide 8</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-05.png" alt="Slide 5." loading="lazy"><figcaption>Slide 5. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-5">Week 3 · Stereo Vision · slide 5</a></figcaption></figure></p>
+<hr />
+<h2 id="the-pinhole-camera-slides-11-12">The pinhole camera (slides 11–12) <a class="header-anchor" href="#the-pinhole-camera-slides-11-12">#</a></h2>
+<div class="callout callout-term" id="term-pinhole-camera-model"><div class="callout-title"><a href="#term-pinhole-camera-model">Pinhole camera model</a><span class="aliases">also: pinhole model, pinhole camera</span></div>
+<p>The simplest camera model: all light rays pass through a single point, the <strong>camera centre</strong> (optical centre) <span class="math-inline">C</span>, and hit the <strong>image plane</strong> at distance <span class="math-inline">f</span> (the <strong>focal length</strong>) behind it (drawn in front for convenience). The <strong>principal axis</strong> is the line through <span class="math-inline">C</span> perpendicular to the image plane; it hits the plane at the <strong>principal point</strong> <span class="math-inline">p</span>. A 3D point <span class="math-inline">(X, Y, Z)</span> in camera coordinates projects to <span class="math-inline">x = f\,X/Z</span>, <span class="math-inline">y = f\,Y/Z</span>: the further away (larger <span class="math-inline">Z</span>), the closer to the image centre. In pixels: <span class="math-inline">u = f_x X/Z + c_x</span>, <span class="math-inline">v = f_y Y/Z + c_y</span>. The full model with the calibration matrix <span class="math-inline">K</span> is in <a href="05-camera-calibration-epipolar.html">chapter 05</a>.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-12.png" alt="Slide 12: pinhole model with camera centre C, principal axis, image plane and focal length f." loading="lazy"><figcaption>Slide 12: pinhole model with camera centre C, principal axis, image plane and focal length f. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-12">Week 3 · Stereo Vision · slide 12</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-11.png" alt="Slide 11." loading="lazy"><figcaption>Slide 11. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-11">Week 3 · Stereo Vision · slide 11</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: projection</div>
+<p><span class="math-inline">f = 500</span> px, principal point <span class="math-inline">(320, 240)</span>. The point <span class="math-inline">(X, Y, Z) = (0.4, -0.2, 2)</span> m projects to <span class="math-inline">u = 500\cdot0.4/2 + 320 = 420</span>, <span class="math-inline">v = 500\cdot(-0.2)/2 + 240 = 190</span>. Move it to <span class="math-inline">Z = 4</span> m: <span class="math-inline">u = 370</span>, <span class="math-inline">v = 215</span> (twice as close to the centre).</p>
+</div>
+<hr />
+<h2 id="epipolar-geometry">Epipolar geometry <a class="header-anchor" href="#epipolar-geometry">#</a></h2>
+<p>If we see a point <span class="math-inline">p</span> in camera 1, are there any constraints on where we will find it (<span class="math-inline">p&#x27;</span>) in camera 2 (slide 14)? <strong>Yes:</strong> the 3D point lies somewhere on the ray from <span class="math-inline">O</span> through <span class="math-inline">p</span>, and every point on that ray projects into camera 2 somewhere on <strong>one line</strong>.</p>
+<div class="callout callout-term" id="term-baseline"><div class="callout-title"><a href="#term-baseline">Baseline</a></div>
+<p>The line connecting the <strong>two camera centres</strong> <span class="math-inline">O</span> and <span class="math-inline">O&#x27;</span> (slide 18). Its length <span class="math-inline">B</span> is the distance between the cameras.</p>
+</div>
+<div class="callout callout-term" id="term-epipole"><div class="callout-title"><a href="#term-epipole">Epipole</a><span class="aliases">also: epipoles</span></div>
+<p>The point where the <strong>baseline intersects an image plane</strong> (slide 19): <span class="math-inline">e</span> in image 1, <span class="math-inline">e&#x27;</span> in image 2. Equivalently, <span class="math-inline">e&#x27;</span> is the image of camera centre <span class="math-inline">O</span> as seen by camera 2. <strong>All epipolar lines pass through the epipole</strong> (slide 23). The epipole can lie outside the image, or at <strong>infinity</strong> (when the baseline is parallel to the image plane, e.g. rectified stereo).</p>
+</div>
+<div class="callout callout-term" id="term-epipolar-plane"><div class="callout-title"><a href="#term-epipolar-plane">Epipolar plane</a></div>
+<p>The plane that contains the <strong>two camera centres and the 3D point</strong> <span class="math-inline">X</span> (slide 20). Every 3D point defines its own epipolar plane; all of them contain the baseline (they rotate around it like pages of a book).</p>
+</div>
+<div class="callout callout-term" id="term-epipolar-line"><div class="callout-title"><a href="#term-epipolar-line">Epipolar line</a><span class="aliases">also: epipolar lines</span></div>
+<p>The <strong>intersection of the epipolar plane with an image plane</strong> (slide 21). For a point <span class="math-inline">p</span> in image 1, its match <span class="math-inline">p&#x27;</span> must lie on the epipolar line <span class="math-inline">l&#x27;</span> in image 2, so we <strong>search for matches along epipolar lines</strong>: the correspondence search becomes a <strong>1D problem</strong> (slide 22).</p>
+</div>
+<div class="callout callout-term" id="term-epipolar-constraint"><div class="callout-title"><a href="#term-epipolar-constraint">Epipolar constraint</a></div>
+<p>The rule that the match of a point must lie on the corresponding epipolar line. Algebraically <span class="math-inline">p&#x27;^\top F\,p = 0</span> (pixels, fundamental matrix <span class="math-inline">F</span>) or <span class="math-inline">\hat p&#x27;^\top E\,\hat p = 0</span> (normalised coordinates, <a class="term" href="10-visual-odometry-slam.html#term-essential-matrix" data-term="essential matrix">essential matrix</a> <span class="math-inline">E</span>), see <a href="05-camera-calibration-epipolar.html">chapter 05</a>.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/st_epipolar.png" alt="Epipolar geometry: every 3D point on the ray through p projects onto the same epipolar line in image 2." loading="lazy"><figcaption>Epipolar geometry: every 3D point on the ray through p projects onto the same epipolar line in image 2.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-21.png" alt="Slide 21: baseline, epipoles, epipolar plane, epipolar lines." loading="lazy"><figcaption>Slide 21: baseline, epipoles, epipolar plane, epipolar lines. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-21">Week 3 · Stereo Vision · slide 21</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-22.png" alt="Slide 22: search along the epipolar line, a 1D problem." loading="lazy"><figcaption>Slide 22: search along the epipolar line, a 1D problem. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-22">Week 3 · Stereo Vision · slide 22</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-24.png" alt="Slide 24: where are the epipoles in this case?" loading="lazy"><figcaption>Slide 24: where are the epipoles in this case? — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-24">Week 3 · Stereo Vision · slide 24</a></figcaption></figure></p>
+<div class="callout callout-answer"><div class="callout-title">Slide 24 / 30: &quot;Where are the epipoles?&quot;</div>
+<ul>
+<li><strong>Converging cameras</strong> (slide 24): the epipolar lines in each image are not parallel; extend them and they meet at the epipole, usually <strong>outside the image</strong> (the other camera is off to the side, not visible).</li>
+<li><strong>Rectified / parallel cameras</strong> (slide 30): the epipolar lines are <strong>parallel</strong> horizontal rows, so they &quot;meet&quot; at <strong>infinity</strong>: the epipoles are <strong>at infinity</strong> (the baseline is parallel to the image planes and never intersects them).</li>
+</ul>
+</div>
+<p>Slides 13–20 and 23 build the same picture step by step: scene point, image planes and optical centres (13), the question of where <span class="math-inline">p&#x27;</span> can be (14–17), baseline (18), epipoles (19), epipolar plane (20), all epipolar lines intersect at the epipoles (23).</p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-13.png" alt="Slide 13." loading="lazy"><figcaption>Slide 13. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-13">Week 3 · Stereo Vision · slide 13</a></figcaption></figure></p>
+<hr />
+<h2 id="rectified-stereo">Rectified stereo <a class="header-anchor" href="#rectified-stereo">#</a></h2>
+<div class="callout callout-term" id="term-rectification"><div class="callout-title"><a href="#term-rectification">Rectification</a><span class="aliases">also: stereo rectification, rectified stereo</span></div>
+<p>The original images are <strong>reprojected onto a common plane parallel to the baseline</strong> (slide 28). After rectification the <strong>epipolar lines become parallel</strong> (and, under certain conditions, also <strong>horizontal</strong>) and corresponding points lie in the <strong>same row</strong>. Matching then means sliding along one row. The epipoles move to <strong>infinity</strong>. OpenCV: <code>cv2.stereoRectify</code> → <code>cv2.initUndistortRectifyMap</code> → <code>cv2.remap</code>; <code>stereoRectify</code> also returns the <strong>Q</strong> matrix used by <code>reprojectImageTo3D</code>.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-26.png" alt="Slide 26: the general (converging) case." loading="lazy"><figcaption>Slide 26: the general (converging) case. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-26">Week 3 · Stereo Vision · slide 26</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-27.png" alt="Slide 27: the rectified case." loading="lazy"><figcaption>Slide 27: the rectified case. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-27">Week 3 · Stereo Vision · slide 27</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-28.png" alt="Slide 28: rectification reprojects both images onto a plane parallel to the baseline." loading="lazy"><figcaption>Slide 28: rectification reprojects both images onto a plane parallel to the baseline. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-28">Week 3 · Stereo Vision · slide 28</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-29.png" alt="Slide 29: rectified pair, corresponding points on the same row." loading="lazy"><figcaption>Slide 29: rectified pair, corresponding points on the same row. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-29">Week 3 · Stereo Vision · slide 29</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-30.png" alt="Slide 30: all epipolar lines intersect at the epipoles: where are they here?" loading="lazy"><figcaption>Slide 30: all epipolar lines intersect at the epipoles: where are they here? — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-30">Week 3 · Stereo Vision · slide 30</a></figcaption></figure></p>
+<hr />
+<h2 id="depth-from-disparity">Depth from disparity <a class="header-anchor" href="#depth-from-disparity">#</a></h2>
+<p>Assume for now that we can find the matching point along the row (slides 32–41):</p>
+<div class="callout callout-term" id="term-disparity"><div class="callout-title"><a href="#term-disparity">Disparity</a><span class="aliases">also: disparity map</span></div>
+<p>The difference in horizontal image position of the same scene point in the left and right rectified images: <span class="math-inline">d = x_L - x_R</span> (pixels). <strong>Large disparity = close</strong>, <strong>small disparity = far</strong>, zero disparity = infinitely far. A <strong>disparity map</strong> stores <span class="math-inline">d</span> for every pixel of the reference (left) image, usually displayed with bright = near (slide 43).</p>
+</div>
+<div class="callout callout-term" id="term-depth-from-disparity"><div class="callout-title"><a href="#term-depth-from-disparity">Depth from disparity</a><span class="aliases">also: triangulation, depth</span></div>
+<p>For a rectified pair, <strong>similar triangles</strong> (slides 37–41) give
+<div class="math-block">\frac{B - x_L + x_R}{Z - f} = \frac{B}{Z} \quad\Longrightarrow\quad Z = f\,\frac{B}{x_L - x_R} = \frac{f\,B}{d}</div>
+Depth is <strong>inversely proportional to disparity</strong>. Units: <span class="math-inline">f</span> and <span class="math-inline">d</span> in pixels (same unit), <span class="math-inline">B</span> in metres → <span class="math-inline">Z</span> in metres.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in Z = fB/d</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">Z</span></td>
+<td>depth: distance from the camera <strong>plane</strong> to the point, along the optical axis</td>
+<td>m</td>
+</tr>
+<tr>
+<td><span class="math-inline">f</span></td>
+<td>focal length</td>
+<td><strong>pixels</strong> (from calibration, <span class="math-inline">f_x</span>)</td>
+</tr>
+<tr>
+<td><span class="math-inline">B</span></td>
+<td>baseline: distance between the two camera centres</td>
+<td>m</td>
+</tr>
+<tr>
+<td><span class="math-inline">x_L, x_R</span></td>
+<td>x-coordinate of the point in the left / right image, measured from each image's principal point</td>
+<td>pixels</td>
+</tr>
+<tr>
+<td><span class="math-inline">d = x_L - x_R</span></td>
+<td>disparity</td>
+<td>pixels</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Which way does the depth go wrong?</div>
+<p><span class="math-inline">Z = fB/d</span>, so <span class="math-inline">Z</span> is <strong>proportional to f and to B</strong> and <strong>inversely proportional to d</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What is wrong</th>
+<th>Effect on every computed depth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline used is <strong>larger</strong> than the true one</td>
+<td>depth <strong>too large</strong> (by the same factor)</td>
+</tr>
+<tr>
+<td>baseline used is <strong>smaller</strong> than the true one</td>
+<td>depth <strong>too small</strong></td>
+</tr>
+<tr>
+<td>focal length used is <strong>larger</strong> than the true one</td>
+<td>depth <strong>too large</strong></td>
+</tr>
+<tr>
+<td>disparity measured <strong>too large</strong> (e.g. +1 px)</td>
+<td>depth <strong>too small</strong></td>
+</tr>
+<tr>
+<td>disparity measured <strong>too small</strong></td>
+<td>depth <strong>too large</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>A learned matcher (RAFT-Stereo) only produces <span class="math-inline">d</span>: if <span class="math-inline">d</span> is right but <span class="math-inline">B</span> is wrong, the depths are wrong by exactly the ratio <span class="math-inline">B_{used}/B_{true}</span>.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: a wrong baseline</div>
+<p><span class="math-inline">f = 700</span> px, <span class="math-inline">d = 20</span> px, true <span class="math-inline">B = 0.10</span> m → <span class="math-inline">Z = 700\cdot0.10/20 = 3.5</span> m. Software uses <span class="math-inline">B = 0.20</span> m → <span class="math-inline">Z = 7.0</span> m: <strong>twice the baseline, twice the depth</strong> (too large). With <span class="math-inline">B = 0.05</span> m → 1.75 m (too small).</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/st_rectified_top.png" alt="Top view of a rectified rig: similar triangles give Z = fB/d." loading="lazy"><figcaption>Top view of a rectified rig: similar triangles give Z = fB/d.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-41.png" alt="Slide 41: solving for Z." loading="lazy"><figcaption>Slide 41: solving for Z. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-41">Week 3 · Stereo Vision · slide 41</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-43.png" alt="Slide 43: reference image and disparity map." loading="lazy"><figcaption>Slide 43: reference image and disparity map. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-43">Week 3 · Stereo Vision · slide 43</a></figcaption></figure></p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/st_depth_disparity.png" alt="Depth is 1/disparity, so a 1-pixel disparity error matters a lot at long range." loading="lazy"><figcaption>Depth is 1/disparity, so a 1-pixel disparity error matters a lot at long range.</figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: depth from disparity</div>
+<p><span class="math-inline">f = 720</span> px, <span class="math-inline">B = 0.12</span> m, <span class="math-inline">x_L = 412</span>, <span class="math-inline">x_R = 394</span> → <span class="math-inline">d = 18</span> px → <span class="math-inline">Z = 720\cdot0.12/18 = 86.4/18 = </span> <strong>4.8 m</strong>.</p>
+<ul>
+<li>Point at 2 m: <span class="math-inline">d = 86.4/2 = 43.2</span> px.</li>
+<li>Double the baseline: every disparity doubles; the same 1-px error gives half the depth error.</li>
+<li>Depth error: <span class="math-inline">|\Delta Z| \approx \frac{Z^2}{fB}|\Delta d|</span>. At 4.8 m a 1-px error gives <span class="math-inline">4.8^2/86.4 = 0.27</span> m; at 20 m it gives 4.6 m.</li>
+</ul>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: 3D point from a pixel</div>
+<p>Same rig, principal point <span class="math-inline">(c_x, c_y) = (320, 240)</span>, left pixel <span class="math-inline">(u, v) = (412, 300)</span>, <span class="math-inline">Z = 4.8</span> m: <span class="math-inline">X = (u - c_x)Z/f = 92\cdot4.8/720 = 0.613</span> m, <span class="math-inline">Y = (v - c_y)Z/f = 60\cdot4.8/720 = 0.4</span> m.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Disparity units and sign</div>
+<ul>
+<li>OpenCV <code>StereoBM</code>/<code>StereoSGBM</code> return <strong>int16 disparities × 16</strong>: divide by 16 (<code>disp = raw.astype(np.float32) / 16</code>). Invalid pixels are ≤ <code>minDisparity − 1</code> (e.g. −1 after scaling): mask them out before <span class="math-inline">Z = fB/d</span>.</li>
+<li><span class="math-inline">d</span> is positive with <span class="math-inline">d = x_L - x_R</span> (the point is further right in the left image). If a question defines it the other way round, follow the question.</li>
+<li>If images were downscaled by <span class="math-inline">s</span>, scale <span class="math-inline">f</span> (pixels) and <span class="math-inline">d</span> by <span class="math-inline">s</span>, but <strong>not</strong> <span class="math-inline">B</span>.</li>
+</ul>
+</div>
+<p>Slides 33–40 build the derivation step by step (one camera, two cameras with baseline <span class="math-inline">B</span>, the unknown <span class="math-inline">Z</span>, similar triangles); slide 42 shows the geometry once more.</p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-39.png" alt="Slide 39: similar triangles." loading="lazy"><figcaption>Slide 39: similar triangles. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-39">Week 3 · Stereo Vision · slide 39</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-04-stereo-vision.html#r-stereo-depth"><span class="rl-kind">Code</span><span class="rl-title">depth from disparity (rectified stereo), depth error, 3D point from a pixel, and OpenCV StereoBM/SGBM</span><code>stereo_depth.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="the-correspondence-problem">The correspondence problem <a class="header-anchor" href="#the-correspondence-problem">#</a></h2>
+<div class="callout callout-term" id="term-correspondence-problem"><div class="callout-title"><a href="#term-correspondence-problem">Correspondence problem</a><span class="aliases">also: stereo matching, stereo correspondence</span></div>
+<p>How to match <strong>corresponding pixels</strong> between the two stereo images: which pixel in the right image shows the same scene point as this pixel in the left (slide 45)? Everything above assumed it was solved.</p>
+</div>
+<div class="callout callout-term" id="term-soft-constraints"><div class="callout-title"><a href="#term-soft-constraints">Soft constraints</a><span class="aliases">also: uniqueness constraint, ordering constraint, similarity constraint, disparity gradient</span></div>
+<p>Beyond the <strong>hard</strong> epipolar constraint, &quot;soft&quot; constraints help identify correspondences (slide 46):</p>
+<ul>
+<li><strong>Similarity:</strong> corresponding regions look alike.</li>
+<li><strong>Uniqueness:</strong> a pixel has <strong>at most one</strong> match in the other image.</li>
+<li><strong>Ordering:</strong> points keep their <strong>left-to-right order</strong> along the epipolar line (fails for thin foreground objects).</li>
+<li><strong>Limited disparity gradient:</strong> disparity changes smoothly across a surface (neighbouring pixels have similar depth).</li>
+</ul>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Assumptions (slide 47)</div>
+<p>To find matches we assume that <strong>most scene points are visible from both views</strong> and that <strong>image regions for the matches are similar in appearance</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-occlusion"><div class="callout-title"><a href="#term-occlusion">Occlusion</a><span class="aliases">also: half-occlusion</span></div>
+<p>A scene point visible in <strong>one</strong> camera but hidden from the other (e.g. background just beside a foreground object's edge). It has <strong>no correct match</strong>, so any disparity found there is wrong. Left–right consistency checks detect it.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-45.png" alt="Slide 45." loading="lazy"><figcaption>Slide 45. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-45">Week 3 · Stereo Vision · slide 45</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-46.png" alt="Slide 46: soft constraints." loading="lazy"><figcaption>Slide 46: soft constraints. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-46">Week 3 · Stereo Vision · slide 46</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-47.png" alt="Slide 47: assumptions." loading="lazy"><figcaption>Slide 47: assumptions. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-47">Week 3 · Stereo Vision · slide 47</a></figcaption></figure></p>
+<h3 id="sparse-vs-dense">Sparse vs dense <a class="header-anchor" href="#sparse-vs-dense">#</a></h3>
+<div class="callout callout-term" id="term-sparse-stereo"><div class="callout-title"><a href="#term-sparse-stereo">Sparse stereo</a><span class="aliases">also: sparse correspondence</span></div>
+<p><strong>Extract features</strong> (e.g. SIFT, SURF, Harris) in both images <strong>and match them</strong> (slide 49). Depth only at those points.</p>
+<ul>
+<li><strong>Pros:</strong> distinctive, reliable matches; fast; robust to illumination; no rectification strictly needed.</li>
+<li><strong>Cons:</strong> only a <strong>few</strong> 3D points, no surface; nothing in textureless areas.</li>
+</ul>
+</div>
+<div class="callout callout-term" id="term-dense-stereo"><div class="callout-title"><a href="#term-dense-stereo">Dense stereo</a><span class="aliases">also: dense correspondence</span></div>
+<p>Find a correspondence (a disparity) for <strong>every pixel</strong> of the reference image (slide 50): a full disparity map. Methods: <strong>local (area-based)</strong>, <strong>global (energy-based)</strong>, and others (slide 48).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-48.png" alt="Slide 48: sparse output vs dense output (local, global, other)." loading="lazy"><figcaption>Slide 48: sparse output vs dense output (local, global, other). — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-48">Week 3 · Stereo Vision · slide 48</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-49.png" alt="Slide 49: sparse stereo, pros and cons." loading="lazy"><figcaption>Slide 49: sparse stereo, pros and cons. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-49">Week 3 · Stereo Vision · slide 49</a></figcaption></figure></p>
+<h3 id="local-window-methods">Local (window) methods <a class="header-anchor" href="#local-window-methods">#</a></h3>
+<div class="callout callout-steps"><div class="callout-title">Dense local matching (slides 50–51)</div>
+<p>For each epipolar line (row), for each pixel in the left image:</p>
+<ol>
+<li>compare it with <strong>every pixel on the same epipolar line</strong> in the right image (within a disparity range);</li>
+<li>choose the pixel that <strong>maximises a similarity</strong> metric (or <strong>minimises a dissimilarity</strong>).</li>
+</ol>
+<p><strong>Improvement:</strong> don't match single pixels, but <strong>windows</strong> around them (a single pixel value is far too ambiguous).</p>
+</div>
+<div class="callout callout-term" id="term-sad"><div class="callout-title"><a href="#term-sad">SAD</a><span class="aliases">also: sum of absolute differences</span></div>
+<p><span class="math-inline">\text{SAD}(d) = \sum_{(i,j)\in W} |I_L(x+i, y+j) - I_R(x+i-d, y+j)|</span>. Dissimilarity: <strong>lower is better</strong>; 0 = identical. Cheap.</p>
+</div>
+<div class="callout callout-term" id="term-ssd"><div class="callout-title"><a href="#term-ssd">SSD</a><span class="aliases">also: sum of squared differences</span></div>
+<p><span class="math-inline">\text{SSD}(d) = \sum_{(i,j)\in W} \big(I_L(x+i, y+j) - I_R(x+i-d, y+j)\big)^2</span>. Dissimilarity: <strong>lower is better</strong>. Punishes big differences more than SAD (slide 53: the SSD curve over <span class="math-inline">d</span>, its minimum <span class="math-inline">d_{min}</span> is the best matching disparity).</p>
+</div>
+<div class="callout callout-term" id="term-ncc"><div class="callout-title"><a href="#term-ncc">NCC</a><span class="aliases">also: normalised cross-correlation, normalized cross correlation</span></div>
+<p><span class="math-inline">\text{NCC}(d) = \dfrac{\sum (I_L - \bar I_L)(I_R - \bar I_R)}{\sqrt{\sum (I_L - \bar I_L)^2 \sum (I_R - \bar I_R)^2}}</span> over the window. Similarity in <span class="math-inline">[-1, 1]</span>: <strong>higher is better</strong>, 1 = perfect. Subtracting the means and dividing by the norms makes it <strong>invariant to brightness offset and contrast (gain)</strong> differences between the cameras. Undefined on a flat window (division by zero).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-52.png" alt="Slide 52: SAD, SSD, normalised cross-correlation." loading="lazy"><figcaption>Slide 52: SAD, SSD, normalised cross-correlation. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-52">Week 3 · Stereo Vision · slide 52</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-53.png" alt="Slide 53: SSD along the scanline; the minimum is the best disparity." loading="lazy"><figcaption>Slide 53: SSD along the scanline; the minimum is the best disparity. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-53">Week 3 · Stereo Vision · slide 53</a></figcaption></figure></p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/st_ssd_curves.png" alt="What the cost curve looks like: textured (clear minimum), textureless (flat), repetitive (several minima)." loading="lazy"><figcaption>What the cost curve looks like: textured (clear minimum), textureless (flat), repetitive (several minima).</figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: SAD and SSD along a row</div>
+<p>Left row <code>10 10 50 90 40 10 …</code>, right row <code>10 50 90 40 10 10 …</code>; match left pixel 3 (value 90) with a 3-pixel window <code>[50, 90, 40]</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>d</th>
+<th>right window</th>
+<th>SAD</th>
+<th>SSD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>[90, 40, 10]</td>
+<td>40+50+30 = 120</td>
+<td>1600+2500+900 = 5000</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td><strong>[50, 90, 40]</strong></td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>[10, 50, 90]</td>
+<td>40+40+50 = 130</td>
+<td>1600+1600+2500 = 5700</td>
+</tr>
+</tbody>
+</table></div>
+<p>Best disparity <strong>d = 1</strong> (minimum SAD/SSD; NCC = 1).</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Window size (slide 54: pros and cons)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Small window (W = 3)</th>
+<th>Big window (W = 21)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Detail</td>
+<td>fine detail, sharp depth edges</td>
+<td>blurred: objects &quot;fatten&quot; across depth edges</td>
+</tr>
+<tr>
+<td>Noise</td>
+<td><strong>noisy</strong>, many wrong matches</td>
+<td>smooth, robust</td>
+</tr>
+<tr>
+<td>Textureless areas</td>
+<td>ambiguous</td>
+<td>more texture inside the window → better</td>
+</tr>
+<tr>
+<td>Assumption</td>
+<td>–</td>
+<td>assumes the whole window has one disparity (fronto-parallel): wrong at depth edges and on slanted surfaces</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/st_window_size.png" alt="The same scene matched with a 3×3 and a 21×21 window." loading="lazy"><figcaption>The same scene matched with a 3×3 and a 21×21 window.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-54.png" alt="Slide 54: SSD with W = 3 and W = 21." loading="lazy"><figcaption>Slide 54: SSD with W = 3 and W = 21. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-54">Week 3 · Stereo Vision · slide 54</a></figcaption></figure></p>
+<div class="callout callout-exam"><div class="callout-title">Good and bad areas to match (slide 55)</div>
+<ul>
+<li><strong>Good:</strong> strongly <strong>textured</strong> regions with unique patterns (posters, edges with structure, corners).</li>
+<li><strong>Bad:</strong> <strong>textureless / uniform</strong> regions (white walls, floor: flat cost curve), <strong>repetitive patterns</strong> (several minima), <strong>occluded</strong> regions near depth discontinuities (no true match), <strong>specular / reflective</strong> surfaces (appearance changes with viewpoint), image borders (point not in the other image).</li>
+</ul>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-55.png" alt="Slide 55: good and bad areas." loading="lazy"><figcaption>Slide 55: good and bad areas. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-55">Week 3 · Stereo Vision · slide 55</a></figcaption></figure></p>
+<h3 id="global-methods">Global methods <a class="header-anchor" href="#global-methods">#</a></h3>
+<div class="callout callout-term" id="term-local-stereo"><div class="callout-title"><a href="#term-local-stereo">Local stereo</a><span class="aliases">also: area-based stereo, local methods</span></div>
+<p>Methods where each pixel's disparity is determined <strong>only by the pixel itself and its neighbourhood</strong> (window) (slide 56). Fast, but errors where the window assumption fails.</p>
+</div>
+<div class="callout callout-term" id="term-global-stereo"><div class="callout-title"><a href="#term-global-stereo">Global stereo</a><span class="aliases">also: energy minimisation, data term, smoothness term</span></div>
+<p>Methods that <strong>optimise the disparities of many pixels jointly</strong> (slides 57–59). Better solutions at the expense of more computation. Stereo becomes <strong>energy function minimisation</strong>:
+<div class="math-block">E(D) = \underbrace{\sum_p C(p, d_p)}_{\text{data term: matching cost}} + \lambda\underbrace{\sum_{(p,q)\ \text{neighbours}} V(d_p, d_q)}_{\text{smoothness term: penalise disparity jumps}}</div></p>
+<ul>
+<li><strong>Per scanline</strong> (all pixels of one row jointly): <strong>dynamic programming</strong>.</li>
+<li><strong>Whole image</strong> jointly: <strong>graph cuts</strong> (or belief propagation).</li>
+</ul>
+</div>
+<div class="callout callout-exam"><div class="callout-title">What happens if λ (the smoothness weight) goes up or down?</div>
+<p>The two terms pull against each other: the <strong>data term</strong> wants each pixel's best local match; the <strong>smoothness term</strong> charges for every disparity jump between neighbours.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Effect</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Increase λ</strong></td>
+<td>jumps cost more, so flat regions come out as <strong>one smooth disparity</strong>; noise, speckle and the flip-flopping caused by <strong>repetitive or weak texture</strong> disappear</td>
+<td>the result is noisy or alternates on a surface that should be flat</td>
+</tr>
+<tr>
+<td><strong>Decrease λ</strong></td>
+<td>each pixel follows its own best match: more detail, but <strong>more noise</strong>, like local block matching</td>
+<td>real depth edges are being smeared</td>
+</tr>
+<tr>
+<td>λ too large</td>
+<td>real depth boundaries get flattened away (objects merge into the background)</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<p>The penalty does not <strong>forbid</strong> jumps. A real depth edge still wins when its data-term saving is bigger than the penalty, which is why raising λ beats &quot;force one disparity per row&quot;. In SGBM, λ is split into <strong>P1</strong> (small changes) and <strong>P2</strong> (big jumps): raise them for smoother maps.</p>
+</div>
+<div class="callout callout-term" id="term-semi-global-matching"><div class="callout-title"><a href="#term-semi-global-matching">Semi-global matching</a><span class="aliases">also: SGBM, StereoSGBM</span></div>
+<p>Semi-global block matching: aggregates the global energy along several 1D directions (e.g. 8 paths) instead of the full 2D problem. A compromise: much better than local block matching, much faster than graph cuts. OpenCV <code>cv2.StereoSGBM_create(minDisparity, numDisparities, blockSize, P1, P2)</code>; <strong>P1</strong> = penalty for a disparity change of 1 between neighbours, <strong>P2</strong> (&gt; P1) = penalty for larger jumps.</p>
+</div>
+<div class="callout callout-term" id="term-stereobm"><div class="callout-title"><a href="#term-stereobm">StereoBM</a><span class="aliases">also: block matching</span></div>
+<p>OpenCV's local SAD block matcher: <code>cv2.StereoBM_create(numDisparities=64, blockSize=15)</code>. <code>numDisparities</code> must be a <strong>multiple of 16</strong>, <code>blockSize</code> <strong>odd</strong> (5–255). Input: <strong>rectified, grayscale</strong> images. Other settings used in the Week 3 exercise: <code>setMinDisparity</code>, <code>setUniquenessRatio</code> (reject if the best cost isn't clearly better than the second), <code>setSpeckleWindowSize/Range</code> (remove small blobs), <code>setDisp12MaxDiff</code> (left–right check).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-56.png" alt="Slide 56: local SSD result with W = 21." loading="lazy"><figcaption>Slide 56: local SSD result with W = 21. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-56">Week 3 · Stereo Vision · slide 56</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-57.png" alt="Slide 57: global methods, per scanline (dynamic programming)." loading="lazy"><figcaption>Slide 57: global methods, per scanline (dynamic programming). — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-57">Week 3 · Stereo Vision · slide 57</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-58.png" alt="Slide 58: whole image (graph cuts)." loading="lazy"><figcaption>Slide 58: whole image (graph cuts). — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-58">Week 3 · Stereo Vision · slide 58</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-59.png" alt="Slide 59: energy = data + smoothness." loading="lazy"><figcaption>Slide 59: energy = data + smoothness. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-59">Week 3 · Stereo Vision · slide 59</a></figcaption></figure></p>
+<hr />
+<h2 id="template-matching-week-3-exercise-1">Template matching (Week 3 exercise 1) <a class="header-anchor" href="#template-matching-week-3-exercise-1">#</a></h2>
+<div class="callout callout-term" id="term-template-matching"><div class="callout-title"><a href="#term-template-matching">Template matching</a><span class="aliases">also: matchTemplate</span></div>
+<p>Slide a small <strong>template</strong> image over a larger image and compute a (dis)similarity score at every position, the same SAD/SSD/NCC idea used for stereo windows. <code>res = cv2.matchTemplate(image, template, method)</code> returns an array of shape <span class="math-inline">(H - h + 1, W - w + 1)</span>: the score for the template's <strong>top-left corner</strong> at each position. Then <code>min_val, max_val, min_loc, max_loc = cv2.minMaxLoc(res)</code>.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Max or min? And (x, y)</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Best match at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TM_SQDIFF</code>, <code>TM_SQDIFF_NORMED</code></td>
+<td><strong>minimum</strong> (<code>min_loc</code>)</td>
+</tr>
+<tr>
+<td><code>TM_CCORR</code>, <code>TM_CCORR_NORMED</code>, <code>TM_CCOEFF</code>, <code>TM_CCOEFF_NORMED</code></td>
+<td><strong>maximum</strong> (<code>max_loc</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The locations are <strong>(x, y)</strong> = (column, row) of the <strong>top-left corner</strong>. Bottom-right = <code>(x + w, y + h)</code> with <code>h, w = template.shape[:2]</code>. Template matching is <strong>not</strong> scale- or rotation-invariant.</p>
+</div>
+<div class="recipe-link"><a href="code-04-stereo-vision.html#r-stereo-matching-by-hand"><span class="rl-kind">Code</span><span class="rl-title">stereo correspondence by hand. SAD / SSD / NCC cost for every candidate disparity along a scanline,</span><code>stereo_matching_by_hand.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="summary-slides-61-65">Summary (slides 61–65) <a class="header-anchor" href="#summary-slides-61-65">#</a></h2>
+<p>The deck's summary: what stereo vision is; stereo/epipolar geometry; the rectified stereo case; depth from stereo matches (<span class="math-inline">Z = fB/d</span>); the correspondence problem; dense vs sparse; local vs global; (dis)similarity measures.</p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-65.png" alt="Slide 65: summary." loading="lazy"><figcaption>Slide 65: summary. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-65">Week 3 · Stereo Vision · slide 65</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w03-stereo-vision/p-64.png" alt="Slide 64." loading="lazy"><figcaption>Slide 64. — <a class="slide-ref" href="slides-w03-stereo-vision.html#p-64">Week 3 · Stereo Vision · slide 64</a></figcaption></figure></p>
+<hr />
+<h2 id="theory-checklist">Theory checklist <a class="header-anchor" href="#theory-checklist">#</a></h2>
+<ul>
+<li>[ ] Stereo: depth from two views; human baseline ~6 cm; larger baseline → better depth resolution, harder matching.</li>
+<li>[ ] Pinhole: camera centre, image plane, focal length f, principal axis and point; <span class="math-inline">x = fX/Z</span>.</li>
+<li>[ ] Baseline (joins the camera centres), epipole (baseline ∩ image plane), epipolar plane (both centres + the 3D point), epipolar line (epipolar plane ∩ image plane). All epipolar lines pass through the epipole. Search becomes 1D.</li>
+<li>[ ] Rectification: reproject onto a common plane parallel to the baseline; epipolar lines parallel (horizontal); epipoles at infinity; same row.</li>
+<li>[ ] <span class="math-inline">Z = fB/(x_L - x_R) = fB/d</span> from similar triangles; <span class="math-inline">Z \propto 1/d</span>; error <span class="math-inline">\propto Z^2</span>.</li>
+<li>[ ] Correspondence problem; soft constraints: similarity, uniqueness, ordering, limited disparity gradient; assumptions: visible in both, similar appearance.</li>
+<li>[ ] Sparse (features: reliable but few points) vs dense (every pixel: local, global, other).</li>
+<li>[ ] Local: compare windows along the row; SAD, SSD (minimise), NCC (maximise, brightness/contrast invariant). Small window noisy; big window smooth but fattened edges.</li>
+<li>[ ] Bad areas: textureless, repetitive, occlusions, specular, borders.</li>
+<li>[ ] Global: energy = data + smoothness; per scanline dynamic programming; whole image graph cuts; more computation, better results. SGBM in between.</li>
+</ul>
+<nav class="prevnext"><a class="prev" href="03-robust-fitting.html"><span>← Previous</span>03 · Robust fitting</a><a class="next" href="05-camera-calibration-epipolar.html"><span>Next →</span>05 · Calibration &amp; epipolar</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#what-is-stereo-vision">What is stereo vision?</a></li><li class="toc-l2"><a href="#the-pinhole-camera-slides-11-12">The pinhole camera (slides 11–12)</a></li><li class="toc-l2"><a href="#epipolar-geometry">Epipolar geometry</a></li><li class="toc-l2"><a href="#rectified-stereo">Rectified stereo</a></li><li class="toc-l2"><a href="#depth-from-disparity">Depth from disparity</a></li><li class="toc-l2"><a href="#the-correspondence-problem">The correspondence problem</a></li><li class="toc-l3"><a href="#sparse-vs-dense">Sparse vs dense</a></li><li class="toc-l3"><a href="#local-window-methods">Local (window) methods</a></li><li class="toc-l3"><a href="#global-methods">Global methods</a></li><li class="toc-l2"><a href="#template-matching-week-3-exercise-1">Template matching (Week 3 exercise 1)</a></li><li class="toc-l2"><a href="#summary-slides-61-65">Summary (slides 61–65)</a></li><li class="toc-l2"><a href="#theory-checklist">Theory checklist</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

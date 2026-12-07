@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classification, PCA &amp; object detection · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="09-classification-pca-detection">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html" class="active">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Topics</div><h1>Classification, PCA &amp; object detection</h1><p class="summary">Week 8. Classification vocabulary (classes, samples, features, decision boundaries, the train/test pipeline); dimensionality reduction with PCA (the 7 steps, eigenvectors and eigenvalues, explained variance, keep 95%); PCA on 3D point clouds (surface normals, eigenvalue shape features, oriented bounding boxes); the classifiers k-NN (vote, p = k_j/K, distance metrics) and SVM (hyperplane, margin 2/‖w‖, support vectors, sign rule, multi-class, kernel trick); object detection (sliding window, image pyramid, IoU, NMS, two-stage vs one-stage CNN detectors, semantic vs instance segmentation).</p><p class="code-pointer"><a href="code-09-classification-pca-detection.html">⌨ All code for this chapter →</a></p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Read <strong><a href="#at-a-glance">At a glance</a></strong> first. Every method has a picture, a step list, and a <strong>Tiny worked example</strong> with small numbers. The runnable code is on the <strong><a href="code-09-classification-pca-detection.html">code page</a></strong>. Clustering and regression are on <a href="07-clustering-regression.html">chapter 07</a>.</p>
+</div>
+<h2 id="at-a-glance">At a glance <a class="header-anchor" href="#at-a-glance">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it does</th>
+<th>Key formula</th>
+<th>You choose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PCA</strong></td>
+<td>rotates the data onto its directions of largest variance; keep the top ones</td>
+<td>eigenvectors of the covariance; ratio <span class="math-inline">\lambda_i/\sum\lambda</span></td>
+<td>how much variance to keep (e.g. 95%)</td>
+</tr>
+<tr>
+<td><strong>PCA on 3D points</strong></td>
+<td>normals, shape features, oriented boxes</td>
+<td><span class="math-inline">e_3</span> = normal; <span class="math-inline">\lambda_1, \lambda_2, \lambda_3</span> = shape</td>
+<td>the neighbourhood size</td>
+</tr>
+<tr>
+<td><strong>k-NN</strong></td>
+<td>label = majority of the k nearest training samples</td>
+<td><span class="math-inline">p(C_j\mid x) = k_j/K</span></td>
+<td>k, distance metric</td>
+</tr>
+<tr>
+<td><strong>SVM</strong></td>
+<td>the max-margin hyperplane between classes</td>
+<td><span class="math-inline">h(x) = w^\top x + b</span>, label <span class="math-inline">= \text{sgn}(h(x))</span>, margin <span class="math-inline">2/\Vert w\Vert</span></td>
+<td>kernel, C, (gamma, degree)</td>
+</tr>
+<tr>
+<td><strong>Detection</strong></td>
+<td>classify many windows, then clean up</td>
+<td>IoU <span class="math-inline">= \frac{\lvert A\cap B\rvert}{\lvert A\cup B\rvert}</span>, NMS</td>
+<td>window size, stride, scales, thresholds</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-03.png" alt="Slide 3: outline." loading="lazy"><figcaption>Slide 3: outline. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-3">Week 8 · Classification Pca And Object Detection · slide 3</a></figcaption></figure></p>
+<hr />
+<h2 id="what-is-classification-slides-5-10">What is classification? (slides 5–10) <a class="header-anchor" href="#what-is-classification-slides-5-10">#</a></h2>
+<p>Classification is <strong>supervised</strong> learning with a <strong>nominal</strong> (category) target (slides 6–7; the taxonomy is in <a href="07-clustering-regression.html#what-are-clustering-and-regression-slides-5-8">chapter 07</a>).</p>
+<div class="callout callout-term" id="term-class"><div class="callout-title"><a href="#term-class">Class</a><span class="aliases">also: label, classes</span></div>
+<p>The categories we want to predict (slide 8), e.g. Setosa, Versicolor, Virginica (the Iris flowers), or ground / building / pole for LiDAR points.</p>
+</div>
+<div class="callout callout-term" id="term-sample"><div class="callout-title"><a href="#term-sample">Sample</a><span class="aliases">also: instance, samples</span></div>
+<p>One individual, independent example (slide 8): one flower = one table row; one LiDAR point; one image.</p>
+</div>
+<div class="callout callout-term" id="term-feature-vector"><div class="callout-title"><a href="#term-feature-vector">Feature vector</a><span class="aliases">also: feature, features</span></div>
+<p>The <strong>measurable properties</strong> of a sample (slide 8), e.g. petal length, collected in a vector <span class="math-inline">x</span>. A sample with many features has a <strong>high-dimensional</strong> feature vector.</p>
+</div>
+<div class="callout callout-term" id="term-decision-boundary"><div class="callout-title"><a href="#term-decision-boundary">Decision boundary</a></div>
+<p>The output of a classification algorithm: the boundaries that <strong>separate the classes</strong> in feature space. A new sample is classified according to <strong>which side of the boundary it falls on</strong> (slide 9).</p>
+</div>
+<div class="callout callout-term" id="term-training-set"><div class="callout-title"><a href="#term-training-set">Training set</a><span class="aliases">also: test set, train/test split</span></div>
+<p>The <strong>training set</strong> (<span class="math-inline">N</span> labelled samples, <span class="math-inline">K</span> classes) is used to learn what each class looks like; the <strong>test set</strong> is a separate set the classifier has <strong>never seen</strong>, used to evaluate it by comparing predicted with true labels (slide 10). In sklearn: <code>train_test_split(X, y, test_size=0.2, random_state=42)</code>.</p>
+</div>
+<div class="callout callout-term" id="term-accuracy"><div class="callout-title"><a href="#term-accuracy">Accuracy</a><span class="aliases">also: confusion matrix</span></div>
+<p><strong>Accuracy</strong> = fraction of test samples predicted correctly (<code>clf.score(X_test, y_test)</code>). A <strong>confusion matrix</strong> counts true class (rows) vs predicted class (columns): the diagonal is correct, off-diagonal entries show which classes get confused.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-06.png" alt="Slide 6: the ML taxonomy." loading="lazy"><figcaption>Slide 6: the ML taxonomy. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-6">Week 8 · Classification Pca And Object Detection · slide 6</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-07.png" alt="Slide 7: classification is supervised, nominal target." loading="lazy"><figcaption>Slide 7: classification is supervised, nominal target. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-7">Week 8 · Classification Pca And Object Detection · slide 7</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-08.png" alt="Slide 8: classes, samples, features." loading="lazy"><figcaption>Slide 8: classes, samples, features. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-8">Week 8 · Classification Pca And Object Detection · slide 8</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-09.png" alt="Slide 9: decision boundaries." loading="lazy"><figcaption>Slide 9: decision boundaries. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-9">Week 8 · Classification Pca And Object Detection · slide 9</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-10.png" alt="Slide 10: the image classification pipeline." loading="lazy"><figcaption>Slide 10: the image classification pipeline. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-10">Week 8 · Classification Pca And Object Detection · slide 10</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: the vocabulary on Iris</div>
+<p>150 flowers (<strong>samples</strong>), each with 4 numbers (<strong>features</strong>: sepal length, sepal width, petal length, petal width) → <strong>feature vector</strong> <span class="math-inline">x \in \mathbb R^4</span>, and one of 3 <strong>classes</strong>. Split 120 for training, 30 for testing. If 29 of the 30 test flowers are predicted correctly, <strong>accuracy</strong> = 29/30 = 0.967.</p>
+</div>
+<hr />
+<h2 id="dimensionality-reduction-and-pca-slides-12-17">Dimensionality reduction and PCA (slides 12–17) <a class="header-anchor" href="#dimensionality-reduction-and-pca-slides-12-17">#</a></h2>
+<div class="callout callout-term" id="term-dimensionality-reduction"><div class="callout-title"><a href="#term-dimensionality-reduction">Dimensionality reduction</a></div>
+<p>Describing each sample with <strong>fewer features</strong> (slide 12). High-dimensional vectors are generally well suited to ML, <strong>but</strong> some features may be <strong>redundant</strong> (small variance), and many dimensions lead to the <strong>curse of dimensionality</strong>. Reducing the dimension boosts <strong>speed and performance</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-curse-of-dimensionality"><div class="callout-title"><a href="#term-curse-of-dimensionality">Curse of dimensionality</a></div>
+<p>With many dimensions the data becomes <strong>sparse</strong>: the space grows exponentially, so the same number of samples covers it ever more thinly, and distances between points become less meaningful (slide 12).</p>
+</div>
+<div class="callout callout-term" id="term-pca"><div class="callout-title"><a href="#term-pca">PCA</a><span class="aliases">also: principal component analysis</span></div>
+<p>A dimensionality-reduction method (slides 13–14). It:</p>
+<ul>
+<li>creates <strong>new features that are linear combinations</strong> of the original ones;</li>
+<li>makes the new features <strong>orthogonal</strong> to each other;</li>
+<li>keeps the new features that account for <strong>a large amount of the variance</strong>;</li>
+<li>i.e. <strong>re-bases the dataset's coordinate system</strong> onto its lines of greatest variance.</li>
+</ul>
+<p>The new axes are the <a class="term" href="06-point-cloud-registration.html#term-principal-component" data-term="principal component">principal components</a>: the <strong>eigenvectors of the covariance matrix</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-eigenvector"><div class="callout-title"><a href="#term-eigenvector">Eigenvector</a><span class="aliases">also: eigenvalue, eigen-decomposition</span></div>
+<p>For a square matrix <span class="math-inline">C</span>, an eigenvector <span class="math-inline">e</span> satisfies <span class="math-inline">Ce = \lambda e</span>: <span class="math-inline">C</span> only stretches it, by the eigenvalue <span class="math-inline">\lambda</span>. For a <strong>covariance</strong> matrix (slide 16): the <strong>eigenvector points in a direction of variance</strong>; the <strong>eigenvalue</strong> is the variance along it, i.e. how much of the total variance that direction explains. Covariance matrices are symmetric, so the eigenvectors are orthogonal: <code>np.linalg.eigh(C)</code> (returns them <strong>smallest first</strong>).</p>
+</div>
+<div class="callout callout-term" id="term-explained-variance-ratio"><div class="callout-title"><a href="#term-explained-variance-ratio">Explained variance ratio</a><span class="aliases">also: variance score, explained variance</span></div>
+<p>The <strong>significance</strong> of principal component <span class="math-inline">i</span> (slide 15): <span class="math-inline">\lambda_i / \sum_j \lambda_j</span>, the fraction of the total variance it explains. Keep the components whose cumulative ratio reaches e.g. <strong>95%</strong>. sklearn: <code>pca.explained_variance_ratio_</code>; <code>PCA(n_components=0.95)</code> picks the number for you.</p>
+</div>
+<div class="callout callout-steps"><div class="callout-title">PCA (slide 15)</div>
+<ol>
+<li><strong>Centre</strong> the input data (subtract the mean of each feature).</li>
+<li>Compute the <strong>covariance matrix</strong> (features × features).</li>
+<li>Compute its <strong>eigenvectors and eigenvalues</strong>. The <strong>first principal component</strong> is the eigenvector with the <strong>largest eigenvalue</strong>: it points in the direction of largest variance, and its eigenvalue gives the magnitude. The <strong>second</strong> is orthogonal to the first and points along the second-largest spread.</li>
+<li><strong>Sort</strong> the eigenvectors by eigenvalue (largest first).</li>
+<li>Compute the <strong>variance score</strong> (explained variance ratio) of each.</li>
+<li><strong>Keep</strong> the eigenvectors that explain most (e.g. <strong>95%</strong>) of the variance; remove the rest (← this is the dimensionality reduction).</li>
+<li><strong>Project</strong> the samples onto the kept eigenvectors: <span class="math-inline">y_i = (x - \mu)\cdot e_i</span>.</li>
+</ol>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_pca_axes.png" alt="PCA in 2D: PC1 along the long axis of the cloud; dropping PC2 loses only 7% of the variance." loading="lazy"><figcaption>PCA in 2D: PC1 along the long axis of the cloud; dropping PC2 loses only 7% of the variance.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-13.png" alt="Slide 13: PCA." loading="lazy"><figcaption>Slide 13: PCA. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-13">Week 8 · Classification Pca And Object Detection · slide 13</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-14.png" alt="Slide 14: characteristics." loading="lazy"><figcaption>Slide 14: characteristics. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-14">Week 8 · Classification Pca And Object Detection · slide 14</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-15.png" alt="Slide 15: the 7 steps." loading="lazy"><figcaption>Slide 15: the 7 steps. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-15">Week 8 · Classification Pca And Object Detection · slide 15</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-16.png" alt="Slide 16: eigenvectors and eigenvalues." loading="lazy"><figcaption>Slide 16: eigenvectors and eigenvalues. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-16">Week 8 · Classification Pca And Object Detection · slide 16</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-17.png" alt="Slide 17: what are the principal components here?" loading="lazy"><figcaption>Slide 17: what are the principal components here? — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-17">Week 8 · Classification Pca And Object Detection · slide 17</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-09-classification-pca-detection.html#r-pca-by-hand"><span class="rl-kind">Code</span><span class="rl-title">PCA. By hand (centre -&gt; covariance -&gt; eigen-decomposition -&gt; sort -&gt; explained variance -&gt; keep ~95% -&gt;</span><code>pca_by_hand.py</code><span class="rl-go">→</span></a></div>
+<div class="callout callout-answer"><div class="callout-title">Slide 17: the principal components of that cloud</div>
+<p>The points are spread much more <strong>horizontally</strong> than vertically, so <strong>PC1 is (roughly) horizontal</strong>, along the long direction of the cloud, with the large eigenvalue; <strong>PC2 is vertical</strong>, perpendicular to it, with the small eigenvalue. Keeping only PC1 describes each point by its horizontal position.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: PCA by hand</div>
+<p>Samples <span class="math-inline">(2,1), (3,2), (4,2), (5,4), (6,4)</span>.</p>
+<ol>
+<li>Mean <span class="math-inline">(4, 2.6)</span>; centred: <span class="math-inline">(-2,-1.6), (-1,-0.6), (0,-0.6), (1,1.4), (2,1.4)</span>.</li>
+<li>Covariance (divide by <span class="math-inline">N - 1 = 4</span>): <span class="math-inline">\text{var}_x = (4 + 1 + 0 + 1 + 4)/4 = 2.5</span>; <span class="math-inline">\text{var}_y = (2.56 + 0.36 + 0.36 + 1.96 + 1.96)/4 = 1.8</span>; <span class="math-inline">\text{cov} = (3.2 + 0.6 + 0 + 1.4 + 2.8)/4 = 2.0</span>. So <span class="math-inline">C = \begin{bmatrix}2.5 &amp; 2\\2 &amp; 1.8\end{bmatrix}</span>.</li>
+<li>Eigenvalues from <span class="math-inline">\lambda^2 - 4.3\lambda + (4.5 - 4) = 0</span>: <span class="math-inline">\lambda = (4.3 \pm \sqrt{18.49 - 2})/2 = 4.18</span> and <span class="math-inline">0.12</span>.
+4–5. PC1 explains <span class="math-inline">4.18/4.30 = 97.2\%</span>.</li>
+<li>97.2% ≥ 95% → keep <strong>1</strong> component.</li>
+<li>PC1 <span class="math-inline">= (0.766, 0.643)</span>; the first sample projects to <span class="math-inline">(-2)(0.766) + (-1.6)(0.643) = -2.56</span>.</li>
+</ol>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Standardise features with different units</div>
+<p>PCA follows variance, so a feature measured in millimetres (large numbers) dominates one in metres. If the features have different units, <strong>standardise first</strong> (<code>StandardScaler</code>: zero mean, unit variance per feature), as the Week 8 exercise did before PCA and SVM. Also: the <strong>sign</strong> of an eigenvector is arbitrary (sklearn may return <span class="math-inline">-e</span>); both are correct.</p>
+</div>
+<hr />
+<h2 id="pca-for-3d-point-clouds-slides-19-21">PCA for 3D point clouds (slides 19–21) <a class="header-anchor" href="#pca-for-3d-point-clouds-slides-19-21">#</a></h2>
+<p>Here PCA is <strong>not</strong> used to reduce dimensions: it reveals the <strong>local geometry</strong> of a neighbourhood.</p>
+<div class="callout callout-steps"><div class="callout-title">Surface normals with PCA (slide 19)</div>
+<p>Take a point and its <strong>k nearest neighbours</strong>; apply PCA to those 3D points:</p>
+<ol>
+<li><strong>Centre</strong> them (subtract the centroid).</li>
+<li>Compute the <strong>3×3 covariance matrix</strong> <span class="math-inline">C</span>.</li>
+<li>Eigenvalues <span class="math-inline">\lambda_1 \ge \lambda_2 \ge \lambda_3</span>, eigenvectors <span class="math-inline">e_1, e_2, e_3</span>.</li>
+</ol>
+<p>Then: <span class="math-inline">e_1, e_2</span> span the <strong>best-fitting plane</strong>; <span class="math-inline">e_3</span> (least variance) is the <strong><a class="term" href="06-point-cloud-registration.html#term-normal" data-term="normal">surface normal</a></strong>; <span class="math-inline">\lambda_3 \approx 0</span> → the surface is <strong>locally flat</strong>; the <strong>sign of <span class="math-inline">e_3</span> is ambiguous</strong>: flip it to point <strong>towards the sensor</strong> (<span class="math-inline">e_3\cdot(\text{sensor} - p) &gt; 0</span>).</p>
+</div>
+<div class="callout callout-term" id="term-shape-features"><div class="callout-title"><a href="#term-shape-features">Shape features</a><span class="aliases">also: eigenvalue features, linearity, planarity, scattering</span></div>
+<p>The <strong>relative size</strong> of <span class="math-inline">\lambda_1, \lambda_2, \lambda_3</span> describes the shape of a neighbourhood (slide 20):</p>
+<ul>
+<li><strong>one</strong> large eigenvalue → <strong>linear</strong>: pole, wire, trunk;</li>
+<li><strong>two</strong> large, one ≈ 0 → <strong>planar</strong>: road, facade, roof;</li>
+<li><strong>three</strong> similar → <strong>scattered</strong>: vegetation, noise.</li>
+</ul>
+<p>A compact, <strong>rotation-invariant</strong> feature vector for every 3D point, used as input to a classifier (k-NN, SVM) to label each LiDAR point (ground, building, pole…). One common form (with <span class="math-inline">\sigma_i = \sqrt{\lambda_i}</span>): linearity <span class="math-inline">(\sigma_1 - \sigma_2)/\sigma_1</span>, planarity <span class="math-inline">(\sigma_2 - \sigma_3)/\sigma_1</span>, scattering <span class="math-inline">\sigma_3/\sigma_1</span>.</p>
+</div>
+<div class="callout callout-term" id="term-oriented-bounding-box"><div class="callout-title"><a href="#term-oriented-bounding-box">Oriented bounding box</a><span class="aliases">also: OBB</span></div>
+<p>A box aligned with the object rather than with the axes (slide 21). Segment one obstacle (e.g. a car), apply PCA to its <strong>(x, y)</strong> points in <strong>bird's-eye view</strong>: <span class="math-inline">e_1</span> = the object's <strong>heading</strong>; project the points onto <span class="math-inline">e_1, e_2</span>; <strong>min/max</strong> along each give <strong>length and width</strong>. Much tighter than an axis-aligned box, so better for tracking and collision checking. <strong>Caveat:</strong> a LiDAR often sees only one or two sides (an <strong>L-shape</strong>), which biases the axes; L-shape fitting or learned 3D detectors do better.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_shape_features.png" alt="Eigenvalue patterns for linear, planar and scattered neighbourhoods." loading="lazy"><figcaption>Eigenvalue patterns for linear, planar and scattered neighbourhoods.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-19.png" alt="Slide 19: surface normals." loading="lazy"><figcaption>Slide 19: surface normals. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-19">Week 8 · Classification Pca And Object Detection · slide 19</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-20.png" alt="Slide 20: shape features from the eigenvalues." loading="lazy"><figcaption>Slide 20: shape features from the eigenvalues. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-20">Week 8 · Classification Pca And Object Detection · slide 20</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-21.png" alt="Slide 21: oriented bounding boxes." loading="lazy"><figcaption>Slide 21: oriented bounding boxes. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-21">Week 8 · Classification Pca And Object Detection · slide 21</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-09-classification-pca-detection.html#r-pca-point-cloud"><span class="rl-kind">Code</span><span class="rl-title">PCA on 3D points. Surface normal of a neighbourhood (smallest eigenvector, flipped towards the sensor),</span><code>pca_point_cloud.py</code><span class="rl-go">→</span></a></div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: normal and shape of a neighbourhood</div>
+<p>Neighbours <span class="math-inline">(0,0,1.00), (1,0,1.02), (0,1,0.98), (1,1,1.01), (0.5,0.5,1.00)</span>: eigenvalues ≈ <span class="math-inline">0.25, 0.25, 0.0001</span>. Two large, one ≈ 0 → <strong>planar</strong>; normal <span class="math-inline">e_3 \approx (0, 0, \pm1)</span>; the sensor is above at <span class="math-inline">(0, 0, 5)</span>, so choose <span class="math-inline">(0, 0, +1)</span>. A pole's points would give eigenvalues like <span class="math-inline">1, 0.0002, 0.0001</span> → <strong>linear</strong>.</p>
+</div>
+<hr />
+<h2 id="k-nearest-neighbours-slides-23-26">k-nearest neighbours (slides 23–26) <a class="header-anchor" href="#k-nearest-neighbours-slides-23-26">#</a></h2>
+<div class="callout callout-term" id="term-k-nn"><div class="callout-title"><a href="#term-k-nn">k-NN</a><span class="aliases">also: k-nearest neighbours, k nearest neighbors, kNN</span></div>
+<p>A <strong>geometric</strong> classification method based on the assumption that <strong>neighbouring samples belong to the same class</strong> (slide 23). To classify a new sample <span class="math-inline">x_*</span>: compute its distance to <strong>all</strong> training samples, select the <strong>k nearest</strong>, and give the class probability
+<div class="math-block">p(C_j \mid x_*) = \frac{k_j}{K}</div>
+<span class="math-inline">k_j</span> = number of the nearest neighbours that belong to class <span class="math-inline">j</span>; <span class="math-inline">K</span> = total number of nearest neighbours (= k). Predict the class with the <strong>most votes</strong>.</p>
+</div>
+<div class="callout callout-term" id="term-distance-metric"><div class="callout-title"><a href="#term-distance-metric">Distance metric</a><span class="aliases">also: Euclidean distance, Manhattan distance, Mahalanobis distance</span></div>
+<p>How &quot;near&quot; is measured (slide 25). <strong>Euclidean</strong> (most common): <span class="math-inline">\sqrt{\sum (a_i - b_i)^2}</span>. <strong>Manhattan</strong>: <span class="math-inline">\sum\lvert a_i - b_i\rvert</span>. <strong>Mahalanobis</strong>: <span class="math-inline">\sqrt{(a - b)^\top\Sigma^{-1}(a - b)}</span>, which accounts for the data's covariance <span class="math-inline">\Sigma</span> (scale and correlation of the features).</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">k-NN facts (slides 25–26)</div>
+<ul>
+<li>Parameters: the <strong>number of neighbours k</strong> and the <strong>distance metric</strong>.</li>
+<li><strong>Very small k does not perform well on noisy data</strong> (one mislabelled neighbour decides).</li>
+<li>k-NN is a <strong>non-linear</strong> classifier.</li>
+<li>Despite its simplicity it is <strong>powerful</strong>.</li>
+<li>It can be <strong>very slow for large datasets</strong> (distances to all training samples at prediction time; no real training step).</li>
+</ul>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_knn.png" alt="k-NN with k = 3 and k = 7 on the same query point." loading="lazy"><figcaption>k-NN with k = 3 and k = 7 on the same query point.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-23.png" alt="Slide 23: k-NN." loading="lazy"><figcaption>Slide 23: k-NN. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-23">Week 8 · Classification Pca And Object Detection · slide 23</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-24.png" alt="Slide 24: k = 5, red with probability 4/5." loading="lazy"><figcaption>Slide 24: k = 5, red with probability 4/5. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-24">Week 8 · Classification Pca And Object Detection · slide 24</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-25.png" alt="Slide 25: parameters." loading="lazy"><figcaption>Slide 25: parameters. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-25">Week 8 · Classification Pca And Object Detection · slide 25</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-26.png" alt="Slide 26: characteristics." loading="lazy"><figcaption>Slide 26: characteristics. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-26">Week 8 · Classification Pca And Object Detection · slide 26</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-09-classification-pca-detection.html#r-knn-classify"><span class="rl-kind">Code</span><span class="rl-title">k-nearest neighbours. BY HAND (distances, sort, vote, class probability k_j / K) for one new sample,</span><code>knn_classify.py</code><span class="rl-go">→</span></a></div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: k-NN by hand</div>
+<p>Training: red <span class="math-inline">(1,1), (2,1), (1,2), (3,3)</span>; blue <span class="math-inline">(4,4), (5,4), (4,5)</span>. New point <span class="math-inline">x_* = (3.5, 3)</span>, k = 3.</p>
+<ol>
+<li>Distances: <span class="math-inline">(3,3)</span>: 0.5 (red); <span class="math-inline">(4,4)</span>: <span class="math-inline">\sqrt{0.25 + 1} = 1.12</span> (blue); <span class="math-inline">(5,4)</span>: <span class="math-inline">\sqrt{2.25 + 1} = 1.80</span> (blue); next <span class="math-inline">(4,5)</span>: 2.06…</li>
+<li>The 3 nearest: red, blue, blue → <span class="math-inline">p(\text{blue}) = 2/3</span>, <span class="math-inline">p(\text{red}) = 1/3</span> → <strong>blue</strong>.</li>
+<li>With k = 1: only <span class="math-inline">(3,3)</span> → <strong>red</strong>. The answer depends on k.</li>
+</ol>
+</div>
+<hr />
+<h2 id="support-vector-machines-slides-28-36">Support vector machines (slides 28–36) <a class="header-anchor" href="#support-vector-machines-slides-28-36">#</a></h2>
+<div class="callout callout-term" id="term-svm"><div class="callout-title"><a href="#term-svm">SVM</a><span class="aliases">also: support vector machine, SVC</span></div>
+<p>A <strong>geometric</strong> classifier that finds a line / plane / hyperplane in feature space separating the classes (slide 28), choosing the boundary that satisfies two criteria (slide 30):</p>
+<ol>
+<li>the distance between the samples and the boundary is <strong>as large as possible</strong> (<strong>max margin</strong>);</li>
+<li>the samples are classified <strong>as well as possible</strong>.</li>
+</ol>
+</div>
+<div class="callout callout-term" id="term-hyperplane"><div class="callout-title"><a href="#term-hyperplane">Hyperplane</a><span class="aliases">also: decision function</span></div>
+<p>The SVM boundary <span class="math-inline">h(x) = w^\top x + b = 0</span> (slide 30). In 2D it is the line <span class="math-inline">px + qy + b = 0</span> with <span class="math-inline">w = (p, q)</span> (slide 29); <span class="math-inline">w</span> is <strong>perpendicular</strong> to the line. The <strong>signed distance</strong> of a point <span class="math-inline">(x_0, y_0)</span> from the line is <span class="math-inline">D = \frac{px_0 + qy_0 + b}{\sqrt{p^2 + q^2}} = \frac{w^\top x + b}{\Vert w\Vert}</span>.</p>
+</div>
+<div class="callout callout-term" id="term-margin"><div class="callout-title"><a href="#term-margin">Margin</a><span class="aliases">also: maximum margin</span></div>
+<p>The width of the empty &quot;street&quot; between the two classes. With the closest points on <span class="math-inline">w^\top x + b = \pm1</span>, the margin is <span class="math-inline">\frac{2}{\Vert w\Vert}</span> (slide 32). The SVM <strong>maximises</strong> it while classifying the training points correctly.</p>
+</div>
+<div class="callout callout-term" id="term-support-vectors"><div class="callout-title"><a href="#term-support-vectors">Support vectors</a></div>
+<p>The training samples that <strong>lie on the margin</strong> and alone <strong>define the separating boundary</strong> (slide 31: &quot;It is only these 3 points that define our separation boundary!&quot;). Move any other point (without crossing the margin) and the boundary does not change.</p>
+</div>
+<div class="callout callout-term" id="term-sign-function"><div class="callout-title"><a href="#term-sign-function">Sign function</a><span class="aliases">also: sgn</span></div>
+<p><span class="math-inline">\text{sgn}(x) = -1</span> if <span class="math-inline">x &lt; 0</span>, <span class="math-inline">0</span> if <span class="math-inline">x = 0</span>, <span class="math-inline">1</span> if <span class="math-inline">x &gt; 0</span> (slide 32). The SVM classification rule: <span class="math-inline">f(x_*) = \text{sgn}(h(x_*))</span>: label <strong>+1</strong> if the sample is <strong>above</strong> (on the positive side of) the boundary, <strong>−1</strong> otherwise.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_svm_margin.png" alt="The SVM margin, its support vectors, and w perpendicular to the boundary." loading="lazy"><figcaption>The SVM margin, its support vectors, and w perpendicular to the boundary.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-28.png" alt="Slide 28: which line is best?" loading="lazy"><figcaption>Slide 28: which line is best? — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-28">Week 8 · Classification Pca And Object Detection · slide 28</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-29.png" alt="Slide 29: lines in 2D, distance to a line." loading="lazy"><figcaption>Slide 29: lines in 2D, distance to a line. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-29">Week 8 · Classification Pca And Object Detection · slide 29</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-30.png" alt="Slide 30: the two criteria; h(x) = wᵀx + b." loading="lazy"><figcaption>Slide 30: the two criteria; h(x) = wᵀx + b. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-30">Week 8 · Classification Pca And Object Detection · slide 30</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-31.png" alt="Slide 31: margin and support vectors." loading="lazy"><figcaption>Slide 31: margin and support vectors. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-31">Week 8 · Classification Pca And Object Detection · slide 31</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-32.png" alt="Slide 32: max margin 2/‖w‖, the sign rule." loading="lazy"><figcaption>Slide 32: max margin 2/‖w‖, the sign rule. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-32">Week 8 · Classification Pca And Object Detection · slide 32</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: classify with a given hyperplane</div>
+<p><span class="math-inline">w = (1, 1)</span>, <span class="math-inline">b = -3</span> (the line <span class="math-inline">x + y = 3</span>).</p>
+<ul>
+<li>Point <span class="math-inline">(1, 1)</span>: <span class="math-inline">h = 1 + 1 - 3 = -1</span> → <strong>class −1</strong>; distance <span class="math-inline">\lvert-1\rvert/\sqrt2 = 0.71</span>.</li>
+<li>Point <span class="math-inline">(3, 2)</span>: <span class="math-inline">h = 3 + 2 - 3 = +2</span> → <strong>class +1</strong>; distance <span class="math-inline">2/\sqrt2 = 1.41</span>.</li>
+<li>Point <span class="math-inline">(1.5, 1.5)</span>: <span class="math-inline">h = 0</span> → <strong>on the boundary</strong>.</li>
+<li>If the support vectors sit on <span class="math-inline">h = \pm1</span>, the margin is <span class="math-inline">2/\Vert w\Vert = 2/\sqrt2 = 1.41</span>.</li>
+</ul>
+</div>
+<h3 id="extending-svms-slides-33-36">Extending SVMs (slides 33–36) <a class="header-anchor" href="#extending-svms-slides-33-36">#</a></h3>
+<p>Three extensions (slide 33): more than 2 dimensions, more than 2 classes, data not linearly separable.</p>
+<div class="callout callout-term" id="term-one-vs-all"><div class="callout-title"><a href="#term-one-vs-all">One-vs-all</a><span class="aliases">also: one-vs-rest, OvR, one-vs-one, OvO, multi-class SVM</span></div>
+<p>An SVM separates <strong>two</strong> classes; for more (slide 35):</p>
+<ul>
+<li><strong>1-vs-all (one-vs-rest):</strong> one binary classifier per class (that class vs all others); choose the class with the <strong>largest decision value</strong>. <span class="math-inline">K</span> classifiers.</li>
+<li><strong>1-vs-1:</strong> one classifier for <strong>each pair</strong> of classes; choose the class that <strong>most classifiers vote for</strong>. <span class="math-inline">K(K-1)/2</span> classifiers.</li>
+</ul>
+<p>sklearn <code>SVC</code> uses one-vs-one internally; <code>LinearSVC</code> uses one-vs-rest.</p>
+</div>
+<div class="callout callout-term" id="term-kernel-trick"><div class="callout-title"><a href="#term-kernel-trick">Kernel trick</a><span class="aliases">also: kernel function, RBF kernel, polynomial kernel</span></div>
+<p>When the data are <strong>not linearly separable</strong>, use a <strong>kernel</strong> (slide 36): it implicitly moves the problem into a <strong>higher-</strong> (even infinite-) <strong>dimensional space</strong> where it <strong>is</strong> linearly separable, without computing the new coordinates. Typical kernels: <strong>linear</strong>, <strong>polynomial</strong> (<code>degree</code>), <strong>Gaussian / radial basis function (RBF)</strong> (<code>gamma</code>). In 2D the result looks like a curved boundary.</p>
+</div>
+<div class="callout callout-term" id="term-c-parameter"><div class="callout-title"><a href="#term-c-parameter">C parameter</a><span class="aliases">also: gamma</span></div>
+<p>SVC hyperparameters. <strong>C</strong>: penalty for training errors; large C → narrow margin, few training errors (risk of overfitting); small C → wide margin, tolerates errors. <strong>gamma</strong> (RBF): how far one support vector's influence reaches; large gamma → very local, wiggly boundary. Chosen by cross-validation (<code>GridSearchCV</code> in the exercise).</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_kernel_trick.png" alt="The kernel trick: lifting x to (x, x²) makes the classes separable." loading="lazy"><figcaption>The kernel trick: lifting x to (x, x²) makes the classes separable.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-33.png" alt="Slide 33: extending SVMs." loading="lazy"><figcaption>Slide 33: extending SVMs. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-33">Week 8 · Classification Pca And Object Detection · slide 33</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-34.png" alt="Slide 34: beyond 2D: planes and hyperplanes." loading="lazy"><figcaption>Slide 34: beyond 2D: planes and hyperplanes. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-34">Week 8 · Classification Pca And Object Detection · slide 34</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-35.png" alt="Slide 35: multi-class: 1-vs-all and 1-vs-1." loading="lazy"><figcaption>Slide 35: multi-class: 1-vs-all and 1-vs-1. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-35">Week 8 · Classification Pca And Object Detection · slide 35</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-36.png" alt="Slide 36: the kernel trick." loading="lazy"><figcaption>Slide 36: the kernel trick. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-36">Week 8 · Classification Pca And Object Detection · slide 36</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-09-classification-pca-detection.html#r-svm-classify"><span class="rl-kind">Code</span><span class="rl-title">SVM. Hyperplane h(x) = w.x + b BY HAND (classify with sign, distance to the line, margin 2/||w||),</span><code>svm_classify.py</code><span class="rl-go">→</span></a></div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: counting classifiers</div>
+<p>4 classes. <strong>1-vs-all</strong>: 4 classifiers. <strong>1-vs-1</strong>: <span class="math-inline">4\cdot3/2 = 6</span> classifiers. For a sample where the 1-vs-1 votes are A: 3, B: 2, C: 1, D: 0 → <strong>A</strong>.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: why a kernel helps</div>
+<p>1D data: blue at <span class="math-inline">-3, -2, 2, 3</span>, red at <span class="math-inline">-1, 0, 1</span>. No single threshold separates them. Add the feature <span class="math-inline">x^2</span>: blue → 9, 4, 4, 9; red → 1, 0, 1. Now &quot;<span class="math-inline">x^2 &gt; 2.5</span>&quot; separates them perfectly: a straight line in <span class="math-inline">(x, x^2)</span> space.</p>
+</div>
+<hr />
+<h2 id="object-detection-slides-38-41">Object detection (slides 38–41) <a class="header-anchor" href="#object-detection-slides-38-41">#</a></h2>
+<div class="callout callout-term" id="term-object-detection"><div class="callout-title"><a href="#term-object-detection">Object detection</a></div>
+<p>Not only <strong>what</strong> is in the image (image classification: one label for the whole image) but <strong>which objects and where</strong>: per object a <strong>class + score + bounding box</strong> <span class="math-inline">(x, y, w, h)</span> (slide 38). An autonomous system needs the &quot;where&quot; and &quot;how many&quot;: cars, pedestrians, cyclists, signs. Idea: <strong>reuse classifiers</strong> to decide &quot;object vs background&quot; for many candidate regions.</p>
+</div>
+<div class="callout callout-term" id="term-bounding-box"><div class="callout-title"><a href="#term-bounding-box">Bounding box</a></div>
+<p>A rectangle <span class="math-inline">(x, y, w, h)</span>: top-left corner, width and height in pixels (other conventions: <span class="math-inline">(x_1, y_1, x_2, y_2)</span> corners, or centre + size). Its area is <span class="math-inline">w\cdot h</span>.</p>
+</div>
+<div class="callout callout-term" id="term-sliding-window"><div class="callout-title"><a href="#term-sliding-window">Sliding window</a></div>
+<p>Turn detection into <strong>many binary classification problems</strong> (slide 39): slide a <strong>fixed-size window</strong> over the image a few pixels at a time (the <strong>stride</strong>); for each window extract features → classifier → score (object vs background); keep windows scoring above a threshold. <strong>Positions × scales → tens of thousands of windows per image</strong>, so features and classifier must be fast.</p>
+</div>
+<div class="callout callout-term" id="term-image-pyramid"><div class="callout-title"><a href="#term-image-pyramid">Image pyramid</a></div>
+<p>Rescaled copies of the image (each smaller by a factor, e.g. 1.25). Running the same fixed-size window on every level finds objects of <strong>different sizes</strong> (slide 39): a big object fits the window on a small copy.</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Which way to rescale? Make the object match the window</div>
+<p>The window and classifier are fixed, so you rescale the <strong>image</strong> until the object has the size the detector was trained on.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Object in the image is…</th>
+<th>Rescale the image</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>bigger</strong> than the window</td>
+<td><strong>shrink</strong> it (downsample, e.g. ×0.5)</td>
+<td>the object shrinks to window size</td>
+</tr>
+<tr>
+<td><strong>smaller</strong> than the window (e.g. half size)</td>
+<td><strong>enlarge</strong> it (upsample, e.g. ×2)</td>
+<td>the object grows to window size</td>
+</tr>
+</tbody>
+</table></div>
+<p>Changing the <strong>stride</strong> only changes <strong>where</strong> the window is placed, never the object-to-window size ratio. A smaller stride gives finer positions but cannot find objects at the wrong scale.</p>
+</div>
+<div class="callout callout-term" id="term-hog"><div class="callout-title"><a href="#term-hog">HOG</a><span class="aliases">also: histogram of oriented gradients</span></div>
+<p>The classic hand-crafted feature for sliding-window detection (slide 43): divide the window into cells, build a histogram of gradient orientations per cell, normalise. <strong>HOG + linear SVM</strong> is the classic pedestrian detector (Dalal &amp; Triggs).</p>
+</div>
+<div class="callout callout-term" id="term-iou"><div class="callout-title"><a href="#term-iou">IoU</a><span class="aliases">also: intersection over union, Jaccard index</span></div>
+<p>How much two boxes A and B overlap (slide 40):
+<div class="math-block">\text{IoU} = \frac{\text{area}(A\cap B)}{\text{area}(A\cup B)} = \frac{\text{area}(A\cap B)}{\text{area}(A) + \text{area}(B) - \text{area}(A\cap B)}</div>
+between <strong>0</strong> (no overlap) and <strong>1</strong> (identical boxes). Also used to decide whether a detection matches the ground truth (commonly IoU ≥ 0.5).</p>
+</div>
+<p>Neighbouring windows and scales all fire on the same object, giving many overlapping boxes. <a class="term" href="02-edges-features-flow.html#term-non-maximum-suppression" data-term="non-maximum suppression">Non-maximum suppression</a>, the same idea as in Canny but applied to boxes, keeps one per object:</p>
+<div class="callout callout-trap"><div class="callout-title">Check the box format before computing IoU</div>
+<p>Boxes come in two common formats: <strong>corners</strong> <span class="math-inline">[x_{min}, y_{min}, x_{max}, y_{max}]</span> (width <span class="math-inline">= x_{max} - x_{min}</span>) and <strong>(x, y, w, h)</strong> (top-left corner + width and height). Feeding one format to code written for the other gives wrong areas and wrong IoUs. <code>cv2.dnn.NMSBoxes</code> expects <strong>(x, y, w, h)</strong>. Also check whether box IDs in the question are <strong>1-based</strong> (row 1 = first box) while Python indices are 0-based.</p>
+</div>
+<div class="callout callout-steps"><div class="callout-title">Non-maximum suppression for boxes (slide 40)</div>
+<ol>
+<li><strong>Sort</strong> all detections by score.</li>
+<li><strong>Keep</strong> the highest-scoring box.</li>
+<li><strong>Discard</strong> every remaining box with <strong>IoU &gt; threshold</strong> (e.g. 0.5) with it.</li>
+<li><strong>Repeat</strong> with the next box that is left.</li>
+</ol>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/ml_iou_nms.png" alt="IoU of two boxes, and NMS keeping one box per object." loading="lazy"><figcaption>IoU of two boxes, and NMS keeping one box per object.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-38.png" alt="Slide 38: from classification to detection." loading="lazy"><figcaption>Slide 38: from classification to detection. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-38">Week 8 · Classification Pca And Object Detection · slide 38</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-39.png" alt="Slide 39: sliding window detection." loading="lazy"><figcaption>Slide 39: sliding window detection. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-39">Week 8 · Classification Pca And Object Detection · slide 39</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-40.png" alt="Slide 40: IoU and NMS." loading="lazy"><figcaption>Slide 40: IoU and NMS. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-40">Week 8 · Classification Pca And Object Detection · slide 40</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-09-classification-pca-detection.html#r-iou-nms"><span class="rl-kind">Code</span><span class="rl-title">object detection boxes. IoU of two boxes BY HAND, non-maximum suppression BY HAND, and OpenCV NMSBoxes;</span><code>iou_nms.py</code><span class="rl-go">→</span></a></div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: IoU and NMS</div>
+<p>A = <span class="math-inline">(0, 0, 4, 4)</span>, B = <span class="math-inline">(2, 2, 4, 4)</span>. Overlap: x from 2 to 4, y from 2 to 4 → <span class="math-inline">2\times2 = 4</span>. Union <span class="math-inline">= 16 + 16 - 4 = 28</span>. <strong>IoU = 4/28 = 0.14</strong>.
+NMS with threshold 0.5 on boxes scored 0.9, 0.8, 0.75, 0.6, 0.5: keep 0.9; 0.75 and 0.6 overlap it with IoU 0.79 → drop; next left is 0.8 → keep; 0.5 overlaps it with IoU 0.82 → drop. <strong>Kept: 0.9 and 0.8</strong>: two objects.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: counting sliding windows</div>
+<p>A 640×480 image, 64×64 window, stride 8: <span class="math-inline">\left(\frac{640 - 64}{8} + 1\right)\left(\frac{480 - 64}{8} + 1\right) = 73 \times 53 = 3869</span> windows at one scale. Add a pyramid with factor 1.25 (512×384, 409×307, …) and it grows to about 8,800.</p>
+</div>
+<h3 id="from-hand-crafted-to-deep-detectors-slide-41">From hand-crafted to deep detectors (slide 41) <a class="header-anchor" href="#from-hand-crafted-to-deep-detectors-slide-41">#</a></h3>
+<div class="callout callout-term" id="term-two-stage-detector"><div class="callout-title"><a href="#term-two-stage-detector">Two-stage detector</a><span class="aliases">also: Faster R-CNN, R-CNN</span></div>
+<p>A CNN detector that first <strong>proposes regions</strong> likely to contain an object, then <strong>classifies</strong> each proposal and refines its box (slide 41). Example: <strong>Faster R-CNN</strong>. Usually more accurate, slower.</p>
+</div>
+<div class="callout callout-term" id="term-one-stage-detector"><div class="callout-title"><a href="#term-one-stage-detector">One-stage detector</a><span class="aliases">also: YOLO, single-shot detector</span></div>
+<p>A CNN detector that predicts <strong>boxes and classes in one pass</strong> over the image (slide 41). Example: <strong>YOLO</strong> (&quot;you only look once&quot;). Fast: real-time. Still uses NMS on its outputs.</p>
+</div>
+<div class="callout callout-term" id="term-semantic-segmentation"><div class="callout-title"><a href="#term-semantic-segmentation">Semantic segmentation</a></div>
+<p>A <strong>class label for every pixel</strong> (road, car, person…), without separating individual objects (slide 41): two touching cars are one &quot;car&quot; region.</p>
+</div>
+<div class="callout callout-term" id="term-instance-segmentation"><div class="callout-title"><a href="#term-instance-segmentation">Instance segmentation</a><span class="aliases">also: Mask R-CNN</span></div>
+<p>Like semantic segmentation, but also <strong>separates the individual objects</strong>: car 1, car 2 (slide 41). Example: <strong>Mask R-CNN</strong> (Faster R-CNN + a per-object mask).</p>
+</div>
+<p>CNNs <strong>learn the features and the classifier together</strong> from data (slide 41), replacing the hand-designed HOG + SVM.</p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-41.png" alt="Slide 41: deep detectors and segmentation." loading="lazy"><figcaption>Slide 41: deep detectors and segmentation. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-41">Week 8 · Classification Pca And Object Detection · slide 41</a></figcaption></figure></p>
+<hr />
+<h2 id="summary-slide-43">Summary (slide 43) <a class="header-anchor" href="#summary-slide-43">#</a></h2>
+<p><figure class="fig fig-slide"><img src="../images/slides/w08-classification-pca-and-object-detection/p-43.png" alt="Slide 43: summary. Good features + the right classifier → reliable perception; detection is classification applied to many image regions." loading="lazy"><figcaption>Slide 43: summary. Good features + the right classifier → reliable perception; detection is classification applied to many image regions. — <a class="slide-ref" href="slides-w08-classification-pca-and-object-detection.html#p-43">Week 8 · Classification Pca And Object Detection · slide 43</a></figcaption></figure></p>
+<hr />
+<h2 id="theory-checklist">Theory checklist <a class="header-anchor" href="#theory-checklist">#</a></h2>
+<ul>
+<li>[ ] Classes (labels), samples (instances), features → feature vector; output = decision boundaries; train on N labelled images with K classes, evaluate on unseen test data.</li>
+<li>[ ] Dimensionality reduction: redundant (small-variance) features, curse of dimensionality (sparsity); boosts speed and performance.</li>
+<li>[ ] PCA: new features = linear combinations, orthogonal, keep the high-variance ones, re-base the coordinate system. 7 steps: centre, covariance, eigen, sort, variance score, keep ~95%, project.</li>
+<li>[ ] Eigenvector = direction of variance; eigenvalue = how much variance it explains. PC1 = largest eigenvalue; PC2 orthogonal to it.</li>
+<li>[ ] PCA in 3D: k neighbours → 3×3 covariance → <span class="math-inline">e_3</span> = normal (flip towards sensor), <span class="math-inline">\lambda_3 \approx 0</span> = flat; shape features (linear / planar / scattered) as rotation-invariant classifier input; oriented bounding box from PCA of (x, y), L-shape caveat.</li>
+<li>[ ] k-NN: distances to all samples, k nearest, <span class="math-inline">p(C_j\mid x) = k_j/K</span>; parameters k and the metric (Euclidean, Manhattan, Mahalanobis); small k bad with noise; non-linear; simple but powerful; slow for big data.</li>
+<li>[ ] SVM: max margin + classify well; <span class="math-inline">h(x) = w^\top x + b</span>; margin <span class="math-inline">2/\Vert w\Vert</span>; support vectors alone define the boundary; <span class="math-inline">f(x) = \text{sgn}(h(x))</span>; distance <span class="math-inline">\lvert w^\top x + b\rvert/\Vert w\Vert</span>.</li>
+<li>[ ] Extensions: hyperplanes in nD; multi-class 1-vs-all (largest decision value) and 1-vs-1 (vote); kernel trick (linear, polynomial, RBF) for non-separable data.</li>
+<li>[ ] Detection: class + score + box; sliding window (+ image pyramid, many windows, must be fast); IoU = intersection/union; NMS steps; HOG + SVM; two-stage (Faster R-CNN) vs one-stage (YOLO); semantic vs instance (Mask R-CNN) segmentation.</li>
+</ul>
+<nav class="prevnext"><a class="prev" href="08-state-estimation.html"><span>← Previous</span>08 · State estimation (Kalman)</a><a class="next" href="10-visual-odometry-slam.html"><span>Next →</span>10 · Visual odometry &amp; SLAM</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#what-is-classification-slides-5-10">What is classification? (slides 5–10)</a></li><li class="toc-l2"><a href="#dimensionality-reduction-and-pca-slides-12-17">Dimensionality reduction and PCA (slides 12–17)</a></li><li class="toc-l2"><a href="#pca-for-3d-point-clouds-slides-19-21">PCA for 3D point clouds (slides 19–21)</a></li><li class="toc-l2"><a href="#k-nearest-neighbours-slides-23-26">k-nearest neighbours (slides 23–26)</a></li><li class="toc-l2"><a href="#support-vector-machines-slides-28-36">Support vector machines (slides 28–36)</a></li><li class="toc-l3"><a href="#extending-svms-slides-33-36">Extending SVMs (slides 33–36)</a></li><li class="toc-l2"><a href="#object-detection-slides-38-41">Object detection (slides 38–41)</a></li><li class="toc-l3"><a href="#from-hand-crafted-to-deep-detectors-slide-41">From hand-crafted to deep detectors (slide 41)</a></li><li class="toc-l2"><a href="#summary-slide-43">Summary (slide 43)</a></li><li class="toc-l2"><a href="#theory-checklist">Theory checklist</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

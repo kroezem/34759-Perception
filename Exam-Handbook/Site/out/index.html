@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DTU 34759 Perception exam handbook · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="index">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Start here</div><h1>DTU 34759 Perception exam handbook</h1><p class="summary">Offline handbook for the 2-hour multiple-choice exam (8 Dec 2026). Everything is defined in full, every slide is in here, and everything is searchable.</p></header><h2 id="find-anything-in-two-seconds">Find anything in two seconds <a class="header-anchor" href="#find-anything-in-two-seconds">#</a></h2>
+<p>Press <strong>⌘K</strong> (Mac) or <strong>Ctrl K</strong> (Windows/Linux), or just <strong>/</strong>, from any page. Then type a few words. Search is <strong>fuzzy</strong>, so typos are fine, and it searches all of these at once:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>What it finds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="r-kind page">page</span> / <span class="r-kind">§</span></td>
+<td><strong>theory</strong>: handbook pages and every section inside them</td>
+</tr>
+<tr>
+<td><span class="r-kind code">code</span></td>
+<td><strong>code</strong>: every recipe, including the code itself (search <code>solvePnPRansac</code>, <code>findFundamentalMat</code>…)</td>
+</tr>
+<tr>
+<td><span class="r-kind term">term</span></td>
+<td>glossary definitions (every dotted teal word in the text)</td>
+</tr>
+<tr>
+<td><span class="r-kind slide">slide</span></td>
+<td>the text of <strong>every lecture slide</strong>, opening the slide image itself</td>
+</tr>
+<tr>
+<td><span class="r-kind question">mock Q</span></td>
+<td>a question from the mock exams, with its answer and justification (sidebar → <em>Previous questions</em>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Multiple words must <strong>all</strong> match (in any order): <code>kalman missing</code>, <code>kabsch reflection</code>, <code>fitness rmse</code>. Use the chips under the search box to show only <strong>Theory</strong>, only <strong>Code</strong>, only terms, only mock questions or only slides. <strong>↑ ↓</strong> moves, <strong>Enter</strong> opens, <strong>⌘/Ctrl + Enter</strong> opens in a new tab.</p>
+<p>Other shortcuts: <strong>[</strong> and <strong>]</strong> go to the previous and next page. Click any image to zoom. <strong>◐</strong> (top right) toggles dark mode. Every code block has a <strong>Copy</strong> button.</p>
+<div class="callout callout-tip"><div class="callout-title">Theory and code are separate</div>
+<p>Each topic has a <strong>theory page</strong> (under <em>Topics</em> in the sidebar: definitions, slides, diagrams, worked examples, no code) and a <strong>code page</strong> (under <em>Code</em>: &quot;which recipe for which question&quot;, then every runnable recipe in full, no theory). In the theory text, a dashed <span class="r-kind code">code</span> box points to the matching recipe; every recipe links back to its theory.</p>
+</div>
+<h2 id="topics">Topics <a class="header-anchor" href="#topics">#</a></h2>
+<div class="cards">
+<a class="card" href="01-image-processing.html"><b>01 · Image processing</b><span>Pixels, BGR/RGB/HSV, Bayer; mean & weighted kernels, correlation vs convolution, sharpening; thresholding, Otsu, median; morphology; connected components.</span></a>
+<a class="card" href="02-edges-features-flow.html"><b>02 · Edges, features & flow</b><span>Gradients, Sobel, LoG, Canny; Harris, scale space, SIFT, ORB; ratio test & matching; Lucas-Kanade, Farneback; SuperPoint, LightGlue, LoFTR, RAFT.</span></a>
+<a class="card" href="03-robust-fitting.html"><b>03 · Robust fitting</b><span>Least squares by hand, total least squares, Hough lines & circles (ρ, θ), RANSAC and its iteration formula.</span></a>
+<a class="card" href="04-stereo-vision.html"><b>04 · Stereo vision</b><span>Pinhole camera, baseline, epipolar geometry, rectification, disparity and Z = fB/d; SAD/SSD/NCC, window size, occlusion, StereoBM/SGBM.</span></a>
+<a class="card" href="05-camera-calibration-epipolar.html"><b>05 · Calibration & epipolar</b><span>P = K[R|t], intrinsics/extrinsics, DLT & SVD, homography, Zhang chessboard, radial distortion, GeoCalib; essential & fundamental matrix, 8-point, RAFT-Stereo, monocular depth.</span></a>
+<a class="card" href="06-point-cloud-registration.html"><b>06 · Point-cloud registration</b><span>Pose, ICP, Kabsch, RANSAC in 3D, spin images, PFH/FPFH, fitness vs inlier RMSE, Open3D pipeline.</span></a>
+<a class="card" href="07-clustering-regression.html"><b>07 · Clustering & regression</b><span>ML taxonomy; linear & polynomial regression, MSE; k-means (distortion, elbow, silhouette), mean shift (bandwidth, modes), DBSCAN (ε, MinPts, core/border/noise).</span></a>
+<a class="card" href="08-state-estimation.html"><b>08 · State estimation</b><span>Histogram filter, Gaussian & Kalman filter (predict/update, every matrix), missing measurements, EKF/UKF, particle filter.</span></a>
+<a class="card" href="09-classification-pca-detection.html"><b>09 · Classification & PCA</b><span>Classes, samples, features; PCA (7 steps, 95%), normals & shape features in 3D; k-NN; SVM (margin, support vectors, kernels); detection: sliding window, IoU, NMS, YOLO.</span></a>
+<a class="card" href="10-visual-odometry-slam.html"><b>10 · Visual odometry & SLAM</b><span>Rotations & gimbal lock, optical flow/LK, PnP & camera centre, essential matrix & scale, drift, bundle adjustment, VIO, 1D graph SLAM, GN/GD/LM, ORB-SLAM.</span></a>
+<a class="card" href="11-learned-vs-classical.html"><b>11 · Learned vs classical</b><span>Every learned method in the course next to the classical one it replaces: what the network replaces, what geometry still supplies, how it fails.</span></a>
+</div>
+<h2 id="code">Code <a class="header-anchor" href="#code">#</a></h2>
+<div class="cards">
+<a class="card" href="code-01-image-processing.html"><b>Code · 01</b><span>Image basics, filters by hand, threshold/morphology/count, Otsu.</span></a>
+<a class="card" href="code-02-edges-features-flow.html"><b>Code · 02</b><span>Sobel, Harris, feature matching + homography, Lucas-Kanade.</span></a>
+<a class="card" href="code-03-robust-fitting.html"><b>Code · 03</b><span>Least squares, Hough, RANSAC line + iterations.</span></a>
+<a class="card" href="code-04-stereo-vision.html"><b>Code · 04</b><span>Depth from disparity, SAD/SSD/NCC by hand.</span></a>
+<a class="card" href="code-05-camera-calibration-epipolar.html"><b>Code · 05</b><span>Projection, DLT, chessboard calibration, F / E.</span></a>
+<a class="card" href="code-06-point-cloud-registration.html"><b>Code · 06</b><span>4×4 transforms, Kabsch, RANSAC + Kabsch, ICP, Open3D.</span></a>
+<a class="card" href="code-07-clustering-regression.html"><b>Code · 07</b><span>Regression & MSE, k-means by hand, mean shift, DBSCAN core/border/noise.</span></a>
+<a class="card" href="code-08-state-estimation.html"><b>Code · 08</b><span>Histogram filter, 1D and matrix Kalman, particle filter.</span></a>
+<a class="card" href="code-09-classification-pca-detection.html"><b>Code · 09</b><span>PCA by hand, normals & shape features, k-NN, SVM, IoU & NMS.</span></a>
+<a class="card" href="code-10-visual-odometry-slam.html"><b>Code · 10</b><span>Rotations, essential matrix pose, PnP, VO chaining, 1D SLAM, GN/LM.</span></a>
+</div>
+<h2 id="calculators">Calculators <a class="header-anchor" href="#calculators">#</a></h2>
+<p><strong><a href="calculators.html">Calculators</a></strong> (sidebar → <em>Exam tools</em>): depth from disparity, pinhole projection, SAD/SSD/NCC, ratio test, IoU + NMS, RANSAC iterations, 1D Kalman, histogram filter, least-squares line, Hough, 2D PCA, SVM side/distance. Each one shows the formula with your numbers substituted.</p>
+<h2 id="previous-questions">Previous questions <a class="header-anchor" href="#previous-questions">#</a></h2>
+<p><strong><a href="practice-mock-02.html">Mock 02</a></strong> and <strong><a href="practice-mock-03.html">Mock 03</a></strong> (sidebar → <em>Previous questions</em>): every question with its answer, why it is right, why the other options are wrong, and the slides it comes from. Search finds them with the <span class="r-kind question">mock Q</span> badge.</p>
+<h2 id="lecture-slides">Lecture slides <a class="header-anchor" href="#lecture-slides">#</a></h2>
+<p>Every slide of every lecture is in the sidebar under <strong>Lecture slides</strong>, rendered as images, so you never need to open the PDFs. Search finds the slide text too.</p>
+<h2 id="what-the-real-exam-looks-like">What the real exam looks like <a class="header-anchor" href="#what-the-real-exam-looks-like">#</a></h2>
+<p>From the 2026 announcement (<code>Exam-Reference/exam_announce.txt</code>) and the 2020/2021 papers:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Length</td>
+<td>2 hours, <strong>38 questions</strong>, weights 2–6% each, sum 100%</td>
+</tr>
+<tr>
+<td>Format</td>
+<td>One best answer; wrong = 0, no minus points. Many <strong>&quot;Correct / Wrong&quot; statement grids</strong></td>
+</tr>
+<tr>
+<td>Theory</td>
+<td>Mostly short <strong>fact recall from the slides</strong> (Harris eigenvalues, SIFT is 128-D, DBSCAN noise points, ICP deterministic, Kalman variance after predict…)</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>The question contains a <strong>code block that generates the data</strong>: copy it into your editor and continue. No internet: only numpy, opencv-python, scikit-learn are promised</td>
+</tr>
+<tr>
+<td>Pace</td>
+<td>About <strong>3 minutes per question</strong>. Skip and come back rather than sink 15 minutes into one</td>
+</tr>
+</tbody>
+</table></div>
+<div class="callout callout-exam"><div class="callout-title">Python questions: rules that cost points when broken</div>
+<ol>
+<li><strong>Paste the given code exactly as written. Never comment out or &quot;fix&quot; a line of it.</strong> Odd-looking lines (an added offset, a few outliers, a shifted batch) are usually the point of the question.</li>
+<li>Do the steps <strong>in the stated order</strong>, with the <strong>stated parameters</strong> (connectivity, kernel size, <code>random_state</code>, <code>fit_intercept</code>…). Each wrong option is usually what you get by skipping or changing one step.</li>
+<li>&quot;First N rows train, rest held out&quot;: fit on <code>[:N]</code>, predict and score on <code>[N:]</code>. Never fit on everything, and never report the training error.</li>
+<li>Check the <strong>index convention</strong> (pixel (x, y) is array <code>[y, x]</code>; 0- or 1-based IDs) and the <strong>rounding</strong> asked for.</li>
+<li>If your number matches none of the options, re-read the steps before guessing. Usually one step was skipped.</li>
+</ol>
+</div>
+<h2 id="about-the-course">About the course <a class="header-anchor" href="#about-the-course">#</a></h2>
+<p>From the Week 1 course-introduction deck (slides 4–19), useful for &quot;what is this course about&quot; questions:</p>
+<ul>
+<li><strong>Course:</strong> 34759 Perception for Autonomous Systems, 10 ECTS, lecturers Lazaros Nalpantidis and Evangelos Boukas (slides 4–5).</li>
+<li><strong>What and why</strong> (slides 6–8): <em>perception</em> turns raw sensor data into a usable description of the world; an <em>autonomous system</em> acts without continuous human control; it needs perception to know where it is and what is around it.</li>
+<li><strong>General objectives</strong> (slide 9): theory and practice of perception; transform input from <strong>imaging and 3D sensors</strong> into a more abstract description; let systems perceive, act and interact; both the maths and the tools (Python, <strong>OpenCV</strong>, <strong>Open3D</strong>).</li>
+<li><strong>Learning objectives</strong> (slide 10): 3D reconstruction from multiple views; image feature extraction and matching; ranging sensors; 3D point-cloud processing; combining visual/3D input with state estimation; classical vs learning-based classification; the steps of visual odometry.</li>
+<li><strong>Literature</strong> (slide 11): Szeliski, <em>Computer Vision: Algorithms and Applications</em> (2nd ed., 2022); Forsyth &amp; Ponce, <em>Computer Vision: A Modern Approach</em> (2nd ed.).</li>
+<li><strong>Terminology and timeline</strong> (slides 12–15): Monday lectures + exercises, Thursday weekly projects; final project in groups of 5 (report 10±2 pages + video); exam on <strong>8 December</strong>.</li>
+<li><strong>Evaluation</strong> (slides 16–18): weekly project hand-ins (pass/fail) and the final project report (pass/fail, worth an extra 20%) plus the <strong>2-hour on-campus online multiple-choice exam, 60% of the grade</strong>.</li>
+</ul>
+<nav class="prevnext"><a class="next" href="01-image-processing.html"><span>Next →</span>01 · Image processing</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#find-anything-in-two-seconds">Find anything in two seconds</a></li><li class="toc-l2"><a href="#topics">Topics</a></li><li class="toc-l2"><a href="#code">Code</a></li><li class="toc-l2"><a href="#calculators">Calculators</a></li><li class="toc-l2"><a href="#previous-questions">Previous questions</a></li><li class="toc-l2"><a href="#lecture-slides">Lecture slides</a></li><li class="toc-l2"><a href="#what-the-real-exam-looks-like">What the real exam looks like</a></li><li class="toc-l2"><a href="#about-the-course">About the course</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

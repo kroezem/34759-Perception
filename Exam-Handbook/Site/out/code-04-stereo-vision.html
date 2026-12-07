@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code · Stereo vision — epipolar geometry, disparity, depth, correspondence · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="code-04-stereo-vision">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html" class="active">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Code</div><h1>Code · Stereo vision — epipolar geometry, disparity, depth, correspondence</h1><p class="summary">Runnable Python for this chapter, nothing else. Theory: <a href="04-stereo-vision.html">Stereo vision — epipolar geometry, disparity, depth, correspondence</a>.</p></header><div class="callout callout-tip"><div class="callout-title">Code only</div>
+<p>The runnable recipes for <strong><a href="04-stereo-vision.html">04 · Stereo vision</a></strong>. No theory here: every recipe links back to the section that explains it. To use one: copy it, change the <code>INPUT</code> block, run it with <code>../.venv/bin/python file.py</code>, read the printed lines.</p>
+</div>
+<h2 id="which-recipe-for-which-question">Which recipe for which question? <a class="header-anchor" href="#which-recipe-for-which-question">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The question gives you…</th>
+<th>…and asks</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>f, B, disparity (or <span class="math-inline">x_L</span>, <span class="math-inline">x_R</span>)</td>
+<td>depth Z, 3D point, disparity for a depth, depth error</td>
+<td><a href="#r-stereo-depth">depth recipe</a> or <span class="math-inline">Z = fB/d</span> by hand</td>
+</tr>
+<tr>
+<td>two rectified images</td>
+<td>disparity map, depth of a region, number of valid pixels</td>
+<td><a href="#r-stereo-depth">depth recipe</a> (StereoBM/SGBM)</td>
+</tr>
+<tr>
+<td>two rows / windows of numbers</td>
+<td>best disparity by SAD / SSD / NCC</td>
+<td><a href="#r-stereo-matching-by-hand">matching recipe</a></td>
+</tr>
+<tr>
+<td>an image + a template</td>
+<td>location of the template</td>
+<td><a href="#r-stereo-matching-by-hand">matching recipe</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="all-recipes-on-this-page">All recipes on this page <a class="header-anchor" href="#all-recipes-on-this-page">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Recipe</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#r-stereo-depth">depth from disparity (rectified stereo), depth error, 3D point from a pixel, and OpenCV StereoBM/SGBM</a></td>
+<td><code>stereo_depth.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-stereo-matching-by-hand">stereo correspondence by hand. SAD / SSD / NCC cost for every candidate disparity along a scanline,</a></td>
+<td><code>stereo_matching_by_hand.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="r-stereo-depth">depth from disparity (rectified stereo), depth error, 3D point from a pixel, and OpenCV StereoBM/SGBM</h2>
+<p class="recipe-from">Theory: <a href="04-stereo-vision.html#depth-from-disparity">Depth from disparity</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: depth from disparity (rectified stereo), depth error, 3D point from a pixel, and OpenCV StereoBM/SGBM</span>
+<span class="c1"># Use when: "focal length f, baseline B, disparity d -&gt; depth Z", "what disparity at depth Z", "depth resolution",</span>
+<span class="c1">#           "3D coordinates of pixel (u, v)", "compute a disparity map", "numDisparities / blockSize".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT ===================================================================</span>
+<span class="n">f</span> <span class="o">=</span> <span class="mf">720.0</span>        <span class="c1"># focal length in PIXELS (fx)</span>
+<span class="n">B</span> <span class="o">=</span> <span class="mf">0.12</span>         <span class="c1"># baseline in metres (distance between the two camera centres)</span>
+<span class="n">xL</span><span class="p">,</span> <span class="n">xR</span> <span class="o">=</span> <span class="mf">412.0</span><span class="p">,</span> <span class="mf">394.0</span>          <span class="c1"># x-coordinate (pixels) of the same point in the LEFT and RIGHT rectified image</span>
+<span class="n">cx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">=</span> <span class="mf">320.0</span><span class="p">,</span> <span class="mf">240.0</span>          <span class="c1"># principal point (pixels) of the rectified left camera</span>
+<span class="n">v</span> <span class="o">=</span> <span class="mf">300.0</span>                      <span class="c1"># row of the point in the left image</span>
+<span class="c1"># =====================================================================================</span>
+
+<span class="n">d</span> <span class="o">=</span> <span class="n">xL</span> <span class="o">-</span> <span class="n">xR</span>                    <span class="c1"># disparity (pixels). Positive for points in front with this convention.</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="n">f</span> <span class="o">*</span> <span class="n">B</span> <span class="o">/</span> <span class="n">d</span>                  <span class="c1"># depth: Z = f B / (xL - xR)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="p">(</span><span class="n">xL</span> <span class="o">-</span> <span class="n">cx</span><span class="p">)</span> <span class="o">*</span> <span class="n">Z</span> <span class="o">/</span> <span class="n">f</span>          <span class="c1"># back-project the left pixel: X = (u - cx) Z / f</span>
+<span class="n">Y</span> <span class="o">=</span> <span class="p">(</span><span class="n">v</span> <span class="o">-</span> <span class="n">cy</span><span class="p">)</span> <span class="o">*</span> <span class="n">Z</span> <span class="o">/</span> <span class="n">f</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"disparity d = </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2"> px -&gt; depth Z = f*B/d = </span><span class="si">{</span><span class="n">Z</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> m;  3D point (X, Y, Z) = (</span><span class="si">{</span><span class="n">X</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">Y</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">Z</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">) m"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"disparity of a point at Z = 2 m: d = f*B/Z = </span><span class="si">{</span><span class="n">f</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> px"</span><span class="p">)</span>
+<span class="c1"># Depth error from a disparity error Δd: |ΔZ| ≈ Z^2 / (f B) * |Δd|   (grows with Z SQUARED)</span>
+<span class="k">for</span> <span class="n">Zt</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  at Z = </span><span class="si">{</span><span class="n">Zt</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> m: d = </span><span class="si">{</span><span class="n">f</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">Zt</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2"> px, a 1-px disparity error -&gt; ΔZ ≈ </span><span class="si">{</span><span class="n">Zt</span><span class="w"> </span><span class="o">**</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">B</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> m"</span><span class="p">)</span>
+
+<span class="c1"># --- OpenCV block matching on a synthetic rectified pair -------------------------------------</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">left</span> <span class="o">=</span> <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">))</span> <span class="o">*</span> <span class="mi">255</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>          <span class="c1"># random texture (easy to match)</span>
+<span class="n">right</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="o">-</span><span class="mi">16</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>                                <span class="c1"># background: everything shifted 16 px left</span>
+<span class="n">left</span><span class="p">[</span><span class="mi">60</span><span class="p">:</span><span class="mi">140</span><span class="p">,</span> <span class="mi">100</span><span class="p">:</span><span class="mi">180</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">80</span><span class="p">,</span> <span class="mi">80</span><span class="p">))</span> <span class="o">*</span> <span class="mi">255</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+<span class="n">right</span><span class="p">[</span><span class="mi">60</span><span class="p">:</span><span class="mi">140</span><span class="p">,</span> <span class="mi">100</span> <span class="o">-</span> <span class="mi">40</span><span class="p">:</span><span class="mi">180</span> <span class="o">-</span> <span class="mi">40</span><span class="p">]</span> <span class="o">=</span> <span class="n">left</span><span class="p">[</span><span class="mi">60</span><span class="p">:</span><span class="mi">140</span><span class="p">,</span> <span class="mi">100</span><span class="p">:</span><span class="mi">180</span><span class="p">]</span>          <span class="c1"># a near square: disparity 40 px</span>
+<span class="c1"># left = cv2.imread("left.png", 0); right = cv2.imread("right.png", 0)   # must be RECTIFIED and grayscale</span>
+
+<span class="n">stereo</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">StereoBM_create</span><span class="p">(</span><span class="n">numDisparities</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">blockSize</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>    <span class="c1"># numDisparities: multiple of 16; blockSize: odd</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">stereo</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span>                                <span class="c1"># int16, fixed point: real disparity * 16</span>
+<span class="n">disp</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">16.0</span>                             <span class="c1"># -&gt; pixels. Invalid pixels are &lt;= minDisparity-1</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"StereoBM disparity (background, square):"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">disp</span><span class="p">[</span><span class="mi">20</span><span class="p">:</span><span class="mi">50</span><span class="p">,</span> <span class="mi">200</span><span class="p">:</span><span class="mi">280</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">disp</span><span class="p">[</span><span class="mi">80</span><span class="p">:</span><span class="mi">120</span><span class="p">,</span> <span class="mi">120</span><span class="p">:</span><span class="mi">160</span><span class="p">]))</span>
+<span class="n">sgbm</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">StereoSGBM_create</span><span class="p">(</span><span class="n">minDisparity</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">numDisparities</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">blockSize</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">P1</span><span class="o">=</span><span class="mi">8</span> <span class="o">*</span> <span class="mi">7</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">P2</span><span class="o">=</span><span class="mi">32</span> <span class="o">*</span> <span class="mi">7</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">disp2</span> <span class="o">=</span> <span class="n">sgbm</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">16.0</span>      <span class="c1"># SGBM: semi-global, smoothness penalties P1 &lt; P2</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"StereoSGBM disparity (background, square):"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">disp2</span><span class="p">[</span><span class="mi">20</span><span class="p">:</span><span class="mi">50</span><span class="p">,</span> <span class="mi">200</span><span class="p">:</span><span class="mi">280</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">disp2</span><span class="p">[</span><span class="mi">80</span><span class="p">:</span><span class="mi">120</span><span class="p">,</span> <span class="mi">120</span><span class="p">:</span><span class="mi">160</span><span class="p">]))</span>
+
+<span class="n">valid</span> <span class="o">=</span> <span class="n">disp</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<span class="n">depth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">disp</span><span class="p">);</span> <span class="n">depth</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span> <span class="o">=</span> <span class="n">f</span> <span class="o">*</span> <span class="n">B</span> <span class="o">/</span> <span class="n">disp</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span>   <span class="c1"># depth map in metres</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"depth of the square:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">depth</span><span class="p">[</span><span class="mi">80</span><span class="p">:</span><span class="mi">120</span><span class="p">,</span> <span class="mi">120</span><span class="p">:</span><span class="mi">160</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="s2">"m  (f*B/40 ="</span><span class="p">,</span> <span class="n">f</span> <span class="o">*</span> <span class="n">B</span> <span class="o">/</span> <span class="mi">40</span><span class="p">,</span> <span class="s2">")"</span><span class="p">)</span>
+
+<span class="c1"># Full 3D with a Q matrix (from cv2.stereoRectify, or built by hand for the ideal case):</span>
+<span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">cx</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">cy</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">f</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">B</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+<span class="n">pts</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">reprojectImageTo3D</span><span class="p">(</span><span class="n">disp</span><span class="p">,</span> <span class="n">Q</span><span class="p">)</span>                             <span class="c1"># (H, W, 3) array of X, Y, Z</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"reprojectImageTo3D at a square pixel:"</span><span class="p">,</span> <span class="n">pts</span><span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">140</span><span class="p">])</span>
+</code></pre></div>
+</div>
+<h2 id="r-stereo-matching-by-hand">stereo correspondence by hand. SAD / SSD / NCC cost for every candidate disparity along a scanline,</h2>
+<p class="recipe-from">Theory: <a href="04-stereo-vision.html#template-matching-week-3-exercise-1">Template matching (Week 3 exercise 1)</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: stereo correspondence by hand. SAD / SSD / NCC cost for every candidate disparity along a scanline,</span>
+<span class="c1">#         plus template matching with cv2.matchTemplate (which extreme to take for which method)</span>
+<span class="c1"># Use when: "which disparity minimises SSD", "compute SAD for d = 0..3", "NCC score", "where is the template".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="c1"># ============ INPUT ===================================================================</span>
+<span class="n">left_row</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="nb">float</span><span class="p">)</span>   <span class="c1"># one scanline of the LEFT image</span>
+<span class="n">right_row</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="nb">float</span><span class="p">)</span>  <span class="c1"># the same scanline in the RIGHT image</span>
+<span class="n">X0</span> <span class="o">=</span> <span class="mi">3</span>              <span class="c1"># pixel in the left image we want to match (index in the row)</span>
+<span class="n">HALF</span> <span class="o">=</span> <span class="mi">1</span>            <span class="c1"># window half-width: window = 2*HALF+1 = 3 pixels</span>
+<span class="n">D_MAX</span> <span class="o">=</span> <span class="mi">3</span>           <span class="c1"># try disparities d = 0..D_MAX  (right pixel = X0 - d)</span>
+<span class="c1"># =====================================================================================</span>
+
+<span class="n">wl</span> <span class="o">=</span> <span class="n">left_row</span><span class="p">[</span><span class="n">X0</span> <span class="o">-</span> <span class="n">HALF</span><span class="p">:</span><span class="n">X0</span> <span class="o">+</span> <span class="n">HALF</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"left window:"</span><span class="p">,</span> <span class="n">wl</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">" d | right window      SAD     SSD     NCC"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">D_MAX</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">xr</span> <span class="o">=</span> <span class="n">X0</span> <span class="o">-</span> <span class="n">d</span>                                       <span class="c1"># rectified: same row, shifted LEFT in the right image</span>
+    <span class="k">if</span> <span class="n">xr</span> <span class="o">-</span> <span class="n">HALF</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2"> | window leaves the image: stop"</span><span class="p">);</span> <span class="k">break</span>
+    <span class="n">wr</span> <span class="o">=</span> <span class="n">right_row</span><span class="p">[</span><span class="n">xr</span> <span class="o">-</span> <span class="n">HALF</span><span class="p">:</span><span class="n">xr</span> <span class="o">+</span> <span class="n">HALF</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">sad</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">wl</span> <span class="o">-</span> <span class="n">wr</span><span class="p">))</span>                     <span class="c1"># Sum of Absolute Differences  (lower = better)</span>
+    <span class="n">ssd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">wl</span> <span class="o">-</span> <span class="n">wr</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>                      <span class="c1"># Sum of Squared Differences   (lower = better)</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">wl</span> <span class="o">-</span> <span class="n">wl</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">wr</span> <span class="o">-</span> <span class="n">wr</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">ncc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">b</span> <span class="o">*</span> <span class="n">b</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1e-12</span><span class="p">)</span>   <span class="c1"># Normalised Cross-Correlation (higher = better, max 1)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">wr</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="n">sad</span><span class="si">:</span><span class="s2">6.1f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">ssd</span><span class="si">:</span><span class="s2">7.1f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">ncc</span><span class="si">:</span><span class="s2">6.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># Here d = 1 gives SAD = SSD = 0 and NCC = 1: the point moved 1 px between the images.</span>
+
+<span class="c1"># --- Template matching (Week 3 exercise 1) ---------------------------------------------------</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">img</span> <span class="o">=</span> <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">120</span><span class="p">,</span> <span class="mi">160</span><span class="p">))</span> <span class="o">*</span> <span class="mi">255</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+<span class="n">tpl</span> <span class="o">=</span> <span class="n">img</span><span class="p">[</span><span class="mi">40</span><span class="p">:</span><span class="mi">60</span><span class="p">,</span> <span class="mi">70</span><span class="p">:</span><span class="mi">100</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>                       <span class="c1"># a 20x30 template cut from (x=70, y=40)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">use_max</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"TM_CCORR_NORMED"</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">TM_CCORR_NORMED</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+                              <span class="p">(</span><span class="s2">"TM_CCOEFF_NORMED"</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">TM_CCOEFF_NORMED</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+                              <span class="p">(</span><span class="s2">"TM_SQDIFF"</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">TM_SQDIFF</span><span class="p">,</span> <span class="kc">False</span><span class="p">)]:</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">matchTemplate</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="n">tpl</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>         <span class="c1"># shape (H-h+1, W-w+1): one score per TOP-LEFT position</span>
+    <span class="n">mn</span><span class="p">,</span> <span class="n">mx</span><span class="p">,</span> <span class="n">mn_loc</span><span class="p">,</span> <span class="n">mx_loc</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">minMaxLoc</span><span class="p">(</span><span class="n">res</span><span class="p">)</span>       <span class="c1"># locations are (x, y)!</span>
+    <span class="n">top_left</span> <span class="o">=</span> <span class="n">mx_loc</span> <span class="k">if</span> <span class="n">use_max</span> <span class="k">else</span> <span class="n">mn_loc</span>          <span class="c1"># SQDIFF: take the MINIMUM; CCORR/CCOEFF: the MAXIMUM</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">17s</span><span class="si">}</span><span class="s2">: top-left </span><span class="si">{</span><span class="n">top_left</span><span class="si">}</span><span class="s2">, centre </span><span class="si">{</span><span class="p">(</span><span class="n">top_left</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tpl</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">top_left</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tpl</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#which-recipe-for-which-question">Which recipe for which question?</a></li><li class="toc-l2"><a href="#all-recipes-on-this-page">All recipes on this page</a></li><li class="toc-l2"><a href="#r-stereo-depth">depth from disparity (rectified stereo), depth error, 3D point from a pixel, and OpenCV StereoBM/SGBM</a></li><li class="toc-l2"><a href="#r-stereo-matching-by-hand">stereo correspondence by hand. SAD / SSD / NCC cost for every candidate disparity along a scanline,</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

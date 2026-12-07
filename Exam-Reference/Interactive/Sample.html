@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DTU Sample Exam · DTU 34759</title>
+<style>
+  :root { color-scheme: light; --paper: #f5f2e9; --ink: #202b29; --accent: #28604e; --rule: #a7afa1; --muted: #465752; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 Georgia, serif; }
+  h1, h2, p { margin: 0 0 .7em; }
+  h1 { font-size: clamp(2.4rem, 6vw, 4.7rem); letter-spacing: -.06em; line-height: 1; margin: .18em 0; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.2; margin: 0; }
+  header { background: #193830; color: #fffdf4; padding: 2rem max(1rem, calc((100% - 68rem)/2)); border-bottom: .35rem solid #c09b5f; }
+  header p { margin: 0; }
+  .meta, button, nav, .status, th { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+  .meta { letter-spacing: .04em; }
+  .layout { max-width: 70rem; margin: auto; padding: 1.5rem 1rem; display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: clamp(1rem, 4vw, 3rem); align-items: start; }
+  aside { position: sticky; top: 1rem; }
+  #progress { font-weight: bold; }
+  nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .28rem; margin: .6rem 0 1.15rem; }
+  nav a { border: 1px solid var(--rule); text-decoration: none; color: var(--ink); text-align: center; padding: .3rem 0; }
+  nav a[data-complete="true"] { background: var(--accent); color: white; border-color: var(--accent); }
+  button { background: transparent; color: var(--ink); border: 1px solid var(--rule); padding: .5rem .65rem; cursor: pointer; }
+  button:hover, nav a:hover { outline: 1px solid var(--accent); }
+  :focus-visible { outline: 3px solid #3b735e; outline-offset: 3px; }
+  .export { display: grid; gap: .45rem; }
+  .primary { color: white; background: var(--accent); border-color: var(--accent); }
+  .status { color: var(--muted); margin: .6rem 0; }
+  article { border-top: 1px solid var(--rule); background: #fffdf7; padding: clamp(1rem, 4vw, 2rem); margin-bottom: 1.25rem; scroll-margin-top: 1rem; }
+  article .meta { color: var(--accent); margin: 0 0 .3em; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; width: 100%; margin-bottom: 1rem; }
+  .option { display: flex; gap: .65rem; align-items: baseline; padding: .45rem .6rem; border: 1px solid #dbded4; margin: .33rem 0; cursor: pointer; }
+  .option:has(input:checked) { background: #e7f0e9; border-color: var(--accent); }
+  input { accent-color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; margin-bottom: .8rem; }
+  th, td { padding: .45rem .4rem; border-bottom: 1px solid #dbded4; text-align: left; }
+  .grid th:not(:first-child), .grid td:not(:first-child) { text-align: center; }
+  .grid label { display: flex; justify-content: center; align-items: center; min-height: 2rem; cursor: pointer; }
+  .grid label:has(input:checked) { background: #e7f0e9; }
+  pre { margin: 0 0 1rem; overflow-x: auto; padding: .75rem; background: #e8eee6; font-size: .88rem; }
+  .code button { margin-bottom: .3rem; }
+  .copy-status { color: var(--muted); font-size: .85rem; }
+  .clear { margin: .6rem 0 1rem; }
+  .comment { display: block; font-weight: bold; }
+  textarea { display: block; width: 100%; min-height: 4.5rem; resize: vertical; font: inherit; margin-top: .3rem; padding: .55rem; background: #fffdf7; color: var(--ink); border: 1px solid var(--rule); }
+  @media (max-width: 675px) {
+    .layout { grid-template-columns: 1fr; gap: .8rem; }
+    aside { position: static; }
+    nav { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .export { grid-template-columns: 1fr 1fr; }
+    .grid th, .grid td { padding-inline: .24rem; }
+  }
+  .source-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .figures { display:flex; flex-wrap:wrap; gap:.75rem; }
+  figure { margin:.5rem 0 1rem; max-width:100%; }
+  figure img { max-width:100%; height:auto; }
+  .figures img { max-height:18rem; }
+  @media (max-height: 760px) and (min-width: 676px) { aside { max-height:calc(100vh - 2rem); overflow:auto; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="meta">DTU 34759 · Perception for Autonomous Systems</div>
+  <h1>DTU Sample Exam</h1>
+  <p>Six sample questions</p>
+</header>
+<div class="layout">
+  <aside aria-label="Exam navigation">
+    <div class="meta" id="progress"></div>
+    <nav aria-label="Jump to question"><a href="#q1">1</a><a href="#q2">2</a><a href="#q3">3</a><a href="#q4">4</a><a href="#q5">5</a><a href="#q6">6</a></nav>
+    <div class="export">
+      <button class="primary" type="button" id="export-answers">Export answers (CSV)</button>
+      <button type="button" id="export-comments">Export comments (TXT)</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </aside>
+  <main><p><a href="index.html">All reference exams</a></p><p>Work offline. Choose an answer for each item. Export your answers and comments when you finish.</p>
+    <noscript><p>JavaScript is required for saving and exporting. Enable JavaScript to save and export.</p></noscript>
+    <form id="exam">
+<article id="q1"><fieldset><legend><p class="meta">Question 1</p><h2>RGB color space</h2></legend><p class="source-text">Consider the RGB color space. Are the following statements correct or wrong?</p><table class="grid"><thead><tr><th scope="col">Statement</th><th scope="col">Correct</th><th scope="col">Wrong</th></tr></thead><tbody><tr><th scope="row">1. The RGB colour space can describe grey shades</th><td><label><input type="radio" name="q1-1" value="C" aria-label="Statement 1, Correct"></label></td><td><label><input type="radio" name="q1-1" value="W" aria-label="Statement 1, Wrong"></label></td></tr><tr><th scope="row">2. The RGB colour space encodes light intensity explicitly</th><td><label><input type="radio" name="q1-2" value="C" aria-label="Statement 2, Correct"></label></td><td><label><input type="radio" name="q1-2" value="W" aria-label="Statement 2, Wrong"></label></td></tr><tr><th scope="row">3. The RGB colour space defines each color based on 3 values</th><td><label><input type="radio" name="q1-3" value="C" aria-label="Statement 3, Correct"></label></td><td><label><input type="radio" name="q1-3" value="W" aria-label="Statement 3, Wrong"></label></td></tr></tbody></table></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 1<textarea rows="2"></textarea></label></article>
+<article id="q2"><fieldset><legend><p class="meta">Question 2</p><h2>Correlation and convolution</h2></legend><p class="source-text">Can we perform corelation using convolution?</p><label class="option"><input type="radio" name="q2-" value="A"><span class="source-text"><strong>A)</strong> Yes, by modifying the kernel</span></label><label class="option"><input type="radio" name="q2-" value="B"><span class="source-text"><strong>B)</strong> Yes, the outcome of corelation and convolution are always the same</span></label><label class="option"><input type="radio" name="q2-" value="C"><span class="source-text"><strong>C)</strong> No, correlation and convolution are fundamentally different</span></label><label class="option"><input type="radio" name="q2-" value="D"><span class="source-text"><strong>D)</strong> No, we can only perform convolution using correlation, but not the inverse</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 2<textarea rows="2"></textarea></label></article>
+<article id="q3"><fieldset><legend><p class="meta">Question 3</p><h2>Harris detector</h2></legend><p class="source-text">Choose one answer.</p><label class="option"><input type="radio" name="q3-" value="A"><span class="source-text"><strong>A)</strong> The Harris detector uses the Sobel edge detection</span></label><label class="option"><input type="radio" name="q3-" value="B"><span class="source-text"><strong>B)</strong> The Harris detector uses the Canny edge detector</span></label><label class="option"><input type="radio" name="q3-" value="C"><span class="source-text"><strong>C)</strong> The original Harris detector is uses a [−2 −1 0 1 2] filter</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 3<textarea rows="2"></textarea></label></article>
+<article id="q4"><fieldset><legend><p class="meta">Question 4</p><h2>Hough circle detection</h2></legend><p class="source-text">Using the following image (in the files you downloaded: images/circles.jpg), do the following</p><p class="source-text">1. Convert it to grayscale (do not change the size!).
+2. Apply Canny edge detection (cv2.Canny) with threshold1=100 and threshold2=200.
+3. Detect circles on the output of the Canny detection. Use cv2.HoughCircles with method=cv2.HOUGH_GRADIENT, dp=1, minDist=20, param1=50, param2=30, minRadius=10 and maxRadius=50.</p><p class="source-text">How many circles are detected with these parameters? Choose the answer that is closest to your result.
+NB: The number is not equal to the total count of circles in the image, but rather what the detector detects.</p><figure><img src="assets/sample/images/circles.jpg" alt="Circle detection input"><figcaption><a download href="assets/sample/images/circles.jpg">Download circles.jpg</a></figcaption></figure><label class="option"><input type="radio" name="q4-" value="A"><span class="source-text"><strong>A)</strong> 180</span></label><label class="option"><input type="radio" name="q4-" value="B"><span class="source-text"><strong>B)</strong> 769</span></label><label class="option"><input type="radio" name="q4-" value="C"><span class="source-text"><strong>C)</strong> 313</span></label><label class="option"><input type="radio" name="q4-" value="D"><span class="source-text"><strong>D)</strong> 550</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 4<textarea rows="2"></textarea></label></article>
+<article id="q5"><fieldset><legend><p class="meta">Question 5</p><h2>Stereo correspondence</h2></legend><p class="source-text">Which surface is more problematic for a stereo correspondence algorithm?</p><label class="option"><input type="radio" name="q5-" value="A"><span class="source-text"><strong>A)</strong> A flat black wall.</span></label><label class="option"><input type="radio" name="q5-" value="B"><span class="source-text"><strong>B)</strong> A concrete wall with a graffiti.</span></label><label class="option"><input type="radio" name="q5-" value="C"><span class="source-text"><strong>C)</strong> A old stone wall.</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 5<textarea rows="2"></textarea></label></article>
+<article id="q6"><fieldset><legend><p class="meta">Question 6</p><h2>Linear regression</h2></legend><p class="source-text">Apply Linear Regression to the provided data to obtain a model of the form y=ax+b.
+Follow the provided guidelines for the implementation.
+What are the values of the parameters &quot;a&quot; and &quot;b&quot; in that model (APPROXIMATELY)?</p><p>Download <a download href="assets/sample/regression/lr_x.txt">lr_x.txt</a>, <a download href="assets/sample/regression/lr_y.txt">lr_y.txt</a> and the <a download href="assets/sample/regression/Exam_Linear_Regression.ipynb">original notebook</a>.</p><label class="option"><input type="radio" name="q6-" value="A"><span class="source-text"><strong>A)</strong> a = 0.23, b = 25.60</span></label><label class="option"><input type="radio" name="q6-" value="B"><span class="source-text"><strong>B)</strong> a = 0.55, b = 19.86</span></label><label class="option"><input type="radio" name="q6-" value="C"><span class="source-text"><strong>C)</strong> a = 0.82, b = 19.86</span></label><label class="option"><input type="radio" name="q6-" value="D"><span class="source-text"><strong>D)</strong> a = 0.55, b = 12.37</span></label><label class="option"><input type="radio" name="q6-" value="E"><span class="source-text"><strong>E)</strong> a = 0.23, b = 12.37</span></label><label class="option"><input type="radio" name="q6-" value="F"><span class="source-text"><strong>F)</strong> a = 0.82, b = 25.60</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 6<textarea rows="2"></textarea></label></article></form>
+  </main>
+</div>
+<script>
+  const storageKey = "dtu-perception-reference-Sample-v1";
+  const questions = [...document.querySelectorAll("article")];
+  const status = document.querySelector("#status");
+  const progress = document.querySelector("#progress");
+
+  function questionRows(question) {
+    return [...new Set([...question.querySelectorAll("input")].map(input => input.name))]
+      .map(name => {
+        const input = question.querySelector('input[name="' + name + '"]:checked');
+        const [number, sub] = name.slice(1).split("-");
+        return [number, sub, input?.value ?? ""];
+      });
+  }
+
+  function updateProgress() {
+    let count = 0;
+    for (const question of questions) {
+      const rows = questionRows(question);
+      const complete = rows.every(row => row[2]);
+      const link = document.querySelector('a[href="#' + question.id + '"]');
+      link.dataset.complete = complete;
+      link.setAttribute("aria-label", "Question " + rows[0][0] + (complete ? ", answered" : ", incomplete"));
+      count += Number(complete);
+    }
+    progress.textContent = count + " / " + questions.length + " answered";
+  }
+
+  function save() {
+    const answers = questions.flatMap(questionRows);
+    const comments = questions.map(question => question.querySelector("textarea").value);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ answers, comments }));
+      status.textContent = "Saved in this browser.";
+    } catch {
+      status.textContent = "Local saving unavailable. Export before closing.";
+    }
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved) {
+      for (const [number, sub, answer] of saved.answers) {
+        const options = document.getElementsByName("q" + number + "-" + sub);
+        for (const option of options) option.checked = option.value === answer;
+      }
+      questions.forEach((question, index) => {
+        question.querySelector("textarea").value = saved.comments[index] ?? "";
+      });
+      status.textContent = "Saved work restored.";
+    } else {
+      status.textContent = "Answers and comments save as you type.";
+    }
+  } catch {
+    status.textContent = "Saved work unavailable. Export before closing.";
+  }
+  updateProgress();
+
+  document.querySelector("#exam").addEventListener("input", event => {
+    if (event.target.type === "radio") updateProgress();
+    save();
+  });
+
+  for (const question of questions) {
+    question.querySelector(".clear").addEventListener("click", () => {
+      for (const input of question.querySelectorAll("input:checked")) input.checked = false;
+      updateProgress();
+      save();
+    });
+  }
+
+  for (const button of document.querySelectorAll(".code button")) {
+    button.addEventListener("click", async () => {
+      const code = button.parentElement.querySelector("code");
+      const feedback = button.parentElement.querySelector(".copy-status");
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        feedback.textContent = "Code copied.";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        feedback.textContent = "Code selected. Press ⌘C or Ctrl+C to copy.";
+      }
+    });
+  }
+
+  function download(name, content, format) {
+    const url = URL.createObjectURL(new Blob([content], { type: format }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  document.querySelector("#export-answers").addEventListener("click", () => {
+    const rows = questions.flatMap(questionRows).map(row => row.join(","));
+    download("ANSWER-SHEET.csv", ["question,sub,answer", ...rows, ""].join("\r\n"), "text/csv;charset=utf-8");
+  });
+
+  document.querySelector("#export-comments").addEventListener("click", () => {
+    const comments = questions.flatMap(question => {
+      const comment = question.querySelector("textarea").value;
+      return comment.trim() ? ["Question " + question.id.slice(1) + "\n" + comment] : [];
+    });
+    if (!comments.length) {
+      status.textContent = "There are no comments to export.";
+      return;
+    }
+    download("QUESTION-COMMENTS.txt", ["DTU Sample Exam — question comments", ...comments, ""].join("\n\n"), "text/plain;charset=utf-8");
+  });
+</script>
+</body>
+</html>

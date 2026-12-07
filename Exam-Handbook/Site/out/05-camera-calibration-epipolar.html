@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera projection, calibration &amp; the fundamental matrix · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="05-camera-calibration-epipolar">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html" class="active">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Topics</div><h1>Camera projection, calibration &amp; the fundamental matrix</h1><p class="summary">Week 4, both decks. The projection matrix P = K[R|t] (intrinsics, extrinsics, 11 DoF), calibration from known 3D points with DLT and SVD, calibration with a planar pattern via homographies (Zhang), normalised DLT, RANSAC, radial distortion, learned calibration (GeoCalib); then epipolar geometry in general, the essential matrix E = [t]×R and fundamental matrix F = K⁻ᵀEK⁻¹ with all their properties, the 8-point algorithm, rectification, and where learning enters (LightGlue, RAFT-Stereo, monocular depth).</p><p class="code-pointer"><a href="code-05-camera-calibration-epipolar.html">⌨ All code for this chapter →</a></p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Week 4 has two decks: <strong>Camera Matrix and Camera Calibration</strong> (first half of this page) and <strong>Epipolar Geometry and the Fundamental Matrix</strong> (second half). The basic epipolar vocabulary (baseline, epipole, epipolar plane and line) and the <a class="term" href="04-stereo-vision.html#term-pinhole-camera-model" data-term="pinhole camera model">pinhole camera model</a> are defined in <a href="04-stereo-vision.html#epipolar-geometry">chapter 04</a>. For numbers, jump to <strong><a href="code-05-camera-calibration-epipolar.html">Which recipe?</a></strong>.</p>
+</div>
+<h2 id="at-a-glance">At a glance <a class="header-anchor" href="#at-a-glance">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Size</th>
+<th>Maps</th>
+<th>DoF</th>
+<th>Minimum points</th>
+<th>Estimate with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>K</strong> (intrinsics)</td>
+<td>3×3</td>
+<td>normalised coords → pixels</td>
+<td>5</td>
+<td>–</td>
+<td>calibration</td>
+</tr>
+<tr>
+<td><strong>P = K[R|t]</strong></td>
+<td>3×4</td>
+<td>3D world point → pixel</td>
+<td><strong>11</strong> (5 + 6)</td>
+<td><strong>6</strong> 3D–2D pairs</td>
+<td>DLT (SVD)</td>
+</tr>
+<tr>
+<td><strong>H</strong> (homography)</td>
+<td>3×3</td>
+<td>plane → image, or image → image under pure rotation</td>
+<td><strong>8</strong></td>
+<td><strong>4</strong> 2D–2D pairs</td>
+<td>normalised DLT + RANSAC</td>
+</tr>
+<tr>
+<td><strong>E</strong> (essential)</td>
+<td>3×3</td>
+<td>normalised point ↔ epipolar line in the other view</td>
+<td><strong>5</strong></td>
+<td>5 (8 linear)</td>
+<td>5-point / 8-point on normalised coords</td>
+</tr>
+<tr>
+<td><strong>F</strong> (fundamental)</td>
+<td>3×3</td>
+<td>pixel ↔ epipolar line in the other view</td>
+<td><strong>7</strong></td>
+<td>7 (8 linear)</td>
+<td>(normalised) <strong>8-point</strong> + RANSAC, rank-2 enforced</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-03.png" alt="Slide 3 (calibration deck): outline." loading="lazy"><figcaption>Slide 3 (calibration deck): outline. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-3">Week 4 · Camera Projection And Calibration · slide 3</a></figcaption></figure></p>
+<hr />
+<h2 id="camera-projection">Camera projection <a class="header-anchor" href="#camera-projection">#</a></h2>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/cal_pipeline.png" alt="From a world point to a pixel: extrinsics, perspective division, intrinsics." loading="lazy"><figcaption>From a world point to a pixel: extrinsics, perspective division, intrinsics.</figcaption></figure></p>
+<div class="callout callout-term" id="term-extrinsics"><div class="callout-title"><a href="#term-extrinsics">Extrinsics</a><span class="aliases">also: extrinsic parameters, camera pose</span></div>
+<p>The position and <strong>orientation of the camera with respect to the world</strong> coordinates (slide 5): a rotation <span class="math-inline">R</span> (3 DoF) and translation <span class="math-inline">t</span> (3 DoF), <strong>6 parameters</strong>. They move a world point into camera coordinates: <span class="math-inline">X_{cam} = R\,X_w + t</span>. On slide 6, with the camera origin <span class="math-inline">^kX</span> given in world coordinates, <span class="math-inline">t = -R\,{}^kX</span>, so <span class="math-inline">X_{cam} = [R \mid -R\,{}^kX]\,X_w</span> (and conversely <span class="math-inline">{}^kX = -R^\top t</span>, the <a class="term" href="10-visual-odometry-slam.html#term-camera-centre" data-term="camera centre">camera centre</a>).</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Where is the camera? C = −Rᵀt, never just −t</div>
+<p><span class="math-inline">t</span> is <strong>not</strong> the camera position. It is where the world origin lands in camera coordinates. The camera centre <span class="math-inline">C</span> is the world point that maps to the camera origin: set <span class="math-inline">X_{cam} = 0</span> in <span class="math-inline">0 = R\,C + t</span>, so <span class="math-inline">C = -R^{-1}t = -R^\top t</span>. Only when <span class="math-inline">R = I</span> is it simply <span class="math-inline">-t</span>.</p>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: camera centre with a rotation</div>
+<p><span class="math-inline">X_{cam} = R X_w + t</span> with <span class="math-inline">R</span> = +90° about <span class="math-inline">z</span>: <span class="math-inline">R = \begin{bmatrix}0&amp;-1&amp;0\\1&amp;0&amp;0\\0&amp;0&amp;1\end{bmatrix}</span> (it sends world <span class="math-inline">+x</span> to camera <span class="math-inline">+y</span>), and <span class="math-inline">t = (3, 1, -2)</span>.</p>
+<ol>
+<li><span class="math-inline">R^\top = \begin{bmatrix}0&amp;1&amp;0\\-1&amp;0&amp;0\\0&amp;0&amp;1\end{bmatrix}</span> (transpose = inverse for a rotation).</li>
+<li><span class="math-inline">R^\top t = (0\cdot3 + 1\cdot1 + 0,\ -1\cdot3 + 0 + 0,\ -2) = (1, -3, -2)</span>.</li>
+<li><span class="math-inline">C = -R^\top t = (-1, 3, 2)</span>.</li>
+<li><strong>Check:</strong> <span class="math-inline">R\,C + t = (-3, -1, 2) + (3, 1, -2) = (0, 0, 0)</span> ✔. The camera centre lands on the camera origin.</li>
+</ol>
+<p>Typical wrong answers: <span class="math-inline">-t = (-3, -1, 2)</span> (forgot the rotation), <span class="math-inline">-R\,t</span> (used R instead of Rᵀ), <span class="math-inline">+R^\top t</span> (lost the minus). Recipe: <a href="#camera-projection">projection recipe</a>.</p>
+</div>
+<div class="callout callout-term" id="term-intrinsics"><div class="callout-title"><a href="#term-intrinsics">Intrinsics</a><span class="aliases">also: intrinsic parameters, calibration matrix, camera matrix</span></div>
+<p>All <strong>remaining</strong> parameters (slide 5), the ones internal to the camera, collected in the 3×3 <strong>calibration matrix</strong>
+<div class="math-block">K = \begin{bmatrix} f_x &amp; s &amp; c_x \\ 0 &amp; f_y &amp; c_y \\ 0 &amp; 0 &amp; 1 \end{bmatrix}</div>
+<strong>5 DoF</strong>: focal lengths <span class="math-inline">f_x, f_y</span> (in pixels: focal length in mm × pixels per mm in each direction), principal point <span class="math-inline">(c_x, c_y)</span>, and skew <span class="math-inline">s</span> (≈ 0 for modern sensors). Lens distortion coefficients are extra intrinsics outside <span class="math-inline">K</span>.</p>
+</div>
+<div class="callout callout-term" id="term-homogeneous-coordinates"><div class="callout-title"><a href="#term-homogeneous-coordinates">Homogeneous coordinates</a><span class="aliases">also: homogeneous point</span></div>
+<p>A point <span class="math-inline">(x, y)</span> written as <span class="math-inline">(x, y, 1)</span>, or any multiple <span class="math-inline">(wx, wy, w)</span>; to get back, <strong>divide by the last entry</strong>. A 3D point <span class="math-inline">(X, Y, Z)</span> becomes <span class="math-inline">(X, Y, Z, 1)</span>. They make perspective projection a single matrix multiplication, and make translation part of a matrix. The last entry <span class="math-inline">w</span> (or <span class="math-inline">\lambda</span>) is the <strong>homogeneous scale</strong> (slide 9).</p>
+</div>
+<div class="callout callout-term" id="term-projection-matrix"><div class="callout-title"><a href="#term-projection-matrix">Projection matrix</a><span class="aliases">also: camera projection matrix, P matrix, P</span></div>
+<p>The 3×4 matrix <span class="math-inline">P = K[R \mid t]</span> that maps a homogeneous world point to a homogeneous pixel (slides 9–10):
+<div class="math-block">\lambda\begin{bmatrix}x\\y\\1\end{bmatrix} = \begin{bmatrix}P_{11}&amp;P_{12}&amp;P_{13}&amp;P_{14}\\P_{21}&amp;P_{22}&amp;P_{23}&amp;P_{24}\\P_{31}&amp;P_{32}&amp;P_{33}&amp;P_{34}\end{bmatrix}\begin{bmatrix}X\\Y\\Z\\1\end{bmatrix}</div>
+12 entries but defined only <strong>up to scale</strong>, so <strong>11 unknowns = 5 intrinsic + 6 extrinsic</strong> (slide 10). &quot;Great news for calibration&quot;: it's a <strong>linear</strong> system. <span class="math-inline">\lambda</span> equals the point's depth <span class="math-inline">Z_{cam}</span>. The camera centre <span class="math-inline">C</span> satisfies <span class="math-inline">PC = 0</span>.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in λ x = K [R | t] X</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">X = (X, Y, Z, 1)</span></td>
+<td>3D point in <strong>world</strong> coordinates (homogeneous)</td>
+<td>m</td>
+</tr>
+<tr>
+<td><span class="math-inline">R</span>, <span class="math-inline">t</span></td>
+<td>extrinsics: world → camera rotation and translation</td>
+<td>–, m</td>
+</tr>
+<tr>
+<td><span class="math-inline">X_c = RX + t</span></td>
+<td>the point in <strong>camera</strong> coordinates</td>
+<td>m</td>
+</tr>
+<tr>
+<td><span class="math-inline">(X_c/Z_c, Y_c/Z_c)</span></td>
+<td>normalised image coordinates (perspective division by depth)</td>
+<td>–</td>
+</tr>
+<tr>
+<td><span class="math-inline">K</span></td>
+<td>intrinsics</td>
+<td>pixels</td>
+</tr>
+<tr>
+<td><span class="math-inline">(x, y)</span> or <span class="math-inline">(u, v)</span></td>
+<td>resulting pixel</td>
+<td>pixels</td>
+</tr>
+<tr>
+<td><span class="math-inline">\lambda</span></td>
+<td>homogeneous scale = depth <span class="math-inline">Z_c</span>; divide by it</td>
+<td>m</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-trap"><div class="callout-title">The minus sign on slides 8–9</div>
+<p>The slides put the image plane <strong>behind</strong> the pinhole (a real camera), so the image is upside down: <span class="math-inline">^cx = -f\cdot{}^kX_p/{}^kZ_p</span>, and the slide's camera matrix has <span class="math-inline">-f s_x</span>, <span class="math-inline">-f s_y</span> on the diagonal. OpenCV (and most exam numbers) use a <strong>virtual image plane in front</strong> of the centre, so <span class="math-inline">K</span> has <strong>positive</strong> <span class="math-inline">f_x, f_y</span>: <span class="math-inline">u = f_x X_c/Z_c + c_x</span>. The projection depends on the <strong>ratio X/Z</strong> either way (slide 8).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-04.png" alt="Slide 4: image formation." loading="lazy"><figcaption>Slide 4: image formation. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-4">Week 4 · Camera Projection And Calibration · slide 4</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-05.png" alt="Slide 5: extrinsics and intrinsics." loading="lazy"><figcaption>Slide 5: extrinsics and intrinsics. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-5">Week 4 · Camera Projection And Calibration · slide 5</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-06.png" alt="Slide 6: expressing a world point in camera coordinates." loading="lazy"><figcaption>Slide 6: expressing a world point in camera coordinates. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-6">Week 4 · Camera Projection And Calibration · slide 6</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-07.png" alt="Slide 7: rotation and translation in homogeneous form." loading="lazy"><figcaption>Slide 7: rotation and translation in homogeneous form. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-7">Week 4 · Camera Projection And Calibration · slide 7</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-08.png" alt="Slide 8: the projection depends on X/Z." loading="lazy"><figcaption>Slide 8: the projection depends on X/Z. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-8">Week 4 · Camera Projection And Calibration · slide 8</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-09.png" alt="Slide 9: the analytic camera matrix." loading="lazy"><figcaption>Slide 9: the analytic camera matrix. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-9">Week 4 · Camera Projection And Calibration · slide 9</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-10.png" alt="Slide 10: projection matrix, 11 unknowns." loading="lazy"><figcaption>Slide 10: projection matrix, 11 unknowns. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-10">Week 4 · Camera Projection And Calibration · slide 10</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: project one point</div>
+<p><span class="math-inline">K = \begin{bmatrix}800&amp;0&amp;320\\0&amp;800&amp;240\\0&amp;0&amp;1\end{bmatrix}</span>, camera rotated 10° about y, <span class="math-inline">t = (0.1, -0.2, 2.0)</span>. The world point <span class="math-inline">(0.5, 0.2, 1.0)</span>:</p>
+<ol>
+<li>Camera coords: <span class="math-inline">X_c = RX + t = (0.766, 0, 2.898)</span>.</li>
+<li>Normalised: <span class="math-inline">(0.766/2.898,\ 0/2.898) = (0.264, 0)</span>.</li>
+<li>Pixels: <span class="math-inline">u = 800\cdot0.264 + 320 = 531.5</span>, <span class="math-inline">v = 800\cdot0 + 240 = 240</span>.
+The world origin <span class="math-inline">(0, 0, 0)</span> goes to <span class="math-inline">X_c = t</span> → <span class="math-inline">(0.05, -0.1)</span> → <span class="math-inline">(360, 160)</span>.</li>
+</ol>
+</div>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: counting unknowns</div>
+<p><span class="math-inline">P</span>: 12 entries − 1 scale = <strong>11</strong>. Each 3D–2D correspondence gives <strong>2</strong> equations (x and y; the third row only gives <span class="math-inline">\lambda</span>). <span class="math-inline">11/2 = 5.5</span> → <strong>6 points</strong> minimum (slide 12). A homography: 9 − 1 = <strong>8</strong> unknowns, 2 equations per point → <strong>4 points</strong>.</p>
+</div>
+<div class="recipe-link"><a href="code-05-camera-calibration-epipolar.html#r-projection-matrix"><span class="rl-kind">Code</span><span class="rl-title">camera projection. Build K and P = K [R | t], project 3D points to pixels, get the camera centre,</span><code>projection_matrix.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="calibration-with-known-3d-points-dlt">Calibration with known 3D points (DLT) <a class="header-anchor" href="#calibration-with-known-3d-points-dlt">#</a></h2>
+<div class="callout callout-term" id="term-camera-calibration"><div class="callout-title"><a href="#term-camera-calibration">Camera calibration</a><span class="aliases">also: calibration</span></div>
+<p>Estimating a camera's <strong>intrinsics</strong> (K and distortion), and usually the pose of each calibration view, from images of points whose 3D positions are known.</p>
+</div>
+<div class="callout callout-term" id="term-dlt"><div class="callout-title"><a href="#term-dlt">DLT</a><span class="aliases">also: direct linear transform</span></div>
+<p>Writing the projection equations as a <strong>homogeneous linear system <span class="math-inline">A\mathbf p = 0</span></strong> and solving it with SVD (slides 11–14). For <span class="math-inline">P</span>, each point gives (slides 12–13)
+<div class="math-block">\begin{aligned}0 &amp;= P_{11}X + P_{12}Y + P_{13}Z + P_{14} - P_{31}xX - P_{32}xY - P_{33}xZ - P_{34}x\\ 0 &amp;= P_{21}X + P_{22}Y + P_{23}Z + P_{24} - P_{31}yX - P_{32}yY - P_{33}yZ - P_{34}y\end{aligned}</div>
+i.e. two rows <span class="math-inline">[X, Y, Z, 1, 0, 0, 0, 0, -xX, -xY, -xZ, -x]</span> and <span class="math-inline">[0, 0, 0, 0, X, Y, Z, 1, -yX, -yY, -yZ, -y]</span> of <span class="math-inline">A</span> (<span class="math-inline">2N \times 12</span>).
+<strong>Solution (slide 14):</strong> SVD <span class="math-inline">A = UDV^\top</span>; take the <strong>last column of V</strong> (the one for the <strong>smallest singular value</strong>); reshape the 12 numbers into the 3×4 <span class="math-inline">P</span>. (Minimising <span class="math-inline">\Vert A\mathbf p\Vert</span> subject to <span class="math-inline">\Vert\mathbf p\Vert = 1</span>, which rules out the trivial <span class="math-inline">\mathbf p = 0</span>.)</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-11.png" alt="Slide 11: λ gives no third equation." loading="lazy"><figcaption>Slide 11: λ gives no third equation. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-11">Week 4 · Camera Projection And Calibration · slide 11</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-12.png" alt="Slide 12: two equations per point, so 6 points." loading="lazy"><figcaption>Slide 12: two equations per point, so 6 points. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-12">Week 4 · Camera Projection And Calibration · slide 12</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-13.png" alt="Slide 13: the A matrix." loading="lazy"><figcaption>Slide 13: the A matrix. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-13">Week 4 · Camera Projection And Calibration · slide 13</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-14.png" alt="Slide 14: solve with SVD; the last column of V." loading="lazy"><figcaption>Slide 14: solve with SVD; the last column of V. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-14">Week 4 · Camera Projection And Calibration · slide 14</a></figcaption></figure></p>
+<div class="callout callout-trap"><div class="callout-title">The 3D points must not all lie on one plane</div>
+<p>With all calibration points on a plane (<span class="math-inline">Z = 0</span>), the DLT for <span class="math-inline">P</span> is degenerate: the columns for Z are zero. That is exactly why planar calibration uses <strong>homographies</strong> instead (next section).</p>
+</div>
+<hr />
+<h2 id="calibration-with-a-planar-pattern-homographies-zhang-s-method">Calibration with a planar pattern (homographies, Zhang's method) <a class="header-anchor" href="#calibration-with-a-planar-pattern-homographies-zhang-s-method">#</a></h2>
+<p>In the real world we don't have known 3D points, unless we use a <strong>calibration pattern</strong> (slide 15): a chessboard whose corners are at known positions on a plane.</p>
+<div class="callout callout-term" id="term-calibration-pattern"><div class="callout-title"><a href="#term-calibration-pattern">Calibration pattern</a><span class="aliases">also: chessboard, checkerboard, calibration target</span></div>
+<p>A printed pattern (chessboard, circle grid, ChArUco) with known geometry. Put the world frame <strong>on the board</strong>, so every corner has known coordinates <span class="math-inline">(X, Y, 0)</span> (e.g. multiples of the square size). <code>cv2.findChessboardCorners(gray, (nx, ny))</code> finds the <strong>inner</strong> corners (the Week 4 exercise used a 6×7 grid).</p>
+</div>
+<div class="callout callout-term" id="term-homography-calibration"><div class="callout-title"><a href="#term-homography-calibration">Homography calibration</a><span class="aliases">also: Zhang&#x27;s method, Zhang</span></div>
+<p>Since <span class="math-inline">Z = 0</span> on the board, the third column of <span class="math-inline">P</span> drops out and the projection becomes a 3×3 <strong><a class="term" href="02-edges-features-flow.html#term-homography" data-term="homography">homography</a></strong> <span class="math-inline">H</span> (slide 16):
+<div class="math-block">\begin{bmatrix}x\\y\\1\end{bmatrix} \equiv \begin{bmatrix}P_{11}&amp;P_{12}&amp;P_{14}\\P_{21}&amp;P_{22}&amp;P_{24}\\P_{31}&amp;P_{32}&amp;P_{34}\end{bmatrix}\begin{bmatrix}X\\Y\\1\end{bmatrix}</div>
+A homography <strong>projects points from one plane to another</strong>. It has 9 entries, 8 unknowns (scale), so <strong>≥ 4 correspondences</strong> (slide 17). Each view gives one <span class="math-inline">H</span>; each <span class="math-inline">H = K[r_1\ r_2\ t]</span> gives 2 constraints on <span class="math-inline">K</span>, so with <strong>several views of the board at different orientations</strong> you get a closed-form <span class="math-inline">K</span>, then refine everything.</p>
+</div>
+<div class="callout callout-steps"><div class="callout-title">Calibration with homographies (slides 18–19, 23)</div>
+<ol>
+<li>With a <strong>static camera, move the pattern</strong> and take images. Use <strong>different orientations</strong>: with only one orientation the homography-based estimate is degenerate.</li>
+<li>Detect the pattern corners → correspondences (known board coordinates ↔ pixels).</li>
+<li>For each image solve <span class="math-inline">H</span> with <strong>normalised DLT</strong>:
+<ul>
+<li>normalise the coordinates: translate to <strong>zero mean</strong>, scale so the <strong>average distance to the origin is <span class="math-inline">\sqrt2</span></strong>;</li>
+<li>form <span class="math-inline">A</span> (2 rows per point, slide 17);</li>
+<li>solve with SVD; de-normalise.</li>
+</ul>
+</li>
+<li>DLT is <strong>sensitive to outliers</strong>: use <strong>RANSAC</strong> for robustness (choose N; pick 4 random matches; compute H by normalised DLT; project all points <span class="math-inline">x \to x&#x27;</span>; count points with distance &lt; t; repeat; keep the H with the most inliers), then <strong>nonlinear least squares</strong> for accuracy on the inliers (slide 19).</li>
+<li>Closed-form initial <span class="math-inline">K</span> from the <span class="math-inline">H</span> constraints.</li>
+<li><strong>Nonlinear refinement (Levenberg–Marquardt) of the <a class="term" href="10-visual-odometry-slam.html#term-reprojection-error" data-term="reprojection error">reprojection error</a></strong> over K, distortion and all poses (slide 23).</li>
+</ol>
+<p>Output: <strong>K, distortion coefficients, the pose of every view</strong>. In OpenCV: <code>rms, K, dist, rvecs, tvecs = cv2.calibrateCamera(objpoints, imgpoints, (w, h), None, None)</code>.</p>
+</div>
+<div class="callout callout-term" id="term-normalised-dlt"><div class="callout-title"><a href="#term-normalised-dlt">Normalised DLT</a><span class="aliases">also: normalized DLT, Hartley normalisation</span></div>
+<p>DLT run on <strong>normalised</strong> coordinates: translate the points so their centroid is the origin and scale them so the average distance from the origin is <span class="math-inline">\sqrt2</span> (slide 18), solve, then undo the normalisation (<span class="math-inline">H = T&#x27;^{-1}\tilde H T</span>, slide 14 of the epipolar deck). Without it, pixel coordinates (~hundreds) and the 1s in <span class="math-inline">A</span> differ hugely in size, making the SVD numerically poorly conditioned.</p>
+</div>
+<div class="callout callout-term" id="term-reprojection-error-rms"><div class="callout-title"><a href="#term-reprojection-error-rms">Reprojection error RMS</a><span class="aliases">also: RMS reprojection error, calibration error</span></div>
+<p><code>calibrateCamera</code> returns the <strong>root-mean-square <a class="term" href="10-visual-odometry-slam.html#term-reprojection-error" data-term="reprojection error">reprojection error</a></strong> in pixels over all corners of all views: how far the detected corners are from where the calibrated model projects them. Good calibrations are typically well <strong>below 1 px</strong> (slide 27: &quot;sub-pixel&quot;).</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-15.png" alt="Slide 15: calibration in the real world uses a pattern." loading="lazy"><figcaption>Slide 15: calibration in the real world uses a pattern. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-15">Week 4 · Camera Projection And Calibration · slide 15</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-16.png" alt="Slide 16: Z = 0 turns P into a homography." loading="lazy"><figcaption>Slide 16: Z = 0 turns P into a homography. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-16">Week 4 · Camera Projection And Calibration · slide 16</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-17.png" alt="Slide 17: solving the homography by DLT." loading="lazy"><figcaption>Slide 17: solving the homography by DLT. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-17">Week 4 · Camera Projection And Calibration · slide 17</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-18.png" alt="Slide 18: calibration steps." loading="lazy"><figcaption>Slide 18: calibration steps. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-18">Week 4 · Camera Projection And Calibration · slide 18</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-19.png" alt="Slide 19: RANSAC + nonlinear least squares." loading="lazy"><figcaption>Slide 19: RANSAC + nonlinear least squares. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-19">Week 4 · Camera Projection And Calibration · slide 19</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-23.png" alt="Slide 23: the classical pipeline." loading="lazy"><figcaption>Slide 23: the classical pipeline. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-23">Week 4 · Camera Projection And Calibration · slide 23</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-05-camera-calibration-epipolar.html#r-dlt-calibration"><span class="rl-kind">Code</span><span class="rl-title">DLT. Estimate the projection matrix P from &gt;= 6 known 3D-2D pairs, and a homography H from &gt;= 4 2D-2D pairs</span><code>dlt_calibration.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="lens-distortion">Lens distortion <a class="header-anchor" href="#lens-distortion">#</a></h2>
+<div class="callout callout-term" id="term-radial-distortion"><div class="callout-title"><a href="#term-radial-distortion">Radial distortion</a><span class="aliases">also: barrel distortion, pincushion distortion, fisheye, lens distortion</span></div>
+<p>Real lenses bend straight lines (slide 20): <strong>barrel</strong> (lines bow outward, wide-angle lenses), <strong>pincushion</strong> (lines bow inward, telephoto), <strong>fisheye</strong> (extreme barrel). Modelled by a polynomial in the distance <span class="math-inline">r</span> from the image centre (slide 21), usually quartic:
+<div class="math-block">\hat x_c = x_c(1 + \kappa_1 r_c^2 + \kappa_2 r_c^4), \qquad \hat y_c = y_c(1 + \kappa_1 r_c^2 + \kappa_2 r_c^4)</div>
+&quot;or higher order&quot; (<span class="math-inline">\kappa_3 r^6</span>). <span class="math-inline">\kappa_1 &lt; 0</span> → barrel; <span class="math-inline">\kappa_1 &gt; 0</span> → pincushion. Applied in <strong>normalised</strong> coordinates (before K). The effect grows with distance from the centre and is zero at the centre.</p>
+</div>
+<div class="callout callout-term" id="term-tangential-distortion"><div class="callout-title"><a href="#term-tangential-distortion">Tangential distortion</a></div>
+<p>Distortion from the lens not being exactly parallel to the sensor; OpenCV coefficients <span class="math-inline">p_1, p_2</span>. OpenCV's <code>dist</code> vector order is <strong><span class="math-inline">(k_1, k_2, p_1, p_2, k_3)</span></strong>.</p>
+</div>
+<div class="callout callout-term" id="term-undistortion"><div class="callout-title"><a href="#term-undistortion">Undistortion</a><span class="aliases">also: undistort</span></div>
+<p>Removing lens distortion. Whole image: <code>cv2.undistort(img, K, dist)</code>; points: <code>cv2.undistortPoints(pts, K, dist, P=K)</code> (without <code>P=K</code> it returns normalised coordinates). <code>cv2.getOptimalNewCameraMatrix(K, dist, (w, h), alpha)</code> chooses a new K that keeps all pixels (<code>alpha=1</code>, black borders) or only valid ones (<code>alpha=0</code>), and returns the valid <code>roi</code> for cropping.</p>
+</div>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/cal_distortion.png" alt="Barrel and pincushion distortion of a square grid." loading="lazy"><figcaption>Barrel and pincushion distortion of a square grid.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-20.png" alt="Slide 20: barrel, pincushion, fisheye." loading="lazy"><figcaption>Slide 20: barrel, pincushion, fisheye. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-20">Week 4 · Camera Projection And Calibration · slide 20</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-21.png" alt="Slide 21: the polynomial model; distorted vs undistorted." loading="lazy"><figcaption>Slide 21: the polynomial model; distorted vs undistorted. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-21">Week 4 · Camera Projection And Calibration · slide 21</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: radial distortion</div>
+<p>Normalised point <span class="math-inline">(0.4, 0.3)</span>: <span class="math-inline">r^2 = 0.16 + 0.09 = 0.25</span>. With <span class="math-inline">\kappa_1 = -0.25</span>, <span class="math-inline">\kappa_2 = 0.06</span>: factor <span class="math-inline">= 1 - 0.25\cdot0.25 + 0.06\cdot0.0625 = 1 - 0.0625 + 0.00375 = 0.941</span>. Distorted point <span class="math-inline">(0.376, 0.282)</span>: pulled <strong>inward</strong> (barrel). The image centre <span class="math-inline">(0, 0)</span> does not move.</p>
+</div>
+<div class="recipe-link"><a href="code-05-camera-calibration-epipolar.html#r-chessboard-calibration"><span class="rl-kind">Code</span><span class="rl-title">camera calibration with a chessboard (Zhang), radial distortion by hand, undistortion</span><code>chessboard_calibration.py</code><span class="rl-go">→</span></a></div>
+<hr />
+<h2 id="learned-calibration-slides-22-28">Learned calibration (slides 22–28) <a class="header-anchor" href="#learned-calibration-slides-22-28">#</a></h2>
+<div class="callout callout-term" id="term-learning-in-calibration"><div class="callout-title"><a href="#term-learning-in-calibration">Learning in calibration</a><span class="aliases">also: measurements hybrid priors</span></div>
+<p>A network can enter the calibration pipeline in <strong>three places</strong> (slide 22):</p>
+<ol>
+<li><strong>Measurements:</strong> learned corner / target detection; the solver is untouched.</li>
+<li><strong>Hybrid:</strong> learned cues feed a <strong>geometric solver that is part of the network</strong> (differentiable).</li>
+<li><strong>Priors:</strong> the network <strong>replaces the known object</strong> itself.
+Only the third changes what you can <strong>guarantee</strong>. The estimator (nonlinear least squares, LM) stays the same; what changes is <strong>where the measurements come from</strong>, and &quot;a learned measurement carries an assumption where a target carried a ruler&quot; (slide 24).</li>
+</ol>
+</div>
+<div class="callout callout-term" id="term-geocalib"><div class="callout-title"><a href="#term-geocalib">GeoCalib</a></div>
+<p>A single-image calibration network (slides 24–27). It does <strong>not</strong> regress the focal length directly. It predicts two dense per-pixel geometric fields: the <strong>up-vector field</strong> (where gravity's &quot;up&quot; projects at each pixel) and the <strong>latitude field</strong> (the angle between each viewing ray and the horizon plane), both analytically tied to <strong>focal length, roll and pitch</strong>, plus a <strong>per-pixel confidence</strong>. A <strong>differentiable Levenberg–Marquardt</strong> optimiser then solves for the camera parameters, <strong>weighting each pixel's residual by its confidence</strong> (low-confidence pixels, e.g. sky or textureless areas, get little influence), and training gradients flow back through it, so the network learns to predict fields the optimiser can use (and to report low confidence when it can't).</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Target-based (Zhang) vs single image (GeoCalib), slide 27</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Target-based (Zhang)</th>
+<th>Single image (GeoCalib)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>many views of a physical target</td>
+<td>one ordinary photograph</td>
+</tr>
+<tr>
+<td>Recovers</td>
+<td><span class="math-inline">f_x, f_y, c_x, c_y</span>, skew, distortion, poses</td>
+<td>focal length, roll, pitch</td>
+</tr>
+<tr>
+<td>Principal point</td>
+<td>estimated</td>
+<td><strong>assumed centred</strong></td>
+</tr>
+<tr>
+<td>Distortion</td>
+<td>full radial + tangential</td>
+<td>one optional parameter</td>
+</tr>
+<tr>
+<td>Accuracy</td>
+<td>sub-pixel reprojection error</td>
+<td>degrees of error on field of view</td>
+</tr>
+<tr>
+<td>Needs the camera?</td>
+<td>yes, physically</td>
+<td>no: works on an image you were sent</td>
+</tr>
+<tr>
+<td>Fails when</td>
+<td>target poorly covered, or one orientation only</td>
+<td>scene lacks perspective cues; domain shift</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-answer"><div class="callout-title">Slide 28 questions: suggested answers</div>
+<ol>
+<li><strong>Up-vector yes, focal length no?</strong> Up and horizon are visible as <strong>local geometric evidence</strong> in every image (vertical edges, floors, horizon), while focal length is a global property with no local appearance cue: a crop or a different sensor looks the same. Predicting fields tied analytically to <span class="math-inline">f</span> lets geometry recover it.</li>
+<li><strong>Centred principal point breaks</strong> for cropped images, off-centre sensors or undistorted-and-cropped images; the error is absorbed into a <strong>wrong focal length</strong> (and roll/pitch).</li>
+<li><strong>500 photos from an unknown phone:</strong> no physical camera, so <strong>single-image</strong> (GeoCalib), checking that the estimates are consistent across photos.</li>
+<li><strong>Focal length 15% wrong</strong> corrupts everything <strong>metric that uses f</strong>: depth <span class="math-inline">Z = fB/d</span>, 3D reconstruction, field of view and angles, PnP translation. Things that never use <span class="math-inline">K</span> are fine: 2D matching, the fundamental matrix, relative depth ordering, classification.</li>
+</ol>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-22.png" alt="Slide 22: three places learning can enter." loading="lazy"><figcaption>Slide 22: three places learning can enter. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-22">Week 4 · Camera Projection And Calibration · slide 22</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-24.png" alt="Slide 24: same estimator, different measurements." loading="lazy"><figcaption>Slide 24: same estimator, different measurements. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-24">Week 4 · Camera Projection And Calibration · slide 24</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-25.png" alt="Slide 25: what GeoCalib predicts." loading="lazy"><figcaption>Slide 25: what GeoCalib predicts. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-25">Week 4 · Camera Projection And Calibration · slide 25</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-26.png" alt="Slide 26: geometry inside the network." loading="lazy"><figcaption>Slide 26: geometry inside the network. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-26">Week 4 · Camera Projection And Calibration · slide 26</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-27.png" alt="Slide 27: what you get, and what you give up." loading="lazy"><figcaption>Slide 27: what you get, and what you give up. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-27">Week 4 · Camera Projection And Calibration · slide 27</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-camera-projection-and-calibration/p-28.png" alt="Slide 28: questions to take away." loading="lazy"><figcaption>Slide 28: questions to take away. — <a class="slide-ref" href="slides-w04-camera-projection-and-calibration.html#p-28">Week 4 · Camera Projection And Calibration · slide 28</a></figcaption></figure></p>
+<p>Slide 29 just repeats the deck title.</p>
+<hr />
+<h2 id="epipolar-geometry-the-general-case-epipolar-deck">Epipolar geometry: the general case (epipolar deck) <a class="header-anchor" href="#epipolar-geometry-the-general-case-epipolar-deck">#</a></h2>
+<p>The vocabulary (baseline, epipoles, epipolar plane, epipolar lines) is in <a href="04-stereo-vision.html#epipolar-geometry">chapter 04</a>. Given two views and a ray through a camera centre, we can find the baseline and the epipolar lines through the epipolar plane (slide 3).</p>
+<p><figure class="fig fig-diagram"><img src="../images/diagrams/epi_cases.png" alt="Where the epipole is depends on how the second camera moved." loading="lazy"><figcaption>Where the epipole is depends on how the second camera moved.</figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-03.png" alt="Slide 3: the general case." loading="lazy"><figcaption>Slide 3: the general case. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-3">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 3</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-04.png" alt="Slide 4: what about this case?" loading="lazy"><figcaption>Slide 4: what about this case? — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-4">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 4</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-05.png" alt="Slide 5: parallel image planes." loading="lazy"><figcaption>Slide 5: parallel image planes. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-5">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 5</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-06.png" alt="Slide 6: epipolar lines in the wild." loading="lazy"><figcaption>Slide 6: epipolar lines in the wild. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-6">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 6</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-07.png" alt="Slide 7: what about this?" loading="lazy"><figcaption>Slide 7: what about this? — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-7">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 7</a></figcaption></figure></p>
+<div class="callout callout-answer"><div class="callout-title">Slides 4–7: where are the epipoles?</div>
+<ul>
+<li><strong>Slide 4:</strong> camera 2's centre is in front of camera 1, so <strong>epipole 1 lies inside image 1</strong> (you can see where camera 2 is), while epipole 2 lies <strong>far outside</strong> image 2.</li>
+<li><strong>Slide 5:</strong> image planes <strong>parallel to the baseline</strong>: epipoles <strong>at infinity</strong>; the epipolar lines are parallel <strong>scanlines</strong>, which is what <strong>disparity</strong> calculation uses.</li>
+<li><strong>Slide 6:</strong> the camera moved <strong>forward</strong> towards the books: the epipolar lines <strong>radiate from one point inside the image</strong>, the epipole = <strong>focus of expansion</strong> (the point the camera moves towards).</li>
+<li><strong>Slide 7:</strong> the camera moved mostly <strong>sideways</strong>: the epipolar lines are <strong>almost parallel</strong>; the epipoles are very far away.</li>
+</ul>
+</div>
+<hr />
+<h2 id="the-essential-matrix">The essential matrix <a class="header-anchor" href="#the-essential-matrix">#</a></h2>
+<div class="callout callout-term" id="term-calibrated-coordinates"><div class="callout-title"><a href="#term-calibrated-coordinates">Calibrated coordinates</a><span class="aliases">also: normalised coordinates, normalized image coordinates</span></div>
+<p>Pixels with the intrinsics removed: <span class="math-inline">\hat x = K^{-1}x</span> (slide 8). They are the direction of the viewing ray, <span class="math-inline">\hat x = X/Z</span> in camera coordinates.</p>
+</div>
+<p>The full definition of the <a class="term" href="10-visual-odometry-slam.html#term-essential-matrix" data-term="essential matrix">essential matrix</a> is in chapter 10. The Week 4 derivation and properties (slides 8–10):</p>
+<div class="callout callout-steps"><div class="callout-title">Deriving E (slide 9)</div>
+<p>With <span class="math-inline">\hat x = R\,\hat x&#x27; + T</span> (the point seen by the right camera expressed in the left frame; any scale):</p>
+<ol>
+<li>Cross with <span class="math-inline">T</span> on both sides: <span class="math-inline">T\times\hat x = T\times R\hat x&#x27; + T\times T = T\times R\hat x&#x27;</span> (since <span class="math-inline">T \times T = 0</span>).</li>
+<li>Dot with <span class="math-inline">\hat x</span>: <span class="math-inline">\hat x\cdot(T\times\hat x) = 0</span> (perpendicular), so <span class="math-inline">0 = \hat x\cdot(T \times R\hat x&#x27;)</span>.</li>
+<li>In matrix form: <span class="math-inline">\hat x^\top E\,\hat x&#x27; = 0</span> with <span class="math-inline">E = [T]_\times R</span>.</li>
+</ol>
+</div>
+<div class="callout callout-exam"><div class="callout-title">Properties of E (slide 10)</div>
+<ul>
+<li><span class="math-inline">\hat x^\top E\,\hat x&#x27; = 0</span>, <span class="math-inline">E = [t]_\times R</span>, a 3×3 matrix.</li>
+<li><span class="math-inline">E\hat x&#x27;</span> is the epipolar line associated with <span class="math-inline">\hat x&#x27;</span> (<span class="math-inline">l = E\hat x&#x27;</span>); <span class="math-inline">E^\top\hat x</span> is the epipolar line associated with <span class="math-inline">\hat x</span> (<span class="math-inline">l&#x27; = E^\top\hat x</span>).</li>
+<li><span class="math-inline">E e&#x27; = 0</span> and <span class="math-inline">E^\top e = 0</span> (the epipoles are its null vectors).</li>
+<li><span class="math-inline">E</span> is <strong>singular (rank two)</strong>; its two non-zero singular values are equal.</li>
+<li><span class="math-inline">E</span> has <strong>five degrees of freedom</strong> (3 rotation + 3 translation − 1 scale).</li>
+</ul>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-08.png" alt="Slide 8: normalised coordinates." loading="lazy"><figcaption>Slide 8: normalised coordinates. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-8">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 8</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-09.png" alt="Slide 9: deriving the essential matrix." loading="lazy"><figcaption>Slide 9: deriving the essential matrix. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-9">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 9</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-10.png" alt="Slide 10: properties of E." loading="lazy"><figcaption>Slide 10: properties of E. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-10">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 10</a></figcaption></figure></p>
+<hr />
+<h2 id="the-fundamental-matrix">The fundamental matrix <a class="header-anchor" href="#the-fundamental-matrix">#</a></h2>
+<div class="callout callout-term" id="term-fundamental-matrix"><div class="callout-title"><a href="#term-fundamental-matrix">Fundamental matrix</a></div>
+<p>The 3×3 matrix relating <strong>pixel</strong> coordinates of corresponding points directly, without knowing <span class="math-inline">K</span> (slide 11): substitute <span class="math-inline">\hat x = K^{-1}x</span> into <span class="math-inline">\hat x^\top E\hat x&#x27; = 0</span>:
+<div class="math-block">x^\top F\,x&#x27; = 0 \quad\text{with}\quad F = K^{-\top} E\,K&#x27;^{-1}</div>
+Properties (slide 12):</p>
+<ul>
+<li><span class="math-inline">Fx&#x27;</span> is the epipolar line of <span class="math-inline">x&#x27;</span>; <span class="math-inline">F^\top x</span> is the epipolar line of <span class="math-inline">x</span>;</li>
+<li><span class="math-inline">Fe&#x27; = 0</span> and <span class="math-inline">F^\top e = 0</span>;</li>
+<li><span class="math-inline">F</span> is <strong>singular, rank two: <span class="math-inline">\det F = 0</span></strong>;</li>
+<li><span class="math-inline">F</span> has <strong>seven degrees of freedom</strong> (9 entries − 1 scale − 1 for <span class="math-inline">\det F = 0</span>).</li>
+</ul>
+</div>
+<div class="callout callout-exam"><div class="callout-title">E or F: which coordinates go in?</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Acts on</th>
+<th>Needs K?</th>
+<th>Constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Essential matrix E</strong></td>
+<td><strong>normalised (calibrated) camera coordinates</strong> <span class="math-inline">\hat x = K^{-1}x</span></td>
+<td>yes, to normalise first</td>
+<td><span class="math-inline">\hat x^\top E\,\hat x&#x27; = 0</span></td>
+</tr>
+<tr>
+<td><strong>Fundamental matrix F</strong></td>
+<td><strong>homogeneous pixel coordinates</strong> <span class="math-inline">x = (u, v, 1)</span></td>
+<td>no: K is folded into F</td>
+<td><span class="math-inline">x^\top F\,x&#x27; = 0</span>, <span class="math-inline">F = K^{-\top}EK&#x27;^{-1}</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Neither maps a point to its match: both map a point to the <strong>epipolar line</strong> in the other image (the match lies somewhere on that line).</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Two conventions: slides vs OpenCV / textbook</div>
+<p>The slides write <span class="math-inline">x^\top F x&#x27; = 0</span> with <span class="math-inline">l = Fx&#x27;</span>, &quot;the <strong>transpose</strong> of the Hartley &amp; Zisserman form used in the textbook&quot; (slide 12). <strong>OpenCV</strong> (and H&amp;Z) use <span class="math-inline">x_2^\top F x_1 = 0</span>, with <span class="math-inline">l_2 = F x_1</span> the line in image 2. So <span class="math-inline">F_{\text{slides}} = F_{\text{OpenCV}}^\top</span>. Whatever the convention, the line for a point is &quot;F times that point&quot;, and it lies in the <strong>other</strong> image. Check which image each point belongs to before multiplying.</p>
+</div>
+<div class="callout callout-vars"><div class="callout-title">Every symbol in xᵀ F x&#x27; = 0</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">x = (x, y, 1)</span></td>
+<td>pixel in image 1, homogeneous</td>
+</tr>
+<tr>
+<td><span class="math-inline">x&#x27; = (x&#x27;, y&#x27;, 1)</span></td>
+<td>its match in image 2</td>
+</tr>
+<tr>
+<td><span class="math-inline">K, K&#x27;</span></td>
+<td>intrinsics of the two cameras</td>
+</tr>
+<tr>
+<td><span class="math-inline">E</span></td>
+<td>essential matrix (<span class="math-inline">[t]_\times R</span>)</td>
+</tr>
+<tr>
+<td><span class="math-inline">F</span></td>
+<td>fundamental matrix, <span class="math-inline">F = K^{-\top}EK&#x27;^{-1}</span> (slide convention)</td>
+</tr>
+<tr>
+<td><span class="math-inline">l = Fx&#x27;</span></td>
+<td>epipolar line in image 1, written as <span class="math-inline">(a, b, c)</span>: the points with <span class="math-inline">au + bv + c = 0</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">e, e&#x27;</span></td>
+<td>epipoles: null vectors of <span class="math-inline">F^\top</span> and <span class="math-inline">F</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout callout-term" id="term-epipolar-line-equation"><div class="callout-title"><a href="#term-epipolar-line-equation">Epipolar line equation</a><span class="aliases">also: line coefficients</span></div>
+<p>A line in an image is a 3-vector <span class="math-inline">l = (a, b, c)</span>: the pixel <span class="math-inline">(u, v)</span> is on it when <span class="math-inline">au + bv + c = 0</span>, i.e. <span class="math-inline">l^\top x = 0</span>. The <strong>distance</strong> of a pixel from the line is <span class="math-inline">|au + bv + c|/\sqrt{a^2 + b^2}</span>: the &quot;epipolar residual&quot; used to test matches. <code>cv2.computeCorrespondEpilines(pts, whichImage, F)</code> returns normalised <span class="math-inline">(a, b, c)</span> with <span class="math-inline">a^2 + b^2 = 1</span>.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-11.png" alt="Slide 11: from E to F." loading="lazy"><figcaption>Slide 11: from E to F. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-11">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 11</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-12.png" alt="Slide 12: properties of F." loading="lazy"><figcaption>Slide 12: properties of F. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-12">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 12</a></figcaption></figure></p>
+<div class="callout callout-example"><div class="callout-title">Tiny worked example: is a point on the epipolar line?</div>
+<p>Line <span class="math-inline">l = (0, 1, -240)</span> means <span class="math-inline">v = 240</span> (a horizontal scanline, as in rectified stereo). Pixel <span class="math-inline">(410, 243)</span>: <span class="math-inline">0\cdot410 + 1\cdot243 - 240 = 3</span>, distance <span class="math-inline">3/\sqrt{0 + 1} = 3</span> px from the line. Pixel <span class="math-inline">(380, 240)</span>: residual 0 → on the line.</p>
+</div>
+<h3 id="computing-f-the-8-point-algorithm">Computing F: the 8-point algorithm <a class="header-anchor" href="#computing-f-the-8-point-algorithm">#</a></h3>
+<div class="callout callout-term" id="term-8-point-algorithm"><div class="callout-title"><a href="#term-8-point-algorithm">8-point algorithm</a><span class="aliases">also: eight-point algorithm, normalised 8-point</span></div>
+<p>DLT for <span class="math-inline">F</span> (slide 13): each correspondence gives one linear equation in the 9 entries,
+<div class="math-block">x x&#x27; f_{11} + x y&#x27; f_{12} + x f_{13} + y x&#x27; f_{21} + y y&#x27; f_{22} + y f_{23} + x&#x27; f_{31} + y&#x27; f_{32} + f_{33} = 0</div>
+(slide convention). Stack <span class="math-inline">n \ge 8</span> rows into <span class="math-inline">A\mathbf f = 0</span> and solve by SVD (last column of V). Steps (slide 14):</p>
+<ol>
+<li><strong>Normalise</strong> image coordinates (<span class="math-inline">\tilde x = Tx</span>, <span class="math-inline">\tilde x&#x27; = T&#x27;x&#x27;</span>).</li>
+<li><strong>RANSAC with 8 points</strong>; initial solution via SVD; <strong>enforce <span class="math-inline">\det\tilde F = 0</span> by SVD</strong> (set the smallest singular value to 0, recompose).</li>
+<li><strong>De-normalise:</strong> <span class="math-inline">F = T^\top \tilde F T&#x27;</span>.</li>
+</ol>
+<p>Compare the homography (no translation, slide 14): <span class="math-inline">x&#x27; = Hx</span>, RANSAC with <strong>4</strong> points, no rank constraint, <span class="math-inline">H = T&#x27;^{-1}\tilde H T</span>. OpenCV: <code>F, mask = cv2.findFundamentalMat(pts1, pts2, cv2.FM_RANSAC, 1.0, 0.99)</code> (threshold in pixels, confidence); <code>mask</code> marks inliers.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Why enforce rank 2?</div>
+<p>The linear SVD solution with noisy points is generally <strong>rank 3</strong>: then the epipolar lines don't all pass through one epipole. Setting the smallest singular value to zero gives the closest rank-2 matrix.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-13.png" alt="Slide 13: the 8-point algorithm." loading="lazy"><figcaption>Slide 13: the 8-point algorithm. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-13">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 13</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-14.png" alt="Slide 14: homography vs fundamental matrix estimation." loading="lazy"><figcaption>Slide 14: homography vs fundamental matrix estimation. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-14">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 14</a></figcaption></figure></p>
+<div class="recipe-link"><a href="code-05-camera-calibration-epipolar.html#r-fundamental-matrix"><span class="rl-kind">Code</span><span class="rl-title">fundamental and essential matrix. Estimate F (8-point / RANSAC), check the epipolar constraint,</span><code>fundamental_matrix.py</code><span class="rl-go">→</span></a></div>
+<h3 id="back-to-rectified-stereo-slides-15-19">Back to rectified stereo (slides 15–19) <a class="header-anchor" href="#back-to-rectified-stereo-slides-15-19">#</a></h3>
+<p>To use <strong>block matching</strong> to produce 3D points, we first <strong>convert to rectified stereo</strong> (slide 15): match some points → compute F → compute rectifying transformations that send the epipoles to infinity → warp both images so they are <strong>scan-line aligned</strong> (slides 17–19). OpenCV: calibrated <code>cv2.stereoRectify</code>; uncalibrated <code>cv2.stereoRectifyUncalibrated(pts1, pts2, F, imgSize)</code> → two homographies → <code>cv2.warpPerspective</code>.</p>
+<div class="callout callout-trap"><div class="callout-title">Knowing F does not rectify anything</div>
+<p>F (and the constraint <span class="math-inline">x^\top F x&#x27; = 0</span>) describes the geometry of the <strong>original, unrectified</strong> images: it holds for every match whether or not the images are rectified, and its epipolar lines are generally <strong>slanted</strong> (slides 6–7). The scanlines only become horizontal and aligned after a <strong>separate step</strong>: compute two rectifying homographies from F (or from the calibration) and <strong>warp</strong> both images. F is an input to rectification, not the rectification itself.</p>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-15.png" alt="Slide 15: how would you convert to rectified stereo?" loading="lazy"><figcaption>Slide 15: how would you convert to rectified stereo? — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-15">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 15</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-16.png" alt="Slide 16: rectified epipolar geometry." loading="lazy"><figcaption>Slide 16: rectified epipolar geometry. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-16">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 16</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-18.png" alt="Slide 18: match points, compute F." loading="lazy"><figcaption>Slide 18: match points, compute F. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-18">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 18</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-19.png" alt="Slide 19: rectified images are scan-line aligned." loading="lazy"><figcaption>Slide 19: rectified images are scan-line aligned. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-19">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 19</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-17.png" alt="Slide 17." loading="lazy"><figcaption>Slide 17. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-17">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 17</a></figcaption></figure></p>
+<hr />
+<h2 id="where-learning-enters-two-view-geometry-slides-20-24">Where learning enters two-view geometry (slides 20–24) <a class="header-anchor" href="#where-learning-enters-two-view-geometry-slides-20-24">#</a></h2>
+<p>The pipeline: <strong>match → estimate E or F → rectify → disparity → <span class="math-inline">Z = fB/d</span></strong> (slide 20). Learning enters in the same three roles as calibration: <strong>measurements</strong> (better correspondences into an unchanged solver), <strong>hybrid</strong> (a differentiable solver), <strong>priors</strong> (the network supplies what the data cannot). The third role is <strong>where units and scale break</strong>.</p>
+<div class="callout callout-term" id="term-learned-correspondence"><div class="callout-title"><a href="#term-learned-correspondence">Learned correspondence</a></div>
+<p>SuperPoint, LightGlue, LoFTR (<a href="02-edges-features-flow.html#learned-features-and-matching-slides-56-68">chapter 02</a>) replace hand-crafted descriptors and the ratio test, but <strong>everything downstream is unchanged</strong>: still normalised 8-point, still RANSAC, still the rank-2 projection. The <strong>epipolar residual</strong> decides whether the matches fit one rigid motion: a confident match can still be wrong (slide 21).</p>
+</div>
+<div class="callout callout-term" id="term-raft-stereo"><div class="callout-title"><a href="#term-raft-stereo">RAFT-Stereo</a><span class="aliases">also: learned stereo</span></div>
+<p>Replaces the hand-designed <strong>matching cost and disparity optimiser</strong> (slide 22). It does <strong>not</strong> replace: it still expects a <strong>rectified pair</strong>, and still needs <strong>f and B</strong> to turn disparity into metres. Fails on occlusion, textureless surfaces, domain shift. &quot;An accurate disparity with a wrong baseline is still a wrong depth.&quot;</p>
+</div>
+<div class="callout callout-term" id="term-monocular-depth"><div class="callout-title"><a href="#term-monocular-depth">Monocular depth</a><span class="aliases">also: Depth Anything, relative depth, metric depth</span></div>
+<p>Depth from <strong>one</strong> image (slide 23). <span class="math-inline">Z = fB/d</span>, and one image has <strong>no B</strong>: metric depth from one image is hard not because the problem is difficult, but because <strong>the information is absent</strong>. <strong>Depth Anything V2</strong> returns <strong>relative depth</strong>: it orders the scene but cannot say 4 m or 8 m. &quot;Metric&quot; variants learn scale from a training domain and <strong>transfer only as far as that domain does</strong>. &quot;A network cannot manufacture a baseline.&quot;</p>
+</div>
+<div class="callout callout-exam"><div class="callout-title">What learning changes, and what it keeps (slide 24)</div>
+<ul>
+<li><strong>Correspondence:</strong> learned matchers replace descriptors; <strong>E and F still verify</strong>.</li>
+<li><strong>Stereo:</strong> networks replace the cost; <strong>calibration still supplies scale</strong>.</li>
+<li><strong>Monocular:</strong> priors replace the second view; <strong>scale must be validated</strong>.</li>
+<li><strong>Calibration:</strong> learned cues replace the target, <strong>not the camera model</strong>.</li>
+<li>Use learning where measurement is hard; keep geometry for units, constraints and validation.</li>
+</ul>
+</div>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-20.png" alt="Slide 20." loading="lazy"><figcaption>Slide 20. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-20">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 20</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-21.png" alt="Slide 21: learned correspondence." loading="lazy"><figcaption>Slide 21: learned correspondence. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-21">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 21</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-22.png" alt="Slide 22: RAFT-Stereo." loading="lazy"><figcaption>Slide 22: RAFT-Stereo. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-22">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 22</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-23.png" alt="Slide 23: monocular depth." loading="lazy"><figcaption>Slide 23: monocular depth. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-23">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 23</a></figcaption></figure></p>
+<p><figure class="fig fig-slide"><img src="../images/slides/w04-epipolar-geometry-and-the-fundamental-matrix/p-24.png" alt="Slide 24: what learning changes, and what it keeps." loading="lazy"><figcaption>Slide 24: what learning changes, and what it keeps. — <a class="slide-ref" href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html#p-24">Week 4 · Epipolar Geometry And The Fundamental Matrix · slide 24</a></figcaption></figure></p>
+<hr />
+<h2 id="theory-checklist">Theory checklist <a class="header-anchor" href="#theory-checklist">#</a></h2>
+<ul>
+<li>[ ] Extrinsics = camera pose wrt world (R, t: 6 DoF); intrinsics = the rest (K: <span class="math-inline">f_x, f_y, c_x, c_y</span>, skew: 5 DoF) + distortion.</li>
+<li>[ ] <span class="math-inline">\lambda x = K[R|t]X</span>; projection depends on X/Z; P has 11 unknowns; λ gives no third equation.</li>
+<li>[ ] DLT: 2 equations per 3D–2D point → 6 points; <span class="math-inline">A\mathbf p = 0</span>; SVD; last column of V (smallest singular value).</li>
+<li>[ ] Planar pattern: Z = 0 → homography (8 DoF, 4 points); move the pattern, many orientations; normalised DLT (zero mean, average distance √2); RANSAC for robustness + nonlinear least squares (LM on reprojection error) for accuracy.</li>
+<li>[ ] Radial distortion <span class="math-inline">x(1 + \kappa_1 r^2 + \kappa_2 r^4)</span>; barrel (<span class="math-inline">\kappa_1 &lt; 0</span>), pincushion (<span class="math-inline">\kappa_1 &gt; 0</span>), fisheye.</li>
+<li>[ ] Learning in calibration: measurements / hybrid / priors; GeoCalib predicts up-vector + latitude fields + confidence, differentiable LM; recovers f, roll, pitch; assumes centred principal point.</li>
+<li>[ ] Epipoles: inside the image, at infinity (parallel planes → scanlines), focus of expansion (forward motion).</li>
+<li>[ ] E: <span class="math-inline">\hat x^\top E\hat x&#x27; = 0</span>, <span class="math-inline">E = [t]_\times R</span>, rank 2, 5 DoF, <span class="math-inline">Ee&#x27; = 0</span>, lines <span class="math-inline">E\hat x&#x27;</span> and <span class="math-inline">E^\top\hat x</span>.</li>
+<li>[ ] F: <span class="math-inline">x^\top Fx&#x27; = 0</span>, <span class="math-inline">F = K^{-\top}EK^{-1}</span>, rank 2 (<span class="math-inline">\det F = 0</span>), 7 DoF; slides use the transpose of OpenCV's convention.</li>
+<li>[ ] 8-point: normalise, RANSAC (8 points), SVD, enforce rank 2, de-normalise. Homography: 4 points, no rank constraint.</li>
+<li>[ ] Learning: matchers feed the same E/F + RANSAC; RAFT-Stereo still needs rectification, f and B; monocular depth is relative, and a network cannot manufacture a baseline.</li>
+</ul>
+<nav class="prevnext"><a class="prev" href="04-stereo-vision.html"><span>← Previous</span>04 · Stereo vision</a><a class="next" href="06-point-cloud-registration.html"><span>Next →</span>06 · Point-cloud registration</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#at-a-glance">At a glance</a></li><li class="toc-l2"><a href="#camera-projection">Camera projection</a></li><li class="toc-l2"><a href="#calibration-with-known-3d-points-dlt">Calibration with known 3D points (DLT)</a></li><li class="toc-l2"><a href="#calibration-with-a-planar-pattern-homographies-zhang-s-method">Calibration with a planar pattern (homographies, Zhang&#x27;s method)</a></li><li class="toc-l2"><a href="#lens-distortion">Lens distortion</a></li><li class="toc-l2"><a href="#learned-calibration-slides-22-28">Learned calibration (slides 22–28)</a></li><li class="toc-l2"><a href="#epipolar-geometry-the-general-case-epipolar-deck">Epipolar geometry: the general case (epipolar deck)</a></li><li class="toc-l2"><a href="#the-essential-matrix">The essential matrix</a></li><li class="toc-l2"><a href="#the-fundamental-matrix">The fundamental matrix</a></li><li class="toc-l3"><a href="#computing-f-the-8-point-algorithm">Computing F: the 8-point algorithm</a></li><li class="toc-l3"><a href="#back-to-rectified-stereo-slides-15-19">Back to rectified stereo (slides 15–19)</a></li><li class="toc-l2"><a href="#where-learning-enters-two-view-geometry-slides-20-24">Where learning enters two-view geometry (slides 20–24)</a></li><li class="toc-l2"><a href="#theory-checklist">Theory checklist</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code · Point clouds, pose &amp; registration (ICP, Kabsch, RANSAC, FPFH) · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="code-06-point-cloud-registration">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html" class="active">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Code</div><h1>Code · Point clouds, pose &amp; registration (ICP, Kabsch, RANSAC, FPFH)</h1><p class="summary">Runnable Python for this chapter, nothing else. Theory: <a href="06-point-cloud-registration.html">Point clouds, pose &amp; registration (ICP, Kabsch, RANSAC, FPFH)</a>.</p></header><div class="callout callout-tip"><div class="callout-title">Code only</div>
+<p>The runnable recipes for <strong><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></strong>. No theory here: every recipe links back to the section that explains it. To use one: copy it, change the <code>INPUT</code> block, run it with <code>../.venv/bin/python file.py</code>, read the printed lines.</p>
+</div>
+<h2 id="which-recipe-for-which-question">Which recipe for which question? <a class="header-anchor" href="#which-recipe-for-which-question">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The question gives you…</th>
+<th>…and asks for</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two arrays of matched rows, no outliers mentioned</td>
+<td>R, t, angle, RMSE</td>
+<td><a href="#r-kabsch-known-pairs">Kabsch recipe</a></td>
+</tr>
+<tr>
+<td>Matched rows, &quot;some pairs are bad&quot;, a threshold</td>
+<td>inlier count, t</td>
+<td><a href="#r-ransac-kabsch-pairs">RANSAC + Kabsch recipe</a></td>
+</tr>
+<tr>
+<td>Two clouds (arrays), roughly aligned, no pairs</td>
+<td>transform, fitness, RMSE</td>
+<td><a href="#r-icp-numpy">NumPy ICP recipe</a></td>
+</tr>
+<tr>
+<td>Two <code>.ply</code>/<code>.pcd</code> files, unknown start</td>
+<td>transform, fitness</td>
+<td><a href="#r-open3d-global-icp">Open3D pipeline</a></td>
+</tr>
+<tr>
+<td>A 4×4 matrix and a point / a chain of frames</td>
+<td>transformed point, inverse, composition</td>
+<td><a href="#r-transforms-4x4">Transform recipe</a></td>
+</tr>
+<tr>
+<td>Two candidate transforms to compare</td>
+<td>which is better</td>
+<td><code>evaluate_registration</code> at the <strong>same</strong> threshold, compare fitness first</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="all-recipes-on-this-page">All recipes on this page <a class="header-anchor" href="#all-recipes-on-this-page">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Recipe</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#r-transforms-4x4">everything you can do with a 4x4 rigid transform (build, apply, invert, compose, read off angles)</a></td>
+<td><code>transforms_4x4.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-kabsch-known-pairs">rigid transform (R, t) from point pairs you ALREADY KNOW match  (Kabsch / Procrustes)</a></td>
+<td><code>kabsch_known_pairs.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-ransac-kabsch-pairs">robust rigid transform from proposed point pairs, SOME OF WHICH ARE WRONG (RANSAC + Kabsch)</a></td>
+<td><code>ransac_kabsch_pairs.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-open3d-global-icp">full Open3D registration exactly like the Week 5 exercise:</a></td>
+<td><code>open3d_global_icp.py</code></td>
+</tr>
+<tr>
+<td><a href="#r-icp-numpy">ICP (Iterative Closest Point) with only NumPy + scikit-learn  — no Open3D needed</a></td>
+<td><code>icp_numpy.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="r-transforms-4x4">everything you can do with a 4x4 rigid transform (build, apply, invert, compose, read off angles)</h2>
+<p class="recipe-from">Theory: <a href="06-point-cloud-registration.html#reading-the-direction-of-a-transform">Reading the direction of a transform</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: everything you can do with a 4x4 rigid transform (build, apply, invert, compose, read off angles)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>   <span class="c1"># print 0.0001 instead of 1.000e-04</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+
+<span class="c1"># ============ INPUT ===================================================================</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mi">30</span><span class="p">)]))[</span><span class="mi">0</span><span class="p">]</span>   <span class="c1"># 3x3 rotation (here 30° about z)</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>                                <span class="c1"># translation, 3-vector</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">])</span>                               <span class="c1"># a point in the SOURCE frame</span>
+<span class="c1"># =====================================================================================</span>
+
+<span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">R</span><span class="p">;</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span>                   <span class="c1"># T = [[R, t], [0 0 0 1]]</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">R</span> <span class="o">@</span> <span class="n">p</span> <span class="o">+</span> <span class="n">t</span>                                                <span class="c1"># apply: same as (T @ [p, 1])[:3]</span>
+<span class="n">q_h</span> <span class="o">=</span> <span class="p">(</span><span class="n">T</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">1</span><span class="p">))[:</span><span class="mi">3</span><span class="p">]</span>
+
+<span class="n">T_inv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">T_inv</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">T</span><span class="p">;</span> <span class="n">T_inv</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">R</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">t</span>   <span class="c1"># inverse WITHOUT np.linalg.inv</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">T_inv</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">T</span><span class="p">))</span>
+
+<span class="n">T2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">T2</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>                       <span class="c1"># a second transform (frame B -&gt; frame C)</span>
+<span class="n">T_total</span> <span class="o">=</span> <span class="n">T2</span> <span class="o">@</span> <span class="n">T</span>                                             <span class="c1"># first T, then T2 (right-to-left!)</span>
+
+<span class="n">angle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">R</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)))</span>   <span class="c1"># total rotation angle</span>
+<span class="n">rvec</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">Rodrigues</span><span class="p">(</span><span class="n">R</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>                           <span class="c1"># axis * angle (radians)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"q ="</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="s2">" same via 4x4:"</span><span class="p">,</span> <span class="n">q_h</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"T_inv =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">T_inv</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"T2 @ T =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">T_total</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"rotation angle ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"deg; axis-angle rvec ="</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">rvec</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"det(R) ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">R</span><span class="p">)),</span> <span class="mi">6</span><span class="p">),</span> <span class="s2">"  R.T @ R = I ?"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">R</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)))</span>
+<span class="c1"># Camera centre from a world-&gt;camera pose (x_cam = R X + t):  C = -R.T @ t   (see the VO / PnP page)</span>
+</code></pre></div>
+</div>
+<h2 id="r-kabsch-known-pairs">rigid transform (R, t) from point pairs you ALREADY KNOW match  (Kabsch / Procrustes)</h2>
+<p class="recipe-from">Theory: <a href="06-point-cloud-registration.html#recipe-kabsch-on-known-pairs">Recipe: Kabsch on known pairs</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: rigid transform (R, t) from point pairs you ALREADY KNOW match  (Kabsch / Procrustes)</span>
+<span class="c1"># Use when: the question gives matched rows (row i of A belongs with row i of B) and says nothing about outliers.</span>
+<span class="c1"># If some pairs may be wrong -&gt; use ransac_kabsch_pairs.py instead.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>   <span class="c1"># print 0.0001 instead of 1.000e-04</span>
+
+<span class="c1"># ============ INPUT: replace with the exam's data ====================================</span>
+<span class="c1"># A = source points, B = destination points, one point per ROW, same row = same physical point.</span>
+<span class="c1"># Shape (N, 3). For 2D problems use shape (N, 2): the code works unchanged.</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">A</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>                                   <span class="c1"># demo data</span>
+<span class="n">true_R</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">qr</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>
+<span class="n">true_R</span> <span class="o">*=</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">true_R</span><span class="p">))</span>                          <span class="c1"># make it a proper rotation</span>
+<span class="n">B</span> <span class="o">=</span> <span class="n">A</span> <span class="o">@</span> <span class="n">true_R</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>                     <span class="c1"># B = R A + t  (row form: A @ R.T + t)</span>
+<span class="c1"># A = np.loadtxt("pairs.csv", delimiter=",")[:, :3]               # e.g. CSV columns x y z x' y' z'</span>
+<span class="c1"># B = np.loadtxt("pairs.csv", delimiter=",")[:, 3:6]</span>
+<span class="c1"># =====================================================================================</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">kabsch</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return R, t minimising sum ||R a_i + t - b_i||^2.  A, B: (N, d) arrays of matched rows."""</span>
+    <span class="n">cA</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>                     <span class="c1"># centroid of the source points, shape (d,)</span>
+    <span class="n">cB</span> <span class="o">=</span> <span class="n">B</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>                     <span class="c1"># centroid of the destination points</span>
+    <span class="n">H</span> <span class="o">=</span> <span class="p">(</span><span class="n">A</span> <span class="o">-</span> <span class="n">cA</span><span class="p">)</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">B</span> <span class="o">-</span> <span class="n">cB</span><span class="p">)</span>               <span class="c1"># d x d cross-covariance  H = sum a'_i b'_i^T</span>
+    <span class="n">U</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">Vt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">H</span><span class="p">)</span>             <span class="c1"># H = U diag(S) Vt</span>
+    <span class="n">D</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">D</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">Vt</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">U</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>   <span class="c1"># -1 if the best fit would be a mirror image</span>
+    <span class="n">R</span> <span class="o">=</span> <span class="n">Vt</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">D</span> <span class="o">@</span> <span class="n">U</span><span class="o">.</span><span class="n">T</span>                      <span class="c1"># proper rotation, det(R) = +1</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">cB</span> <span class="o">-</span> <span class="n">R</span> <span class="o">@</span> <span class="n">cA</span>                         <span class="c1"># translation that moves centroid A onto centroid B</span>
+    <span class="k">return</span> <span class="n">R</span><span class="p">,</span> <span class="n">t</span>
+
+
+<span class="n">R</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">kabsch</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span>
+<span class="n">residuals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">A</span> <span class="o">@</span> <span class="n">R</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">t</span> <span class="o">-</span> <span class="n">B</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># distance between moved source point and its partner</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"R =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"t ="</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"det(R) ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">R</span><span class="p">)),</span> <span class="mi">6</span><span class="p">),</span> <span class="s2">"(must be +1)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"RMSE over all pairs ="</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">residuals</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"rotation angle (deg) ="</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">R</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)))))</span>
+<span class="c1"># HOW TO READ: B ≈ A @ R.T + t  (row form)  ⇔  b = R a + t  (column form).</span>
+<span class="c1"># Want the opposite direction (destination -&gt; source)? R_inv = R.T, t_inv = -R.T @ t.</span>
+</code></pre></div>
+</div>
+<h2 id="r-ransac-kabsch-pairs">robust rigid transform from proposed point pairs, SOME OF WHICH ARE WRONG (RANSAC + Kabsch)</h2>
+<p class="recipe-from">Theory: <a href="06-point-cloud-registration.html#recipe-ransac-kabsch-on-pairs-with-outliers">Recipe: RANSAC + Kabsch on pairs with outliers</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: robust rigid transform from proposed point pairs, SOME OF WHICH ARE WRONG (RANSAC + Kabsch)</span>
+<span class="c1"># Use when: "some pairs are bad", "outliers", "minimal triples", "consensus", "inlier threshold".</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>   <span class="c1"># print 0.0001 instead of 1.000e-04</span>
+
+<span class="c1"># ============ INPUT: replace with the exam's data ====================================</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">A</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>                                   <span class="c1"># source XYZ, one row per point</span>
+<span class="n">R_true</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">qr</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)));</span> <span class="n">R_true</span> <span class="o">*=</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">R_true</span><span class="p">))</span>
+<span class="n">B</span> <span class="o">=</span> <span class="n">A</span> <span class="o">@</span> <span class="n">R_true</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">])</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">B</span><span class="p">[::</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>                              <span class="c1"># every 4th pair deliberately wrong</span>
+<span class="c1"># data = np.loadtxt("pairs.csv", delimiter=",")                 # columns: x y z  x' y' z'</span>
+<span class="c1"># A, B = data[:, :3], data[:, 3:6]</span>
+<span class="n">THRESH</span> <span class="o">=</span> <span class="mf">0.05</span>           <span class="c1"># a pair is an inlier if ||R a + t - b|| &lt; THRESH  (same units as the data)</span>
+<span class="n">EXHAUSTIVE</span> <span class="o">=</span> <span class="kc">True</span>       <span class="c1"># True: try every triple (deterministic, fine for N &lt;= ~60). False: random samples.</span>
+<span class="n">N_RANDOM</span> <span class="o">=</span> <span class="mi">2000</span>         <span class="c1"># number of random triples if EXHAUSTIVE is False</span>
+<span class="c1"># =====================================================================================</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">kabsch</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">):</span>
+    <span class="n">cA</span><span class="p">,</span> <span class="n">cB</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">B</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">U</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">Vt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">((</span><span class="n">A</span> <span class="o">-</span> <span class="n">cA</span><span class="p">)</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">B</span> <span class="o">-</span> <span class="n">cB</span><span class="p">))</span>
+    <span class="n">D</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span> <span class="n">D</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">Vt</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">U</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>
+    <span class="n">R</span> <span class="o">=</span> <span class="n">Vt</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">D</span> <span class="o">@</span> <span class="n">U</span><span class="o">.</span><span class="n">T</span>
+    <span class="k">return</span> <span class="n">R</span><span class="p">,</span> <span class="n">cB</span> <span class="o">-</span> <span class="n">R</span> <span class="o">@</span> <span class="n">cA</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">residuals</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">A</span> <span class="o">@</span> <span class="n">R</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">t</span> <span class="o">-</span> <span class="n">B</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>      <span class="c1"># one distance per pair</span>
+
+
+<span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+<span class="n">triples</span> <span class="o">=</span> <span class="n">itertools</span><span class="o">.</span><span class="n">combinations</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span> <span class="k">if</span> <span class="n">EXHAUSTIVE</span> <span class="k">else</span> <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N_RANDOM</span><span class="p">))</span>
+<span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>                                             <span class="c1"># (inlier count, -sum sq error, mask)</span>
+<span class="k">for</span> <span class="n">tri</span> <span class="ow">in</span> <span class="n">triples</span><span class="p">:</span>
+    <span class="n">tri</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">tri</span><span class="p">)</span>
+    <span class="c1"># skip (nearly) collinear triples: they do not fix a 3D rotation</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">tri</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">-</span> <span class="n">A</span><span class="p">[</span><span class="n">tri</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span> <span class="n">A</span><span class="p">[</span><span class="n">tri</span><span class="p">[</span><span class="mi">2</span><span class="p">]]</span> <span class="o">-</span> <span class="n">A</span><span class="p">[</span><span class="n">tri</span><span class="p">[</span><span class="mi">0</span><span class="p">]]))</span> <span class="o">&lt;</span> <span class="mf">1e-9</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="n">R</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">kabsch</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">tri</span><span class="p">],</span> <span class="n">B</span><span class="p">[</span><span class="n">tri</span><span class="p">])</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">residuals</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+    <span class="n">mask</span> <span class="o">=</span> <span class="n">r</span> <span class="o">&lt;</span> <span class="n">THRESH</span>
+    <span class="n">score</span> <span class="o">=</span> <span class="p">(</span><span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>         <span class="c1"># more inliers first, then lower squared error</span>
+    <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">score</span> <span class="o">&gt;</span> <span class="n">best</span><span class="p">[:</span><span class="mi">2</span><span class="p">]:</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">score</span><span class="p">,</span> <span class="n">mask</span><span class="p">)</span>
+
+<span class="n">mask</span> <span class="o">=</span> <span class="n">best</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">R</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">kabsch</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">mask</span><span class="p">],</span> <span class="n">B</span><span class="p">[</span><span class="n">mask</span><span class="p">])</span>                         <span class="c1"># REFIT on all inliers of the best sample</span>
+<span class="n">final_mask</span> <span class="o">=</span> <span class="n">residuals</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">THRESH</span>                   <span class="c1"># recount inliers against the refit</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"inliers of best sample:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="s2">" inliers after refit:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">final_mask</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"t ="</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"R =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"outlier rows (0-based):"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="o">~</span><span class="n">final_mask</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="c1"># HOW TO READ: b ≈ R a + t for the inlier pairs. The question's answer is usually "inlier count; t".</span>
+</code></pre></div>
+</div>
+<h2 id="r-open3d-global-icp">full Open3D registration exactly like the Week 5 exercise:</h2>
+<p class="recipe-from">Theory: <a href="06-point-cloud-registration.html#open3d-the-full-week-5-pipeline">Open3D: the full Week 5 pipeline</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: full Open3D registration exactly like the Week 5 exercise:</span>
+<span class="c1">#   voxel downsample -&gt; normals -&gt; FPFH -&gt; RANSAC global alignment -&gt; ICP refinement -&gt; fitness / RMSE</span>
+<span class="c1"># Use when: you get two point-cloud FILES (.ply / .pcd) and NO pairs. Do NOT use it when the question gives</span>
+<span class="c1"># you matched pairs in a CSV (that is ransac_kabsch_pairs.py).</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>   <span class="c1"># print 0.0001 instead of 1.000e-04</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">open3d</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">o3d</span>
+
+<span class="n">reg</span> <span class="o">=</span> <span class="n">o3d</span><span class="o">.</span><span class="n">pipelines</span><span class="o">.</span><span class="n">registration</span>
+
+<span class="c1"># ============ INPUT: replace with the exam's data ====================================</span>
+<span class="c1"># source = o3d.io.read_point_cloud("r1.pcd")</span>
+<span class="c1"># target = o3d.io.read_point_cloud("r2.pcd")</span>
+<span class="n">pts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">(</span><span class="mi">3000</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">]</span>
+<span class="n">pts</span> <span class="o">=</span> <span class="n">pts</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">pts</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">pts</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">0.2</span><span class="p">]</span>                     <span class="c1"># demo shape with some structure</span>
+<span class="n">target</span> <span class="o">=</span> <span class="n">o3d</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">PointCloud</span><span class="p">(</span><span class="n">o3d</span><span class="o">.</span><span class="n">utility</span><span class="o">.</span><span class="n">Vector3dVector</span><span class="p">(</span><span class="n">pts</span><span class="p">))</span>
+<span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">T_demo</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">c</span><span class="p">,</span> <span class="o">-</span><span class="n">s</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">],</span> <span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
+<span class="n">source</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">T_demo</span><span class="p">))</span>     <span class="c1"># copy first: transform() changes in place</span>
+<span class="n">VOXEL</span> <span class="o">=</span> <span class="mf">0.05</span>            <span class="c1"># voxel side length, in the cloud's units (metres in the course data)</span>
+<span class="c1"># =====================================================================================</span>
+
+<span class="n">o3d</span><span class="o">.</span><span class="n">utility</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>          <span class="c1"># RANSAC is random; seeding makes reruns identical</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">preprocess</span><span class="p">(</span><span class="n">pcd</span><span class="p">,</span> <span class="n">voxel</span><span class="p">):</span>
+    <span class="n">down</span> <span class="o">=</span> <span class="n">pcd</span><span class="o">.</span><span class="n">voxel_down_sample</span><span class="p">(</span><span class="n">voxel</span><span class="p">)</span>                                         <span class="c1"># one point per voxel</span>
+    <span class="n">down</span><span class="o">.</span><span class="n">estimate_normals</span><span class="p">(</span><span class="n">o3d</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">KDTreeSearchParamHybrid</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">2</span> <span class="o">*</span> <span class="n">voxel</span><span class="p">,</span> <span class="n">max_nn</span><span class="o">=</span><span class="mi">30</span><span class="p">))</span>
+    <span class="n">fpfh</span> <span class="o">=</span> <span class="n">reg</span><span class="o">.</span><span class="n">compute_fpfh_feature</span><span class="p">(</span><span class="n">down</span><span class="p">,</span> <span class="n">o3d</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">KDTreeSearchParamHybrid</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">5</span> <span class="o">*</span> <span class="n">voxel</span><span class="p">,</span> <span class="n">max_nn</span><span class="o">=</span><span class="mi">100</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">down</span><span class="p">,</span> <span class="n">fpfh</span>                                                           <span class="c1"># fpfh.data is 33 x N</span>
+
+
+<span class="n">src_down</span><span class="p">,</span> <span class="n">src_fpfh</span> <span class="o">=</span> <span class="n">preprocess</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">VOXEL</span><span class="p">)</span>
+<span class="n">tgt_down</span><span class="p">,</span> <span class="n">tgt_fpfh</span> <span class="o">=</span> <span class="n">preprocess</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">VOXEL</span><span class="p">)</span>
+<span class="n">thr</span> <span class="o">=</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">VOXEL</span>                                                               <span class="c1"># inlier distance for RANSAC</span>
+
+<span class="n">glob</span> <span class="o">=</span> <span class="n">reg</span><span class="o">.</span><span class="n">registration_ransac_based_on_feature_matching</span><span class="p">(</span>
+    <span class="n">src_down</span><span class="p">,</span> <span class="n">tgt_down</span><span class="p">,</span> <span class="n">src_fpfh</span><span class="p">,</span> <span class="n">tgt_fpfh</span><span class="p">,</span>
+    <span class="kc">True</span><span class="p">,</span>                                    <span class="c1"># mutual_filter: keep a match only if it is best in BOTH directions</span>
+    <span class="n">thr</span><span class="p">,</span>                                     <span class="c1"># max_correspondence_distance</span>
+    <span class="n">reg</span><span class="o">.</span><span class="n">TransformationEstimationPointToPoint</span><span class="p">(</span><span class="kc">False</span><span class="p">),</span>   <span class="c1"># Kabsch; False = no scaling</span>
+    <span class="mi">3</span><span class="p">,</span>                                       <span class="c1"># ransac_n: pairs per random sample</span>
+    <span class="p">[</span><span class="n">reg</span><span class="o">.</span><span class="n">CorrespondenceCheckerBasedOnEdgeLength</span><span class="p">(</span><span class="mf">0.9</span><span class="p">),</span> <span class="n">reg</span><span class="o">.</span><span class="n">CorrespondenceCheckerBasedOnDistance</span><span class="p">(</span><span class="n">thr</span><span class="p">)],</span>
+    <span class="n">reg</span><span class="o">.</span><span class="n">RANSACConvergenceCriteria</span><span class="p">(</span><span class="mi">100000</span><span class="p">,</span> <span class="mf">0.999</span><span class="p">))</span>       <span class="c1"># max iterations, confidence</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"GLOBAL (RANSAC):"</span><span class="p">,</span> <span class="n">glob</span><span class="p">)</span>          <span class="c1"># prints fitness, inlier_rmse, correspondence_set size</span>
+
+<span class="n">icp</span> <span class="o">=</span> <span class="n">reg</span><span class="o">.</span><span class="n">registration_icp</span><span class="p">(</span>
+    <span class="n">src_down</span><span class="p">,</span> <span class="n">tgt_down</span><span class="p">,</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">VOXEL</span><span class="p">,</span>         <span class="c1"># tighter threshold for the precise step</span>
+    <span class="n">glob</span><span class="o">.</span><span class="n">transformation</span><span class="p">,</span>                     <span class="c1"># START FROM THE RANSAC RESULT, not identity</span>
+    <span class="n">reg</span><span class="o">.</span><span class="n">TransformationEstimationPointToPlane</span><span class="p">())</span>   <span class="c1"># needs target normals (estimated above)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"LOCAL (ICP):"</span><span class="p">,</span> <span class="n">icp</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"transformation (source -&gt; target):</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">icp</span><span class="o">.</span><span class="n">transformation</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"fitness ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">icp</span><span class="o">.</span><span class="n">fitness</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">" inlier_rmse ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">icp</span><span class="o">.</span><span class="n">inlier_rmse</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+      <span class="s2">" #correspondences ="</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">icp</span><span class="o">.</span><span class="n">correspondence_set</span><span class="p">))</span>
+
+<span class="c1"># Score ANY given 4x4 transform at a given threshold (e.g. to compare answer options):</span>
+<span class="n">ev</span> <span class="o">=</span> <span class="n">reg</span><span class="o">.</span><span class="n">evaluate_registration</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="n">icp</span><span class="o">.</span><span class="n">transformation</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"evaluate_registration on full clouds: fitness"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">ev</span><span class="o">.</span><span class="n">fitness</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">"rmse"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">ev</span><span class="o">.</span><span class="n">inlier_rmse</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="c1"># HOW TO READ: fitness = |correspondence_set| / #source points. inlier_rmse = RMS distance of those pairs only.</span>
+</code></pre></div>
+</div>
+<h2 id="r-icp-numpy">ICP (Iterative Closest Point) with only NumPy + scikit-learn  — no Open3D needed</h2>
+<p class="recipe-from">Theory: <a href="06-point-cloud-registration.html#recipe-icp-with-numpy-only">Recipe: ICP with NumPy only</a></p>
+<div class="recipe-file">
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="c1"># RECIPE: ICP (Iterative Closest Point) with only NumPy + scikit-learn  — no Open3D needed</span>
+<span class="c1"># Use when: two point clouds of the same thing, roughly aligned already, NO known pairs. You want the</span>
+<span class="c1"># transform that moves the source onto the target, plus fitness / inlier RMSE.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>   <span class="c1"># print 0.0001 instead of 1.000e-04</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">NearestNeighbors</span>
+
+<span class="c1"># ============ INPUT: replace with the exam's data ====================================</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">target</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="o">*</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]</span>               <span class="c1"># (M, 3) target cloud</span>
+<span class="n">ang</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">R_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">ang</span><span class="p">),</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">ang</span><span class="p">),</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">ang</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">ang</span><span class="p">),</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
+<span class="n">source</span> <span class="o">=</span> <span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">@</span> <span class="n">R_true</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">,</span> <span class="n">target</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>   <span class="c1"># (N, 3) source cloud</span>
+<span class="n">T_init</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>              <span class="c1"># initial guess (4x4). Use the global/RANSAC result here if you have one.</span>
+<span class="n">MAX_DIST</span> <span class="o">=</span> <span class="mf">0.2</span>                  <span class="c1"># pairs further apart than this are ignored (the "correspondence threshold")</span>
+<span class="n">MAX_ITER</span> <span class="o">=</span> <span class="mi">50</span>
+<span class="c1"># =====================================================================================</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">kabsch</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">):</span>
+    <span class="n">cA</span><span class="p">,</span> <span class="n">cB</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">B</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">U</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">Vt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">((</span><span class="n">A</span> <span class="o">-</span> <span class="n">cA</span><span class="p">)</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">B</span> <span class="o">-</span> <span class="n">cB</span><span class="p">))</span>
+    <span class="n">D</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span> <span class="n">D</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="n">Vt</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">U</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>
+    <span class="n">R</span> <span class="o">=</span> <span class="n">Vt</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">D</span> <span class="o">@</span> <span class="n">U</span><span class="o">.</span><span class="n">T</span>
+    <span class="k">return</span> <span class="n">R</span><span class="p">,</span> <span class="n">cB</span> <span class="o">-</span> <span class="n">R</span> <span class="o">@</span> <span class="n">cA</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">to_T</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">R</span><span class="p">;</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span>
+    <span class="k">return</span> <span class="n">T</span>
+
+
+<span class="n">tree</span> <span class="o">=</span> <span class="n">NearestNeighbors</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>        <span class="c1"># k-d tree style index for fast closest-point search</span>
+<span class="n">T</span> <span class="o">=</span> <span class="n">T_init</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">prev_rmse</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+<span class="k">for</span> <span class="n">it</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">MAX_ITER</span><span class="p">):</span>
+    <span class="n">moved</span> <span class="o">=</span> <span class="n">source</span> <span class="o">@</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>               <span class="c1"># 1. apply the current estimate to the source</span>
+    <span class="n">dist</span><span class="p">,</span> <span class="n">idx</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">kneighbors</span><span class="p">(</span><span class="n">moved</span><span class="p">)</span>                    <span class="c1"># 2. closest target point for every source point</span>
+    <span class="n">dist</span><span class="p">,</span> <span class="n">idx</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">idx</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="n">keep</span> <span class="o">=</span> <span class="n">dist</span> <span class="o">&lt;</span> <span class="n">MAX_DIST</span>                                <span class="c1">#    reject pairs that are too far apart</span>
+    <span class="n">R</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">kabsch</span><span class="p">(</span><span class="n">moved</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">target</span><span class="p">[</span><span class="n">idx</span><span class="p">[</span><span class="n">keep</span><span class="p">]])</span>         <span class="c1"># 3. best rigid fit for THESE pairs</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="n">to_T</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="o">@</span> <span class="n">T</span>                                    <span class="c1"># 4. left-compose the small update onto the total</span>
+    <span class="n">rmse</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dist</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">prev_rmse</span> <span class="o">-</span> <span class="n">rmse</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-7</span><span class="p">:</span>                      <span class="c1"># 5. stop when the error stops changing</span>
+        <span class="k">break</span>
+    <span class="n">prev_rmse</span> <span class="o">=</span> <span class="n">rmse</span>
+
+<span class="n">moved</span> <span class="o">=</span> <span class="n">source</span> <span class="o">@</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">T</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">dist</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">kneighbors</span><span class="p">(</span><span class="n">moved</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<span class="n">inl</span> <span class="o">=</span> <span class="n">dist</span> <span class="o">&lt;</span> <span class="n">MAX_DIST</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"iterations:"</span><span class="p">,</span> <span class="n">it</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"T (source -&gt; target) =</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"fitness     ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">inl</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span> <span class="mi">4</span><span class="p">),</span> <span class="s2">"  (fraction of source points with a target within MAX_DIST)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"inlier RMSE ="</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dist</span><span class="p">[</span><span class="n">inl</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))),</span> <span class="mi">5</span><span class="p">),</span> <span class="s2">"  (RMS distance over those points only)"</span><span class="p">)</span>
+<span class="c1"># HOW TO READ: target ≈ source @ T[:3,:3].T + T[:3,3]. High fitness AND low RMSE = good. Low RMSE alone means nothing.</span>
+</code></pre></div>
+</div>
+
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#which-recipe-for-which-question">Which recipe for which question?</a></li><li class="toc-l2"><a href="#all-recipes-on-this-page">All recipes on this page</a></li><li class="toc-l2"><a href="#r-transforms-4x4">everything you can do with a 4x4 rigid transform (build, apply, invert, compose, read off angles)</a></li><li class="toc-l2"><a href="#r-kabsch-known-pairs">rigid transform (R, t) from point pairs you ALREADY KNOW match  (Kabsch / Procrustes)</a></li><li class="toc-l2"><a href="#r-ransac-kabsch-pairs">robust rigid transform from proposed point pairs, SOME OF WHICH ARE WRONG (RANSAC + Kabsch)</a></li><li class="toc-l2"><a href="#r-open3d-global-icp">full Open3D registration exactly like the Week 5 exercise:</a></li><li class="toc-l2"><a href="#r-icp-numpy">ICP (Iterative Closest Point) with only NumPy + scikit-learn  — no Open3D needed</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type anything: fitness, kabsch det, kalman nan, solvePnPRansac…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · words are matched fuzzily and all must match</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

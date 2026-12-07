@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DTU Exam · 2021 · DTU 34759</title>
+<style>
+  :root { color-scheme: light; --paper: #f5f2e9; --ink: #202b29; --accent: #28604e; --rule: #a7afa1; --muted: #465752; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 Georgia, serif; }
+  h1, h2, p { margin: 0 0 .7em; }
+  h1 { font-size: clamp(2.4rem, 6vw, 4.7rem); letter-spacing: -.06em; line-height: 1; margin: .18em 0; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.2; margin: 0; }
+  header { background: #193830; color: #fffdf4; padding: 2rem max(1rem, calc((100% - 68rem)/2)); border-bottom: .35rem solid #c09b5f; }
+  header p { margin: 0; }
+  .meta, button, nav, .status, th { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+  .meta { letter-spacing: .04em; }
+  .layout { max-width: 70rem; margin: auto; padding: 1.5rem 1rem; display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: clamp(1rem, 4vw, 3rem); align-items: start; }
+  aside { position: sticky; top: 1rem; }
+  #progress { font-weight: bold; }
+  nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .28rem; margin: .6rem 0 1.15rem; }
+  nav a { border: 1px solid var(--rule); text-decoration: none; color: var(--ink); text-align: center; padding: .3rem 0; }
+  nav a[data-complete="true"] { background: var(--accent); color: white; border-color: var(--accent); }
+  button { background: transparent; color: var(--ink); border: 1px solid var(--rule); padding: .5rem .65rem; cursor: pointer; }
+  button:hover, nav a:hover { outline: 1px solid var(--accent); }
+  :focus-visible { outline: 3px solid #3b735e; outline-offset: 3px; }
+  .export { display: grid; gap: .45rem; }
+  .primary { color: white; background: var(--accent); border-color: var(--accent); }
+  .status { color: var(--muted); margin: .6rem 0; }
+  article { border-top: 1px solid var(--rule); background: #fffdf7; padding: clamp(1rem, 4vw, 2rem); margin-bottom: 1.25rem; scroll-margin-top: 1rem; }
+  article .meta { color: var(--accent); margin: 0 0 .3em; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; width: 100%; margin-bottom: 1rem; }
+  .option { display: flex; gap: .65rem; align-items: baseline; padding: .45rem .6rem; border: 1px solid #dbded4; margin: .33rem 0; cursor: pointer; }
+  .option:has(input:checked) { background: #e7f0e9; border-color: var(--accent); }
+  input { accent-color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; margin-bottom: .8rem; }
+  th, td { padding: .45rem .4rem; border-bottom: 1px solid #dbded4; text-align: left; }
+  .grid th:not(:first-child), .grid td:not(:first-child) { text-align: center; }
+  .grid label { display: flex; justify-content: center; align-items: center; min-height: 2rem; cursor: pointer; }
+  .grid label:has(input:checked) { background: #e7f0e9; }
+  pre { margin: 0 0 1rem; overflow-x: auto; padding: .75rem; background: #e8eee6; font-size: .88rem; }
+  .code button { margin-bottom: .3rem; }
+  .copy-status { color: var(--muted); font-size: .85rem; }
+  .clear { margin: .6rem 0 1rem; }
+  .comment { display: block; font-weight: bold; }
+  textarea { display: block; width: 100%; min-height: 4.5rem; resize: vertical; font: inherit; margin-top: .3rem; padding: .55rem; background: #fffdf7; color: var(--ink); border: 1px solid var(--rule); }
+  @media (max-width: 675px) {
+    .layout { grid-template-columns: 1fr; gap: .8rem; }
+    aside { position: static; }
+    nav { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .export { grid-template-columns: 1fr 1fr; }
+    .grid th, .grid td { padding-inline: .24rem; }
+  }
+  .source-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .figures { display:flex; flex-wrap:wrap; gap:.75rem; }
+  figure { margin:.5rem 0 1rem; max-width:100%; }
+  figure img { max-width:100%; height:auto; }
+  .figures img { max-height:18rem; }
+  @media (max-height: 760px) and (min-width: 676px) { aside { max-height:calc(100vh - 2rem); overflow:auto; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="meta">DTU 34759 · Perception for Autonomous Systems</div>
+  <h1>DTU Exam · 2021</h1>
+  <p>Archived paper · Original question weights</p>
+</header>
+<div class="layout">
+  <aside aria-label="Exam navigation">
+    <div class="meta" id="progress"></div>
+    <nav aria-label="Jump to question"><a href="#q2">2</a><a href="#q3">3</a><a href="#q4">4</a><a href="#q5">5</a><a href="#q6">6</a><a href="#q7.1">7.1</a><a href="#q7.2">7.2</a><a href="#q8.1">8.1</a><a href="#q8.2">8.2</a><a href="#q9.1">9.1</a><a href="#q9.2">9.2</a><a href="#q10">10</a><a href="#q11">11</a><a href="#q12">12</a><a href="#q13.1">13.1</a><a href="#q13.2">13.2</a><a href="#q14">14</a><a href="#q15">15</a><a href="#q16.1">16.1</a><a href="#q16.2">16.2</a><a href="#q17.1">17.1</a><a href="#q17.2">17.2</a><a href="#q18">18</a><a href="#q19.1">19.1</a><a href="#q19.2">19.2</a><a href="#q20.1">20.1</a><a href="#q20.2">20.2</a><a href="#q21">21</a><a href="#q22">22</a><a href="#q23.1">23.1</a><a href="#q23.2">23.2</a><a href="#q23.3">23.3</a><a href="#q24">24</a><a href="#q25">25</a><a href="#q26.1">26.1</a><a href="#q26.2">26.2</a><a href="#q27">27</a><a href="#q28">28</a><a href="#q29.1">29.1</a><a href="#q29.2">29.2</a><a href="#q30">30</a><a href="#q31.1">31.1</a><a href="#q31.2">31.2</a><a href="#q32">32</a><a href="#q33">33</a><a href="#q34">34</a></nav>
+    <div class="export">
+      <button class="primary" type="button" id="export-answers">Export answers (CSV)</button>
+      <button type="button" id="export-comments">Export comments (TXT)</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </aside>
+  <main><p><a href="index.html">All reference exams</a></p><p>Work offline. Choose an answer for each item. Export your answers and comments when you finish. Some numerical questions refer to separate exam datasets. Embedded figures are reproduced below their questions and may be reduced copies. The paper links to an <a href="https://www.dropbox.com/s/vuxokhc8yf5es6m/ExamFiles2021.zip?dl=1">original material archive</a>.</p>
+    <noscript><p>JavaScript is required for saving and exporting. Enable JavaScript to save and export.</p></noscript>
+    <form id="exam">
+<article id="q2"><fieldset><legend><p class="meta">Question 2</p><h2>(2.0% of the test grade):</h2></legend><p class="source-text">What is the output of a smoothing, linear spatial filter?</p><label class="option"><input type="radio" name="q2-" value="A"><span class="source-text"><strong>A)</strong> Maximum of pixels</span></label><label class="option"><input type="radio" name="q2-" value="B"><span class="source-text"><strong>B)</strong> Median of pixels</span></label><label class="option"><input type="radio" name="q2-" value="C"><span class="source-text"><strong>C)</strong> Minimum of pixels</span></label><label class="option"><input type="radio" name="q2-" value="D"><span class="source-text"><strong>D)</strong> Average of pixels</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 2<textarea rows="2"></textarea></label></article>
+<article id="q3"><fieldset><legend><p class="meta">Question 3</p><h2>(2.0% of the test grade):</h2></legend><p class="source-text">Consider the matrix below. Assume that we want to convolve an image with this
+matrix. What will be the outcome?</p><p class="source-text">0     0    0</p><p class="source-text">0     0    0</p><p class="source-text">0     1    0</p><label class="option"><input type="radio" name="q3-" value="A"><span class="source-text"><strong>A)</strong> The image will be shifted downwards by 1 pixel</span></label><label class="option"><input type="radio" name="q3-" value="B"><span class="source-text"><strong>B)</strong> The image will remain unaffected</span></label><label class="option"><input type="radio" name="q3-" value="C"><span class="source-text"><strong>C)</strong> The image will be blurred</span></label><label class="option"><input type="radio" name="q3-" value="D"><span class="source-text"><strong>D)</strong> The image will be sharpened</span></label><label class="option"><input type="radio" name="q3-" value="E"><span class="source-text"><strong>E)</strong> The image will be shifted to the right by 1 pixel</span></label><label class="option"><input type="radio" name="q3-" value="F"><span class="source-text"><strong>F)</strong> The image will be shifted upwards by 1 pixel</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 3<textarea rows="2"></textarea></label></article>
+<article id="q4"><fieldset><legend><p class="meta">Question 4</p><h2>(2.0% of the test grade):</h2></legend><p class="source-text">Which of the following filters response is based on ranking of pixel values?</p><label class="option"><input type="radio" name="q4-" value="A"><span class="source-text"><strong>A)</strong> Nonlinear smoothing filters</span></label><label class="option"><input type="radio" name="q4-" value="B"><span class="source-text"><strong>B)</strong> Linear Smoothing Filters</span></label><label class="option"><input type="radio" name="q4-" value="C"><span class="source-text"><strong>C)</strong> Sharpening Filters</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 4<textarea rows="2"></textarea></label></article>
+<article id="q5"><fieldset><legend><p class="meta">Question 5</p><h2>(2.0% of the test grade):</h2></legend><p class="source-text">Consider that we are using the following kernel to perform convolution and
+correlation on an image. Do you expect the results of the two operations to be
+different or identical and why?</p><p class="source-text">0.2 0 0.2
+0 0.2 0
+0.2 0 0.2</p><label class="option"><input type="radio" name="q5-" value="A"><span class="source-text"><strong>A)</strong> The result will be different because none of the kernel elements is larger
+than 0.5</span></label><label class="option"><input type="radio" name="q5-" value="B"><span class="source-text"><strong>B)</strong> The results will be identical because the kernel is symmetric</span></label><label class="option"><input type="radio" name="q5-" value="C"><span class="source-text"><strong>C)</strong> The results will be identical because all the elements of the kernel add up
+to 1</span></label><label class="option"><input type="radio" name="q5-" value="D"><span class="source-text"><strong>D)</strong> The results will be different because convolution and correlation are two
+different operations</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 5<textarea rows="2"></textarea></label></article>
+<article id="q6"><fieldset><legend><p class="meta">Question 6</p><h2>(2.0% of the test grade):</h2></legend><p class="source-text">Can we perform corelation using convolution?</p><label class="option"><input type="radio" name="q6-" value="A"><span class="source-text"><strong>A)</strong> Yes, by modifying the kernel</span></label><label class="option"><input type="radio" name="q6-" value="B"><span class="source-text"><strong>B)</strong> Yes, the outcome of corelation and convolution are always the same</span></label><label class="option"><input type="radio" name="q6-" value="C"><span class="source-text"><strong>C)</strong> No, correlation and convolution are fundamentally different</span></label><label class="option"><input type="radio" name="q6-" value="D"><span class="source-text"><strong>D)</strong> No, we can only perform convolution using correlation, but not the inverse</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 6<textarea rows="2"></textarea></label></article>
+<article id="q7.1"><fieldset><legend><p class="meta">Question 7.1</p><h2>(1.0% of the test grade): With regards to Harris Detector, choose the</h2></legend><p class="source-text">correct statement</p><label class="option"><input type="radio" name="q7.1-" value="A"><span class="source-text"><strong>A)</strong> Harris detector uses the difference of gaussians method</span></label><label class="option"><input type="radio" name="q7.1-" value="B"><span class="source-text"><strong>B)</strong> The Harris detector is used in computer vision to detect Corners</span></label><label class="option"><input type="radio" name="q7.1-" value="C"><span class="source-text"><strong>C)</strong> The Harris detector is used in computer vision to detect Edges</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 7.1<textarea rows="2"></textarea></label></article>
+<article id="q7.2"><fieldset><legend><p class="meta">Question 7.2</p><h2>(1.0% of the test grade): With regards to Harris Detector, assuming M</h2></legend><p class="source-text">the &quot;Harris Matrix&quot; (autocorrelation matrix or structure tensor), choose the
+correct statement</p><label class="option"><input type="radio" name="q7.2-" value="A"><span class="source-text"><strong>A)</strong> Assuming λ1 and λ2 the eigenvalues of the matrix M, points where λ1&gt;&gt;λ2
+are considered slopes</span></label><label class="option"><input type="radio" name="q7.2-" value="B"><span class="source-text"><strong>B)</strong> Assuming λ1 and λ2 the eigenvalues of the matrix M, points where λ2&gt;&gt;λ1
+are considered corners</span></label><label class="option"><input type="radio" name="q7.2-" value="C"><span class="source-text"><strong>C)</strong> Assuming λ1 and λ2 the eigenvalues of the matrix M, points where λ1~λ2
+and large are considered corners</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 7.2<textarea rows="2"></textarea></label></article>
+<article id="q8.1"><fieldset><legend><p class="meta">Question 8.1</p><h2>(1.0% of the test grade): Concerning the SIFT algorithm, choose the</h2></legend><p class="source-text">correct statement:</p><label class="option"><input type="radio" name="q8.1-" value="A"><span class="source-text"><strong>A)</strong> The detection is based on the Difference of Gaussians</span></label><label class="option"><input type="radio" name="q8.1-" value="B"><span class="source-text"><strong>B)</strong> The detection is based on the Gradient of the Image</span></label><label class="option"><input type="radio" name="q8.1-" value="C"><span class="source-text"><strong>C)</strong> The description is based on the Difference of Gaussians</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 8.1<textarea rows="2"></textarea></label></article>
+<article id="q8.2"><fieldset><legend><p class="meta">Question 8.2</p><h2>(1.0% of the test grade): Concerning the SIFT algorithm, choose the</h2></legend><p class="source-text">correct statement:</p><label class="option"><input type="radio" name="q8.2-" value="A"><span class="source-text"><strong>A)</strong> The description is based on the Gradient of the Image</span></label><label class="option"><input type="radio" name="q8.2-" value="B"><span class="source-text"><strong>B)</strong> The fingerprint of the SIFT algorithm is a vector of 64 values</span></label><label class="option"><input type="radio" name="q8.2-" value="C"><span class="source-text"><strong>C)</strong> In the original paper, the matching of the features used the k-NN algorithm</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 8.2<textarea rows="2"></textarea></label></article>
+<article id="q9.1"><fieldset><legend><p class="meta">Question 9.1</p><h2>(1.0% of the test grade):</h2></legend><p class="source-text">With regards to Hough Transform, choose the correct statement:</p><label class="option"><input type="radio" name="q9.1-" value="A"><span class="source-text"><strong>A)</strong> The Hough transform can’t be used to detect circles</span></label><label class="option"><input type="radio" name="q9.1-" value="B"><span class="source-text"><strong>B)</strong> The Hough transform can be used to detect lines</span></label><label class="option"><input type="radio" name="q9.1-" value="C"><span class="source-text"><strong>C)</strong> The Hough transform is a classification algorithm</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 9.1<textarea rows="2"></textarea></label></article>
+<article id="q9.2"><fieldset><legend><p class="meta">Question 9.2</p><h2>(1.0% of the test grade):</h2></legend><p class="source-text">With regards to Hough Transform, choose the correct statement:</p><label class="option"><input type="radio" name="q9.2-" value="A"><span class="source-text"><strong>A)</strong> The Hough transform is only used in Computer Vision</span></label><label class="option"><input type="radio" name="q9.2-" value="B"><span class="source-text"><strong>B)</strong> Hough transform can&#x27;t handle outliers</span></label><label class="option"><input type="radio" name="q9.2-" value="C"><span class="source-text"><strong>C)</strong> RANSAC should be used as an alternative to the Hough transform when
+the dimension of feature is high</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 9.2<textarea rows="2"></textarea></label></article>
+<article id="q10"><fieldset><legend><p class="meta">Question 10</p><h2>(2.0% of the test grade) - Numerical - Hough Line Detection</h2></legend><p class="source-text">Using the following image (in the files you downloaded), do the following
+Convert it to grayscale (do not change the size!).
+Apply Canny edge detection (cv2.Canny) with the parameters
+&quot;threshold1=100&quot; and &quot;threshold2=200&quot;.
+Apply HoughLines (cv2.HoughLines) with the parameters &quot;rho=1&quot;,
+&quot;theta=0.0017&quot;, &quot;threshold=200&quot;.</p><p class="source-text">How many lines are detected?</p><div class="figures"><figure><img src="./assets/2021/00-input.jpg" alt="Input figure from the exam"><figcaption><a href="./assets/2021/00-input.jpg" download>Download input figure</a></figcaption></figure></div><label class="option"><input type="radio" name="q10-" value="A"><span class="source-text"><strong>A)</strong> 16</span></label><label class="option"><input type="radio" name="q10-" value="B"><span class="source-text"><strong>B)</strong> 32</span></label><label class="option"><input type="radio" name="q10-" value="C"><span class="source-text"><strong>C)</strong> 64</span></label><label class="option"><input type="radio" name="q10-" value="D"><span class="source-text"><strong>D)</strong> 128</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 10<textarea rows="2"></textarea></label></article>
+<article id="q11"><fieldset><legend><p class="meta">Question 11</p><h2>(2.0% of the test grade) - Numerical - Harris Corner Detection</h2></legend><p class="source-text">Using the following image (in the files you downloaded), do the following:
+Convert the image to grayscale (do not change the size!).
+Apply Harris corner (cv2.cornerHarris) to the image with the parameters
+&quot;blockSize=2&quot;, &quot;ksize=3&quot;, &quot;k=0.04&quot;.</p><p class="source-text">From the result of Harris Corners, how many values are above 0.01?</p><div class="figures"><figure><img src="./assets/2021/00-input.jpg" alt="Input figure from the exam"><figcaption><a href="./assets/2021/00-input.jpg" download>Download input figure</a></figcaption></figure></div><label class="option"><input type="radio" name="q11-" value="A"><span class="source-text"><strong>A)</strong> 128</span></label><label class="option"><input type="radio" name="q11-" value="B"><span class="source-text"><strong>B)</strong> 158</span></label><label class="option"><input type="radio" name="q11-" value="C"><span class="source-text"><strong>C)</strong> 188</span></label><label class="option"><input type="radio" name="q11-" value="D"><span class="source-text"><strong>D)</strong> 208</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 11<textarea rows="2"></textarea></label></article>
+<article id="q12"><fieldset><legend><p class="meta">Question 12</p><h2>(2.0% of the test grade) - Numerical - Optical Flow</h2></legend><p class="source-text">Using the following image (in the files you downloaded), do the following:
+Load the two images and convert them to grayscale (do not change the size!).
+Use cv2.goodFeaturesToTrack to find features on the first image
+(things1.png) using the parameters &quot;maxCorners=100&quot;, &quot;qualityLevel=0.3&quot;, and
+&quot;minDistance=7&quot;.
+Apply sparse optical flow using the function ccv2.calcOpticalFlowPyrLK()</p><p class="source-text">What is the maximum amount of pixels moved for any object in the x direction
+(horizontally)?</p><div class="figures"><figure><img src="./assets/2021/02-first.jpg" alt="First figure from the exam"><figcaption><a href="./assets/2021/02-first.jpg" download>Download first figure</a></figcaption></figure><figure><img src="./assets/2021/03-second.jpg" alt="Second figure from the exam"><figcaption><a href="./assets/2021/03-second.jpg" download>Download second figure</a></figcaption></figure></div><label class="option"><input type="radio" name="q12-" value="A"><span class="source-text"><strong>A)</strong> ~15.5</span></label><label class="option"><input type="radio" name="q12-" value="B"><span class="source-text"><strong>B)</strong> ~12.5</span></label><label class="option"><input type="radio" name="q12-" value="C"><span class="source-text"><strong>C)</strong> ~20.5</span></label><label class="option"><input type="radio" name="q12-" value="D"><span class="source-text"><strong>D)</strong> ~22.5</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 12<textarea rows="2"></textarea></label></article>
+<article id="q13.1"><fieldset><legend><p class="meta">Question 13.1</p><h2>(1.0% of the test grade):</h2></legend><label class="option"><input type="radio" name="q13.1-" value="A"><span class="source-text"><strong>A)</strong> Epipolar geometry can be used to describe both unrectified and rectified
+stereo cases</span></label><label class="option"><input type="radio" name="q13.1-" value="B"><span class="source-text"><strong>B)</strong> Physically mounting two sensors on a common plane results in a stereo
+system that requires no further rectification Double check with the answer from previous exam</span></label><label class="option"><input type="radio" name="q13.1-" value="C"><span class="source-text"><strong>C)</strong> In rectified stereo, there are some epipolar lines that are not parallel.</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 13.1<textarea rows="2"></textarea></label></article>
+<article id="q13.2"><fieldset><legend><p class="meta">Question 13.2</p><h2>(1.0% of the test grade):</h2></legend><label class="option"><input type="radio" name="q13.2-" value="A"><span class="source-text"><strong>A)</strong> The disparity value of a point grows with its depth</span></label><label class="option"><input type="radio" name="q13.2-" value="B"><span class="source-text"><strong>B)</strong> We cannot obtain depth from stereo without knowing the system&#x27;s focal
+length and baseline</span></label><label class="option"><input type="radio" name="q13.2-" value="C"><span class="source-text"><strong>C)</strong> The rectified stereo case is more computationally demanding than un-
+rectified stereo</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 13.2<textarea rows="2"></textarea></label></article>
+<article id="q14"><fieldset><legend><p class="meta">Question 14</p><h2>(2.0% of the test grade):</h2></legend><p class="source-text">Which of the following statements about stereo correspondence algorithms are
+correct and which are wrong?</p><label class="option"><input type="radio" name="q14-" value="A"><span class="source-text"><strong>A)</strong> Bigger windows for calculating dis-similarity metrics such as SAD or
+SSD result always in better disparity results, at the expense of more
+calculations</span></label><label class="option"><input type="radio" name="q14-" value="B"><span class="source-text"><strong>B)</strong> Bigger windows for calculating dis-similarity metrics such as SAD or
+SSD result always in worse disparity results, but calculation is faster</span></label><label class="option"><input type="radio" name="q14-" value="C"><span class="source-text"><strong>C)</strong> Local algorithms typically produce inferior disparity maps, compared to
+global algorithms</span></label><label class="option"><input type="radio" name="q14-" value="D"><span class="source-text"><strong>D)</strong> Bigger windows are typically preferred for images with finer and more
+complicated texture</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 14<textarea rows="2"></textarea></label></article>
+<article id="q15"><fieldset><legend><p class="meta">Question 15</p><h2>(2.0% of the test grade):</h2></legend><p class="source-text">Could convolution be used to implement (dis-)similarity calculations in stereo
+matching?</p><label class="option"><input type="radio" name="q15-" value="A"><span class="source-text"><strong>A)</strong> Yes, but with proper considerations for formulating the kernel</span></label><label class="option"><input type="radio" name="q15-" value="B"><span class="source-text"><strong>B)</strong> No, it is correlation that expresses (dis-)similarity</span></label><label class="option"><input type="radio" name="q15-" value="C"><span class="source-text"><strong>C)</strong> Yes, because in (dis-)similarity calculations the considered kernel is
+symmetric</span></label><label class="option"><input type="radio" name="q15-" value="D"><span class="source-text"><strong>D)</strong> No, because in convolution the kernel needs to be smaller than the image</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 15<textarea rows="2"></textarea></label></article>
+<article id="q16.1"><fieldset><legend><p class="meta">Question 16.1</p><h2>(1.0% of the test grade): With regards to the monocular camera</h2></legend><p class="source-text">Projection and Calibration, select the correct statement</p><label class="option"><input type="radio" name="q16.1-" value="A"><span class="source-text"><strong>A)</strong> The projection matrix includes instrinsic parameters</span></label><label class="option"><input type="radio" name="q16.1-" value="B"><span class="source-text"><strong>B)</strong> The projection matrix includes extrinsic parameters</span></label><label class="option"><input type="radio" name="q16.1-" value="C"><span class="source-text"><strong>C)</strong> The Homography is used to project a point from 3D to 2D</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 16.1<textarea rows="2"></textarea></label></article>
+<article id="q16.2"><fieldset><legend><p class="meta">Question 16.2</p><h2>(1.0% of the test grade): With regards to the monocular camera</h2></legend><p class="source-text">Projection and Calibration, select the correct statement</p><label class="option"><input type="radio" name="q16.2-" value="A"><span class="source-text"><strong>A)</strong> When using a flat calibration pattern we can employ the homography to
+perform calibration</span></label><label class="option"><input type="radio" name="q16.2-" value="B"><span class="source-text"><strong>B)</strong> Lens distortion is modeled as a linear function</span></label><label class="option"><input type="radio" name="q16.2-" value="C"><span class="source-text"><strong>C)</strong> The barrel distortion cannot be corrected</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 16.2<textarea rows="2"></textarea></label></article>
+<article id="q17.1"><fieldset><legend><p class="meta">Question 17.1</p><h2>(1.0% of the test grade): With regards to the stereo camera Projection</h2></legend><p class="source-text">and Calibration, select the correct statement</p><label class="option"><input type="radio" name="q17.1-" value="A"><span class="source-text"><strong>A)</strong> The Fundamental Matrix describes only extrinsic parameters</span></label><label class="option"><input type="radio" name="q17.1-" value="B"><span class="source-text"><strong>B)</strong> The Essential matrix contains only extrinsic parameters</span></label><label class="option"><input type="radio" name="q17.1-" value="C"><span class="source-text"><strong>C)</strong> The camera matrix cannot be calculated from the Fundamental Matrix</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 17.1<textarea rows="2"></textarea></label></article>
+<article id="q17.2"><fieldset><legend><p class="meta">Question 17.2</p><h2>(1.0% of the test grade): With regards to the stereo camera Projection</h2></legend><p class="source-text">and Calibration, select the correct statement</p><label class="option"><input type="radio" name="q17.2-" value="A"><span class="source-text"><strong>A)</strong> The Fundamental matrix projects image points from one image of the
+stereo pair to the other
+What?</span></label><label class="option"><input type="radio" name="q17.2-" value="B"><span class="source-text"><strong>B)</strong> The epipoles of a stereo pair cannot be on the baseline</span></label><label class="option"><input type="radio" name="q17.2-" value="C"><span class="source-text"><strong>C)</strong> The epipoles of a stereo system are always found between the two
+cameras</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 17.2<textarea rows="2"></textarea></label></article>
+<article id="q18"><fieldset><legend><p class="meta">Question 18</p><h2>(6.0% of the test grade): - Numerical - Stereo Calibration</h2></legend><p class="source-text">One property of stereo rectified images is that epipolar lines are parallel, and that
+the points on an epipolar line in one image plane can be found on the
+corresponding epipolar line in the other image plane. Therefore, it is necessary to
+know the equation for the epipolar in order to optimize the performance of any later
+template matching.</p><p class="source-text">Determine the approximate coefficients of the epipolar lines in the
+imageset left.png and right.png by taking the average of all the epipolar lines.
+You should use 2000 of the best matching sift keypoints to compute the epipolar
+lines.</p><p class="source-text">Note: opencv computes the epipolar lines in the form ax+by+c=0.</p><p class="source-text">Please select the average epipolar lines that are closer to the ones you calculated</p><div class="figures"><figure><img src="./assets/2021/04-left.jpg" alt="Left figure from the exam"><figcaption><a href="./assets/2021/04-left.jpg" download>Download left figure</a></figcaption></figure><figure><img src="./assets/2021/05-right.jpg" alt="Right figure from the exam"><figcaption><a href="./assets/2021/05-right.jpg" download>Download right figure</a></figcaption></figure></div><label class="option"><input type="radio" name="q18-" value="A"><span class="source-text"><strong>A)</strong> [-1.69e-02 7.97e-01 -0.26e+02]
+[ 17.02e-02 -7.97e-01 0.25e+02]</span></label><label class="option"><input type="radio" name="q18-" value="B"><span class="source-text"><strong>B)</strong> [-6.69e-02 9.97e-01 -1.26e+02]
+[ 7.02e-02 -9.97e-01 1.25e+02]</span></label><label class="option"><input type="radio" name="q18-" value="C"><span class="source-text"><strong>C)</strong> [-11.69e-02 17.97e-01 -1.06e+02]
+[ 11.02e-02 -17.97e-01 1.05e+02]</span></label><label class="option"><input type="radio" name="q18-" value="D"><span class="source-text"><strong>D)</strong> [-2.69e-02 3.97e-01 -0.06e+02]
+[ 1.02e-02 -3.97e-01 0.05e+02]</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 18<textarea rows="2"></textarea></label></article>
+<article id="q19.1"><fieldset><legend><p class="meta">Question 19.1</p><h2>(1.5% of the test grade):</h2></legend><p class="source-text">The number of RANSAC iterations is k = log(1 − p) / log(1 − w²), where p is the success probability and w is the inlier fraction.</p><p class="source-text">Assume that we want a probability of success at least 98% and we know that 75%
+of the points are inliers. How many iterations does RANSAC need to achieve this?</p><label class="option"><input type="radio" name="q19.1-" value="A"><span class="source-text"><strong>A)</strong> The number of needed iterations is: k = 3</span></label><label class="option"><input type="radio" name="q19.1-" value="B"><span class="source-text"><strong>B)</strong> The number of needed iterations is: k = 5</span></label><label class="option"><input type="radio" name="q19.1-" value="C"><span class="source-text"><strong>C)</strong> The number of needed iterations is: k = 14</span></label><label class="option"><input type="radio" name="q19.1-" value="D"><span class="source-text"><strong>D)</strong> The number of needed iterations is: k = 64</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 19.1<textarea rows="2"></textarea></label></article>
+<article id="q19.2"><fieldset><legend><p class="meta">Question 19.2</p><h2>(1.5% of the test grade):</h2></legend><p class="source-text">The number of RANSAC iterations is k = log(1 − p) / log(1 − w²), where p is the success probability and w is the inlier fraction.</p><p class="source-text">How would the number of needed iterations change if the size of our dataset
+(number of points) doubled, but all other aspects of our scenario remained the
+same?</p><label class="option"><input type="radio" name="q19.2-" value="A"><span class="source-text"><strong>A)</strong> With a dataset twice as big, the number of required iterations would be
+half</span></label><label class="option"><input type="radio" name="q19.2-" value="B"><span class="source-text"><strong>B)</strong> With a dataset twice as big, the number of required iterations would be
+the same</span></label><label class="option"><input type="radio" name="q19.2-" value="C"><span class="source-text"><strong>C)</strong> With a dataset twice as big, the number of required iterations would be
+double</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 19.2<textarea rows="2"></textarea></label></article>
+<article id="q20.1"><fieldset><legend><p class="meta">Question 20.1</p><h2>(1.5% of the test grade):</h2></legend><label class="option"><input type="radio" name="q20.1-" value="A"><span class="source-text"><strong>A)</strong> ICP is guaranteed to converge (within a reasonable accuracy) no matter
+what the initial relative pose of the two point clouds is.</span></label><label class="option"><input type="radio" name="q20.1-" value="B"><span class="source-text"><strong>B)</strong> ICP is one of the underlying algorithms for implementing the Kabsch
+algorithm</span></label><label class="option"><input type="radio" name="q20.1-" value="C"><span class="source-text"><strong>C)</strong> ICP is not particularly robust to outliers</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 20.1<textarea rows="2"></textarea></label></article>
+<article id="q20.2"><fieldset><legend><p class="meta">Question 20.2</p><h2>(1.5% of the test grade):</h2></legend><label class="option"><input type="radio" name="q20.2-" value="A"><span class="source-text"><strong>A)</strong> ICP could employ either Spin Images or FPFH for finding the interediate
+transformations until convergence</span></label><label class="option"><input type="radio" name="q20.2-" value="B"><span class="source-text"><strong>B)</strong> When using ICP, one may only use the Kabsch algorithm and not the
+Procrustes analysis</span></label><label class="option"><input type="radio" name="q20.2-" value="C"><span class="source-text"><strong>C)</strong> ICP is a deterministic algorithm</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 20.2<textarea rows="2"></textarea></label></article>
+<article id="q21"><fieldset><legend><p class="meta">Question 21</p><h2>(1.0% of the test grade):</h2></legend><p class="source-text">In Point Cloud Registration, local alignment usually takes place first, and global
+alignment second.
+Is the statement correct or wrong?</p><label class="option"><input type="radio" name="q21-" value="A"><span class="source-text"><strong>A)</strong> Correct</span></label><label class="option"><input type="radio" name="q21-" value="B"><span class="source-text"><strong>B)</strong> Wrong</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 21<textarea rows="2"></textarea></label></article>
+<article id="q22"><fieldset><legend><p class="meta">Question 22</p><h2>(1.0% of the test grade):</h2></legend><p class="source-text">The Kabsch algorithm is typically used both for Local and Global alignment.</p><label class="option"><input type="radio" name="q22-" value="A"><span class="source-text"><strong>A)</strong> Yes, the Kabsch algorithm is used in both cases</span></label><label class="option"><input type="radio" name="q22-" value="B"><span class="source-text"><strong>B)</strong> No, the Kabsch algorithm is only used for Local alignement</span></label><label class="option"><input type="radio" name="q22-" value="C"><span class="source-text"><strong>C)</strong> No, the Kabsch algorithm is only used for Global alignment</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 22<textarea rows="2"></textarea></label></article>
+<article id="q23.1"><fieldset><legend><p class="meta">Question 23.1</p><h2>(4.0% of the test grade):</h2></legend><p class="source-text">Apply K-means and use the elbow method to find how many clusters (K) are
+optimal for this dataset.
+Follow the guidelines and use the material found in the provided archive.</p><label class="option"><input type="radio" name="q23.1-" value="A"><span class="source-text"><strong>A)</strong> The optimal K is: 3</span></label><label class="option"><input type="radio" name="q23.1-" value="B"><span class="source-text"><strong>B)</strong> The optimal K is: 4</span></label><label class="option"><input type="radio" name="q23.1-" value="C"><span class="source-text"><strong>C)</strong> The optimal K is: 5</span></label><label class="option"><input type="radio" name="q23.1-" value="D"><span class="source-text"><strong>D)</strong> The optimal K is: 6</span></label><label class="option"><input type="radio" name="q23.1-" value="E"><span class="source-text"><strong>E)</strong> The optimal K is: 7</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 23.1<textarea rows="2"></textarea></label></article>
+<article id="q23.2"><fieldset><legend><p class="meta">Question 23.2</p><h2>(3.0% of the test grade):</h2></legend><p class="source-text">Perform PCA on the provided dataset and determine the minimum number of
+components required to express 95% of the variance.
+Follow the guidelines and use the material found in the provided archive.</p><label class="option"><input type="radio" name="q23.2-" value="A"><span class="source-text"><strong>A)</strong> For 95%, the number of needed components is: 2</span></label><label class="option"><input type="radio" name="q23.2-" value="B"><span class="source-text"><strong>B)</strong> For 95%, the number of needed components is: 3</span></label><label class="option"><input type="radio" name="q23.2-" value="C"><span class="source-text"><strong>C)</strong> For 95%, the number of needed components is: 4</span></label><label class="option"><input type="radio" name="q23.2-" value="D"><span class="source-text"><strong>D)</strong> For 95%, the number of needed components is: 5</span></label><label class="option"><input type="radio" name="q23.2-" value="E"><span class="source-text"><strong>E)</strong> For 95%, the number of needed components is: 6</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 23.2<textarea rows="2"></textarea></label></article>
+<article id="q23.3"><fieldset><legend><p class="meta">Question 23.3</p><h2>(3.0% of the test grade):</h2></legend><p class="source-text">Perform K-means on the PCA transformed data and calculate
+the Distortion/Inertia (sum of squared distances of samples to the closest centroid)
+Use the value of K found in &quot;Question 23.1&quot; and apply K-means on the PCA
+transformed data that you obtained in &quot;Question 23.2&quot;.
+Follow the guidelines and use the material found in the provided archive.</p><label class="option"><input type="radio" name="q23.3-" value="A"><span class="source-text"><strong>A)</strong> Distortion has a value between: 1500 and 2000</span></label><label class="option"><input type="radio" name="q23.3-" value="B"><span class="source-text"><strong>B)</strong> Distortion has a value between: 3000 and 4000</span></label><label class="option"><input type="radio" name="q23.3-" value="C"><span class="source-text"><strong>C)</strong> Distortion has a value between: 4500 and 5000</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 23.3<textarea rows="2"></textarea></label></article>
+<article id="q24"><fieldset><legend><p class="meta">Question 24</p><h2>(6.0% of the test grade):</h2></legend><p class="source-text">Apply Linear Regression to the provided data to obtain a model of the form y=ax+b
+.
+Follow the provided guidelines for the implementation.
+What are the values of the parameters &quot;a&quot; and &quot;b&quot; in that model (APPROXIMATELY)?</p><label class="option"><input type="radio" name="q24-" value="A"><span class="source-text"><strong>A)</strong> a = 0.23, b = 25.60</span></label><label class="option"><input type="radio" name="q24-" value="B"><span class="source-text"><strong>B)</strong> a = 0.55, b = 19.86</span></label><label class="option"><input type="radio" name="q24-" value="C"><span class="source-text"><strong>C)</strong> a = 0.82, b = 19.86</span></label><label class="option"><input type="radio" name="q24-" value="D"><span class="source-text"><strong>D)</strong> a = 0.55, b = 12.37</span></label><label class="option"><input type="radio" name="q24-" value="E"><span class="source-text"><strong>E)</strong> a = 0.23, b = 12.37</span></label><label class="option"><input type="radio" name="q24-" value="F"><span class="source-text"><strong>F)</strong> a = 0.82, b = 25.60</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 24<textarea rows="2"></textarea></label></article>
+<article id="q25"><fieldset><legend><p class="meta">Question 25</p><h2>(1.0% of the test grade):</h2></legend><p class="source-text">The clustering algorithm DBSCAN needs to always have some points assigned as
+&quot;noise points&quot;.
+Is this statement correct or wrong?</p><label class="option"><input type="radio" name="q25-" value="A"><span class="source-text"><strong>A)</strong> Correct</span></label><label class="option"><input type="radio" name="q25-" value="B"><span class="source-text"><strong>B)</strong> Wrong</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 25<textarea rows="2"></textarea></label></article>
+<article id="q26.1"><fieldset><legend><p class="meta">Question 26.1</p><h2>(1% of the test grade): With regards to Histogram Filter, select the</h2></legend><p class="source-text">correct statement</p><label class="option"><input type="radio" name="q26.1-" value="A"><span class="source-text"><strong>A)</strong> Histogram Filter Concerns Discrete States</span></label><label class="option"><input type="radio" name="q26.1-" value="B"><span class="source-text"><strong>B)</strong> Histogram Filter Concerns Unimodal Uncertainty Distributions</span></label><label class="option"><input type="radio" name="q26.1-" value="C"><span class="source-text"><strong>C)</strong> In the Histogram filter, measurement involves convolution and movement
+involve the Bayes rule</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 26.1<textarea rows="2"></textarea></label></article>
+<article id="q26.2"><fieldset><legend><p class="meta">Question 26.2</p><h2>(1% of the test grade): With regards to Kalman filter, select the</h2></legend><p class="source-text">correct statement</p><label class="option"><input type="radio" name="q26.2-" value="A"><span class="source-text"><strong>A)</strong> In Kalman filter, the variance of the estimation is higher after
+measurement</span></label><label class="option"><input type="radio" name="q26.2-" value="B"><span class="source-text"><strong>B)</strong> In Kalman filter, the variance of the estimation is higher after movement</span></label><label class="option"><input type="radio" name="q26.2-" value="C"><span class="source-text"><strong>C)</strong> Kalman Filter Concerns Discrete States</span></label><label class="option"><input type="radio" name="q26.2-" value="D"><span class="source-text"><strong>D)</strong> Kalman Filter Concerns Multimodal Uncertainty Distributions</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 26.2<textarea rows="2"></textarea></label></article>
+<article id="q27"><fieldset><legend><p class="meta">Question 27</p><h2>(5.0% of the test grade) - Numerical - Kalman Filter, State</h2></legend><p class="source-text">Prediction, Covariance Prediction</p><p class="source-text">You are tracking an object with a Kalman filter. At the current time the state is:
+x3
+x&#x27;0.5
+y2
+y&#x27;0.33</p><p class="source-text">and the current covariance is:
+5100
+1200
+0051
+0012</p><p class="source-text">With x and y being the position in the x and y direction and x&#x27;, y&#x27; being the velocities
+in the x and y direction, we assume the object follows a constant velocity model
+and that there are no external forces (u=0) and no process noise.</p><p class="source-text">If we have a timestep of dt=1, What is:
+The next predicted state and the next predicted covariance?</p><label class="option"><input type="radio" name="q27-" value="A"><span class="source-text"><strong>A)</strong> x4
+x&#x27;0.5
+y2
+y&#x27;0.33
+
+5400
+4200
+0054
+0045</span></label><label class="option"><input type="radio" name="q27-" value="B"><span class="source-text"><strong>B)</strong> x3
+x&#x27;1
+y2
+y&#x27;0.33
+
+1200
+2100
+0014
+0041</span></label><label class="option"><input type="radio" name="q27-" value="C"><span class="source-text"><strong>C)</strong> x 3.5
+x&#x27;0.5
+y 2.33
+y&#x27;0.33
+
+9300
+3200
+0093
+0032</span></label><label class="option"><input type="radio" name="q27-" value="D"><span class="source-text"><strong>D)</strong> x3
+
+x&#x27;0.5
+y 2.33
+y&#x27;0.33
+
+7100
+1200
+0071
+0012</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 27<textarea rows="2"></textarea></label></article>
+<article id="q28"><fieldset><legend><p class="meta">Question 28</p><h2>(3% of the test grade) - Numerical - Kalman Tracking</h2></legend><p class="source-text">You are now tracking a different object using a Kalman filter and a constant velocity
+model. You have just predicted the state and covariance:</p><p class="source-text">x 5
+x&#x27; 0.5
+y 7
+y&#x27; 0.8</p><p class="source-text">0.2 0 0 0
+0.2 0.1 0 0
+0 0 0.2 0
+0 0 0.2 0.1</p><p class="source-text">Furthermore, we have just measured the position of the object to be:</p><p class="source-text">4.8
+7.1</p><p class="source-text">Finally, we have the observation noise R:</p><p class="source-text">0.2 0.2
+0.2 0.2</p><p class="source-text">What is the state after having updated it with the current measurement (do not run
+the predict step, only the update step)?</p><label class="option"><input type="radio" name="q28-" value="A"><span class="source-text"><strong>A)</strong> x 4.833333
+x&#x27;0.333333
+y 7.133333
+y&#x27;0.933333</span></label><label class="option"><input type="radio" name="q28-" value="B"><span class="source-text"><strong>B)</strong> x 5.133333
+x&#x27;0.633333
+y 6.933333
+y&#x27;1.133333</span></label><label class="option"><input type="radio" name="q28-" value="C"><span class="source-text"><strong>C)</strong> x 4.933333
+x&#x27;0.533333
+y 7.033333
+y&#x27;0.833333</span></label><label class="option"><input type="radio" name="q28-" value="D"><span class="source-text"><strong>D)</strong> x 4.733333
+x&#x27;0.533333
+y 6.833333
+y&#x27;0.833333</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 28<textarea rows="2"></textarea></label></article>
+<article id="q29.1"><fieldset><legend><p class="meta">Question 29.1</p><h2>(3.0% of the test grade):</h2></legend><p class="source-text">Examine the provided code. What proportion of the original dataset is used for
+training?</p><label class="option"><input type="radio" name="q29.1-" value="A"><span class="source-text"><strong>A)</strong> Proportion used for training: 30%</span></label><label class="option"><input type="radio" name="q29.1-" value="B"><span class="source-text"><strong>B)</strong> Proportion used for training: 70%</span></label><label class="option"><input type="radio" name="q29.1-" value="C"><span class="source-text"><strong>C)</strong> Proportion used for training: 75%</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 29.1<textarea rows="2"></textarea></label></article>
+<article id="q29.2"><fieldset><legend><p class="meta">Question 29.2</p><h2>(3.0% of the test grade):</h2></legend><p class="source-text">Apply a SVM as instructed in the provided code. What is the reported accuracy of
+your SVM (APPROXIMATELY)?</p><label class="option"><input type="radio" name="q29.2-" value="A"><span class="source-text"><strong>A)</strong> Accuracy: 0.83</span></label><label class="option"><input type="radio" name="q29.2-" value="B"><span class="source-text"><strong>B)</strong> Accuracy: 0.92</span></label><label class="option"><input type="radio" name="q29.2-" value="C"><span class="source-text"><strong>C)</strong> Accuracy: 0.96</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 29.2<textarea rows="2"></textarea></label></article>
+<article id="q30"><fieldset><legend><p class="meta">Question 30</p><h2>(1.0% of the test grade):</h2></legend><p class="source-text">The classification algorithm k-NN requires approximately similar time for training
+and testing (inference).
+Is this statement correct or wrong?</p><label class="option"><input type="radio" name="q30-" value="A"><span class="source-text"><strong>A)</strong> Correct</span></label><label class="option"><input type="radio" name="q30-" value="B"><span class="source-text"><strong>B)</strong> Wrong</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 30<textarea rows="2"></textarea></label></article>
+<article id="q31.1"><fieldset><legend><p class="meta">Question 31.1</p><h2>(1.0% of the test grade) - Concerning Visual Odometry, select the</h2></legend><p class="source-text">correct statement
+two triangulation,, for 3D-2D only one and for
+2D-2D zero</p><label class="option"><input type="radio" name="q31.1-" value="A"><span class="source-text"><strong>A)</strong> The 3D to 3D methods are less accurate than the 3D to 2D ones</span></label><label class="option"><input type="radio" name="q31.1-" value="B"><span class="source-text"><strong>B)</strong> The axis angle representation suffers from the &quot;gimbal lock&quot; problem</span></label><label class="option"><input type="radio" name="q31.1-" value="C"><span class="source-text"><strong>C)</strong> Visual Odometry can only be performed on a frame to frame manner</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 31.1<textarea rows="2"></textarea></label></article>
+<article id="q31.2"><fieldset><legend><p class="meta">Question 31.2</p><h2>(1.0% of the test grade) - Concerning Visual Odometry, select the</h2></legend><p class="source-text">correct statement</p><label class="option"><input type="radio" name="q31.2-" value="A"><span class="source-text"><strong>A)</strong> 2D to 2D methods are &quot;accurate up to scale&quot;</span></label><label class="option"><input type="radio" name="q31.2-" value="B"><span class="source-text"><strong>B)</strong> 3D to 3D approaches use the image coordinates of the current frame and
+the 3D position of the previous frame to estimate the motion</span></label><label class="option"><input type="radio" name="q31.2-" value="C"><span class="source-text"><strong>C)</strong> 2D to 2D methods are equivallent to calculating the fundamental matrix</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 31.2<textarea rows="2"></textarea></label></article>
+<article id="q32"><fieldset><legend><p class="meta">Question 32</p><h2>(14.0% of the test grade) - Numerical - Visual Odometry</h2></legend><p class="source-text">As an alternative to GPS, a car is driving while recording images with a stereo
+camera setup with the goal of tracking the relative position of the car.</p><p class="source-text">In the provided material (you downloaded) the two directories left and right contain
+timestamped images from the drive</p><p class="source-text">The steps to tracking the car is as follows:
+Do only once:
+1.1. Capture two frames Ik-2, Ik-1
+1.2. Extract and match features between them
+1.3. Triangulate features from Ik-2, Ik-1
+Do at each iteration:
+2.1. Capture new frame Ik
+2.2. Extract features and match with previous frame Ik-1
+2.3. Compute camera pose (PnP) from 3-D-to-2-D matches
+2.4. Triangulate all new feature matches between Ik and Ik-1
+2.5. Iterate from 2.1</p><p class="source-text">Compute the final Pose (Position: [X,Y,Z] Orientation: [axis angles x, axis angles y,
+axis angles z]) of the car.</p><p class="source-text">Note:
+baseline = 0.54
+#Camera Matrix
+K = np.array([[7.188560e+02, 0.000000e+00, 6.071928e+02], [0, 7.188560e+02,
+1.852157e+02], [0, 0, 1]])
+#projection matrix for Left and Right Image. The images are stereo rectified, i.e.
+perfectly parallel and scanline, so:
+M_left = K.dot(np.hstack((np.eye(3), np.zeros((3, 1)))))
+M_rght = K.dot(np.hstack((np.eye(3), np.array([[-baseline, 0, 0]]).T)))</p><label class="option"><input type="radio" name="q32-" value="A"><span class="source-text"><strong>A)</strong> Position = [-11.908 [0.984] [1.727]
+Rotation = [0.000] [1.296] [0.002]</span></label><label class="option"><input type="radio" name="q32-" value="B"><span class="source-text"><strong>B)</strong> Position = [-16.908] [0.684] [11.727]
+Rotation = [0.0102] [1.596] [0.072]</span></label><label class="option"><input type="radio" name="q32-" value="C"><span class="source-text"><strong>C)</strong> Position = [-6.908] [0.384] [4.727]
+Rotation = [0.040] [1.396] [0.271]</span></label><label class="option"><input type="radio" name="q32-" value="D"><span class="source-text"><strong>D)</strong> Position = [-7.908] [0.184] [7.727]
+Rotation = [0.040] [1.996] [0.471]</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 32<textarea rows="2"></textarea></label></article>
+<article id="q33"><fieldset><legend><p class="meta">Question 33</p><h2>(2.0% of the test grade): With regards to non-linear least squares</h2></legend><p class="source-text">optimization for SLAM select the correct statement</p><label class="option"><input type="radio" name="q33-" value="A"><span class="source-text"><strong>A)</strong> Gauss-Newton does not suffer from overshooting</span></label><label class="option"><input type="radio" name="q33-" value="B"><span class="source-text"><strong>B)</strong> Levenberg Marquadt suffers from slow covergence</span></label><label class="option"><input type="radio" name="q33-" value="C"><span class="source-text"><strong>C)</strong> Levenberg Marquadt is a combination of Gauss-Newton and Gradient
+Descent</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 33<textarea rows="2"></textarea></label></article>
+<article id="q34"><fieldset><legend><p class="meta">Question 34</p><h2>(2.0% of the test grade): With regards to SLAM select the correct</h2></legend><p class="source-text">statement</p><label class="option"><input type="radio" name="q34-" value="A"><span class="source-text"><strong>A)</strong> SLAM is concerned solely with the identification of the position of a
+camera</span></label><label class="option"><input type="radio" name="q34-" value="B"><span class="source-text"><strong>B)</strong> SLAM is defined as a graph where nodes are the poses/3D landmark
+positions and edges are the observations/odometry</span></label><label class="option"><input type="radio" name="q34-" value="C"><span class="source-text"><strong>C)</strong> The goal of SLAM is to satisfy only the pose nodes in the pose graph</span></label></fieldset><button type="button" class="clear">Clear answer</button><label class="comment">Comment for question 34<textarea rows="2"></textarea></label></article></form>
+  </main>
+</div>
+<script>
+  const storageKey = "dtu-perception-reference-2021-v1";
+  const questions = [...document.querySelectorAll("article")];
+  const status = document.querySelector("#status");
+  const progress = document.querySelector("#progress");
+
+  function questionRows(question) {
+    return [...new Set([...question.querySelectorAll("input")].map(input => input.name))]
+      .map(name => {
+        const input = question.querySelector('input[name="' + name + '"]:checked');
+        const [number, sub] = name.slice(1).split("-");
+        return [number, sub, input?.value ?? ""];
+      });
+  }
+
+  function updateProgress() {
+    let count = 0;
+    for (const question of questions) {
+      const rows = questionRows(question);
+      const complete = rows.every(row => row[2]);
+      const link = document.querySelector('a[href="#' + question.id + '"]');
+      link.dataset.complete = complete;
+      link.setAttribute("aria-label", "Question " + rows[0][0] + (complete ? ", answered" : ", incomplete"));
+      count += Number(complete);
+    }
+    progress.textContent = count + " / " + questions.length + " answered";
+  }
+
+  function save() {
+    const answers = questions.flatMap(questionRows);
+    const comments = questions.map(question => question.querySelector("textarea").value);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ answers, comments }));
+      status.textContent = "Saved in this browser.";
+    } catch {
+      status.textContent = "Local saving unavailable. Export before closing.";
+    }
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved) {
+      for (const [number, sub, answer] of saved.answers) {
+        const options = document.getElementsByName("q" + number + "-" + sub);
+        for (const option of options) option.checked = option.value === answer;
+      }
+      questions.forEach((question, index) => {
+        question.querySelector("textarea").value = saved.comments[index] ?? "";
+      });
+      status.textContent = "Saved work restored.";
+    } else {
+      status.textContent = "Answers and comments save as you type.";
+    }
+  } catch {
+    status.textContent = "Saved work unavailable. Export before closing.";
+  }
+  updateProgress();
+
+  document.querySelector("#exam").addEventListener("input", event => {
+    if (event.target.type === "radio") updateProgress();
+    save();
+  });
+
+  for (const question of questions) {
+    question.querySelector(".clear").addEventListener("click", () => {
+      for (const input of question.querySelectorAll("input:checked")) input.checked = false;
+      updateProgress();
+      save();
+    });
+  }
+
+  for (const button of document.querySelectorAll(".code button")) {
+    button.addEventListener("click", async () => {
+      const code = button.parentElement.querySelector("code");
+      const feedback = button.parentElement.querySelector(".copy-status");
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        feedback.textContent = "Code copied.";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        feedback.textContent = "Code selected. Press ⌘C or Ctrl+C to copy.";
+      }
+    });
+  }
+
+  function download(name, content, format) {
+    const url = URL.createObjectURL(new Blob([content], { type: format }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  document.querySelector("#export-answers").addEventListener("click", () => {
+    const rows = questions.flatMap(questionRows).map(row => row.join(","));
+    download("ANSWER-SHEET.csv", ["question,sub,answer", ...rows, ""].join("\r\n"), "text/csv;charset=utf-8");
+  });
+
+  document.querySelector("#export-comments").addEventListener("click", () => {
+    const comments = questions.flatMap(question => {
+      const comment = question.querySelector("textarea").value;
+      return comment.trim() ? ["Question " + question.id.slice(1) + "\n" + comment] : [];
+    });
+    if (!comments.length) {
+      status.textContent = "There are no comments to export.";
+      return;
+    }
+    download("QUESTION-COMMENTS.txt", ["DTU Exam · 2021 — question comments", ...comments, ""].join("\n\n"), "text/plain;charset=utf-8");
+  });
+</script>
+</body>
+</html>
