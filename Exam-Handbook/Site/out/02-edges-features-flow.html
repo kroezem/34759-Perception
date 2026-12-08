@@ -25,7 +25,7 @@
     <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html" class="active">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
 <details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
 <details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li><li><a href="what-happens-if.html">What happens if…</a></li><li><a href="exam-wording.html">Exam wording traps</a></li></ul></details>
-<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="past-papers.html">Past papers Q&amp;A</a></li><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
 <details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
   </aside>
   <main class="content" id="content">
@@ -248,6 +248,22 @@ Magnitude <span class="math-inline">g = \sqrt{g_x^2 + g_y^2}</span>, orientation
 <div class="math-block">R = \det M - k\,(\operatorname{trace} M)^2 = \lambda_1\lambda_2 - k(\lambda_1 + \lambda_2)^2, \quad k \approx 0.04\text{–}0.06</div>
 <span class="math-inline">R &gt; 0</span> large → corner; <span class="math-inline">R &lt; 0</span> → edge; <span class="math-inline">|R|</span> small → flat. Harris is <strong>rotation invariant</strong> (the ellipse rotates but its eigenvalues don't change, slide 21) but <strong>not scale invariant</strong>.</p>
 </div>
+<div class="callout callout-steps"><div class="callout-title">Harris corner detection, step by step (what cv2.cornerHarris does)</div>
+<ol>
+<li><strong>Greyscale, as float.</strong> <code>gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)</code>, then <code>np.float32(gray)</code>. Harris works on intensity only.</li>
+<li><strong>Image derivatives at every pixel.</strong> <span class="math-inline">I_x = \partial I/\partial x</span>, <span class="math-inline">I_y = \partial I/\partial y</span>. OpenCV uses a <strong>Sobel</strong> filter of size <code>ksize</code> (3 → the 3×3 Sobel). The original Harris paper used a simple difference filter. These are plain derivatives, <strong>not</strong> an edge detector: there's no thresholding, no Canny.</li>
+<li><strong>Products of derivatives at every pixel.</strong> <span class="math-inline">I_x^2</span>, <span class="math-inline">I_y^2</span>, <span class="math-inline">I_xI_y</span>: three new images.</li>
+<li><strong>Sum each product over a window</strong> around every pixel (<code>blockSize</code> × <code>blockSize</code>, e.g. 2×2 or 3×3; box or Gaussian weights <span class="math-inline">w</span>):
+<div class="math-block">M = \begin{bmatrix}\sum w I_x^2 &amp; \sum w I_xI_y\\ \sum w I_xI_y &amp; \sum w I_y^2\end{bmatrix}</div>
+This 2×2 matrix is the <a class="term" href="02-edges-features-flow.html#term-structure-tensor" data-term="structure tensor">structure tensor</a>, one per pixel.</li>
+<li><strong>Response per pixel</strong>, no eigenvalue computation needed:
+<span class="math-inline">\det M = M_{11}M_{22} - M_{12}^2</span>, <span class="math-inline">\operatorname{trace} M = M_{11} + M_{22}</span>, then <span class="math-inline">R = \det M - k(\operatorname{trace} M)^2</span> with <code>k</code> = 0.04–0.06. <strong>This R image is what <code>cv2.cornerHarris</code> returns</strong>: same size as the input, float32.</li>
+<li><strong>Classify by R.</strong> Large positive → <strong>corner</strong>. Negative → <strong>edge</strong>. Near 0 → <strong>flat</strong>.</li>
+<li><strong>Threshold.</strong> Keep pixels with <span class="math-inline">R &gt;</span> T. The exam wording decides T: &quot;values above 0.01&quot; means <code>dst &gt; 0.01</code> (absolute); &quot;above 1% of the maximum&quot; means <code>dst &gt; 0.01 * dst.max()</code> (relative).</li>
+<li><strong>(Optional) Non-maximum suppression.</strong> Keep only local maxima of R, so one corner gives one point instead of a blob. <code>cornerHarris</code> does <strong>not</strong> do this; <code>goodFeaturesToTrack(..., useHarrisDetector=True)</code> does, through <code>minDistance</code>.</li>
+</ol>
+<p>Parameter mapping: <code>cv2.cornerHarris(src, blockSize, ksize, k)</code> = (window of step 4, Sobel size of step 2, k of step 5).</p>
+</div>
 <div class="callout callout-term" id="term-structure-tensor"><div class="callout-title"><a href="#term-structure-tensor">Structure tensor</a><span class="aliases">also: second moment matrix, M matrix</span></div>
 <p>For a window <span class="math-inline">W</span> with weights <span class="math-inline">w</span> (box or Gaussian) and image gradients <span class="math-inline">I_x, I_y</span>:
 <div class="math-block">M = \sum_{(x,y)\in W} w(x,y)\begin{bmatrix} I_x^2 &amp; I_xI_y \\ I_xI_y &amp; I_y^2\end{bmatrix}</div>
@@ -429,6 +445,18 @@ so <span class="math-inline">M</span> is (half) the <strong>Hessian of the error
 <li>Brute-force matching: 1000 × 1000 pairs × 128 differences = 128 million subtractions per image pair.</li>
 </ul>
 </div>
+<div class="callout callout-steps"><div class="callout-title">SIFT, step by step (what uses DoG and what uses gradients)</div>
+<ol>
+<li><strong>Scale space</strong> (DETECTION). Blur the grey image with Gaussians σ, kσ, k²σ, … (one octave). Halve the image size and repeat for the next octaves.</li>
+<li><strong>Difference of Gaussians</strong> (DETECTION). Subtract neighbouring blur levels: <span class="math-inline">D = L(k\sigma) - L(\sigma)</span>.</li>
+<li><strong>Extrema</strong> (DETECTION). A pixel is a keypoint candidate if it is larger or smaller than all <strong>26</strong> neighbours: 8 in its own DoG level, 9 above, 9 below. That gives position (x, y) <strong>and</strong> scale σ.</li>
+<li><strong>Filter</strong> (DETECTION). Drop low-contrast points and points on edges.</li>
+<li><strong>Orientation</strong> (uses GRADIENTS). Compute gradient magnitude and angle around the keypoint in the blurred image L. Build a <strong>36-bin</strong> (10° each) histogram; the peak is the keypoint's angle. Peaks above 80% create extra keypoints. This makes SIFT <strong>rotation invariant</strong>.</li>
+<li><strong>Descriptor</strong> (uses GRADIENTS). Take a 16×16 patch, rotated to the keypoint angle and sized to its scale. Split it into 4×4 cells. Per cell, build an <strong>8-bin</strong> gradient-orientation histogram. Concatenate: 4 · 4 · 8 = <strong>128 values</strong>. Normalise.</li>
+<li><strong>Matching</strong>. Use the L2 distance between 128-D descriptors, with nearest neighbour via a kd-tree / best-bin-first. Accept a match only if <span class="math-inline">d_1 &lt; 0.75\, d_2</span> (<strong>ratio test</strong>).</li>
+</ol>
+<p><strong>Exam summary:</strong> detection = <strong>DoG</strong>; orientation and description = <strong>gradients</strong>; descriptor = <strong>128</strong> values (SURF = 64); matching = Euclidean distance + ratio test.</p>
+</div>
 <div class="callout callout-steps"><div class="callout-title">kd-tree (slide 33)</div>
 <p><strong>Build:</strong> split the set of descriptors in half along one dimension (e.g. at the median), then split each half again along another dimension, and so on.
 <strong>Search:</strong> start at the root; at each node ask &quot;is my query on side 1 or side 2?&quot; and go down that branch; continue until you reach a leaf (a feature). (Exact search also backtracks to check neighbouring cells; approximate search, as in FLANN, stops early.)</p>
@@ -596,6 +624,17 @@ so <span class="math-inline">M</span> is (half) the <strong>Hessian of the error
 <li>2×2 inverse: <span class="math-inline">\det = 15\cdot7 - 6\cdot6 = 69</span>; <span class="math-inline">u = (7\cdot18 - 6\cdot9.5)/69 = 69/69 = 1</span>; <span class="math-inline">v = (15\cdot9.5 - 6\cdot18)/69 = 34.5/69 = 0.5</span>.</li>
 <li><strong><span class="math-inline">(u, v) = (1, 0.5)</span></strong>. Check pixel 2: <span class="math-inline">2\cdot1 + 1\cdot0.5 - 2.5 = 0</span> ✓. Both eigenvalues of <span class="math-inline">A^\top A</span> (3.8 and 18.2) are well above 0, so the window is not an edge and the solution is stable.</li>
 </ul>
+</div>
+<div class="callout callout-steps"><div class="callout-title">Sparse optical flow, step by step (goodFeaturesToTrack + calcOpticalFlowPyrLK)</div>
+<ol>
+<li><strong>Grey images</strong> <code>g1</code> (first) and <code>g2</code> (second), same size.</li>
+<li><strong>Points to track</strong> in the FIRST image: <code>p0 = cv2.goodFeaturesToTrack(g1, maxCorners, qualityLevel, minDistance)</code>. This is Shi-Tomasi: corner score = min eigenvalue of M; keep ≥ <code>qualityLevel</code> × best score, ≥ <code>minDistance</code> px apart, at most <code>maxCorners</code>. Shape (N, 1, 2), float32, as (x, y).</li>
+<li><strong>Pyramid.</strong> Both images are downsampled by 2 repeatedly (<code>maxLevel</code>, default 3), so big motions become small at the coarse levels.</li>
+<li><strong>Lucas-Kanade per point, per level.</strong> In the window around the point (<code>winSize</code>, default 15×15), solve <span class="math-inline">A^\top A\,[u, v]^\top = -A^\top I_t</span>. Rows of A = <span class="math-inline">[I_x, I_y]</span> per pixel. Start at the coarsest level, then refine the estimate on each finer level.</li>
+<li><strong>Output.</strong> <code>p1, st, err = cv2.calcOpticalFlowPyrLK(g1, g2, p0, None)</code>. <code>p1</code> = new positions (N, 1, 2); <code>st</code> = 1 if tracked, 0 if lost.</li>
+<li><strong>Displacement</strong> of tracked points: <code>d = p1[st == 1] - p0[st == 1]</code> (new − old), giving (dx, dy) per point.</li>
+<li><strong>Answer the question asked.</strong> Max horizontal movement = <code>np.max(np.abs(d[:, 0]))</code>. Max total movement = <code>np.max(np.linalg.norm(d, axis=1))</code>. Image y grows <strong>down</strong>, so dy &lt; 0 means the point moved up.</li>
+</ol>
 </div>
 <div class="callout callout-trap"><div class="callout-title">Flow direction and sign</div>
 <p>Displacement = <strong>new − old</strong> position. Image y grows <strong>downward</strong>, so a negative <span class="math-inline">dy</span> means the point moved <strong>up</strong>. The Week 2 exercise draws only points that moved more than 10 pixels: compute the length <span class="math-inline">\sqrt{dx^2 + dy^2}</span> first, then threshold.</p>

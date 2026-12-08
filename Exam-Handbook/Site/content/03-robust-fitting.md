@@ -165,6 +165,26 @@ A circle $(x - x_0)^2 + (y - y_0)^2 = r^2$ has **3 parameters** $(x_0, y_0, r)$,
 - A thick line produces **two** nearly identical lines (Canny finds both sides). Check before counting.
 :::
 
+::: steps Hough line detection, step by step (what cv2.HoughLines does)
+1. **Edge map.** Convert to grey, then run `cv2.Canny(gray, low, high)`. Only edge pixels vote.
+2. **Accumulator.** Make a grid over θ ∈ [0, π) in steps of `theta` (radians) and ρ ∈ [−D, D] in steps of `rho` (pixels), all zeros. D is the image diagonal.
+3. **Vote.** For **every edge pixel** (x, y) and **every** θ in the grid: compute ρ = x cos θ + y sin θ and add 1 to cell (ρ, θ). Each pixel draws one sinusoid in the grid.
+4. **Peaks.** Keep every cell with votes ≥ `threshold` (a local maximum). Each kept cell = one line.
+5. **Output.** An array of shape (N, 1, 2) holding (ρ, θ) per line, or `None`. **Count = `len(lines)`** (0 if `None`).
+
+Bigger `threshold` → fewer lines. Finer `theta` or `rho` → votes spread over more cells, which changes the count.
+:::
+
+::: steps Hough circle detection, step by step (cv2.HoughCircles, HOUGH_GRADIENT)
+1. **Grey image** (the exam may run Canny first and pass the edge map).
+2. **Edges + gradient direction.** Internally, Canny runs with high threshold `param1` (low = param1/2), and Sobel gives the gradient direction at each edge pixel.
+3. **Vote for centres.** Each edge pixel votes along its gradient direction, at every distance between `minRadius` and `maxRadius`. The centre of a circle lies along the normal of its edge.
+4. **Centre candidates.** Keep accumulator cells with ≥ `param2` votes (smaller `param2` → more circles). `dp` is the accumulator resolution (1 = same as the image).
+5. **Enforce `minDist`** between centres, keeping the stronger one.
+6. **Radius.** For each centre, pick the radius supported by the most edge pixels.
+7. **Output.** Shape (1, N, 3) holding (x, y, r), or `None`. **Count = `circles.shape[1]`**, not `len(circles)`, which is always 1.
+:::
+
 @@recipe hough_lines_circles.py
 
 ---

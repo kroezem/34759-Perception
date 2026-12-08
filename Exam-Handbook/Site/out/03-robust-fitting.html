@@ -25,7 +25,7 @@
     <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html" class="active">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
 <details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
 <details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li><li><a href="what-happens-if.html">What happens if…</a></li><li><a href="exam-wording.html">Exam wording traps</a></li></ul></details>
-<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="past-papers.html">Past papers Q&amp;A</a></li><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
 <details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
   </aside>
   <main class="content" id="content">
@@ -247,6 +247,27 @@ where <strong><span class="math-inline">\rho</span></strong> is the perpendicula
 <li><code>cv2.HoughCircles(...)</code> → <code>None</code> or <strong>(1, N, 3)</strong> with <code>(x, y, r)</code>. Count circles with <code>circles.shape[1]</code>.</li>
 <li>A thick line produces <strong>two</strong> nearly identical lines (Canny finds both sides). Check before counting.</li>
 </ul>
+</div>
+<div class="callout callout-steps"><div class="callout-title">Hough line detection, step by step (what cv2.HoughLines does)</div>
+<ol>
+<li><strong>Edge map.</strong> Convert to grey, then run <code>cv2.Canny(gray, low, high)</code>. Only edge pixels vote.</li>
+<li><strong>Accumulator.</strong> Make a grid over θ ∈ [0, π) in steps of <code>theta</code> (radians) and ρ ∈ [−D, D] in steps of <code>rho</code> (pixels), all zeros. D is the image diagonal.</li>
+<li><strong>Vote.</strong> For <strong>every edge pixel</strong> (x, y) and <strong>every</strong> θ in the grid: compute ρ = x cos θ + y sin θ and add 1 to cell (ρ, θ). Each pixel draws one sinusoid in the grid.</li>
+<li><strong>Peaks.</strong> Keep every cell with votes ≥ <code>threshold</code> (a local maximum). Each kept cell = one line.</li>
+<li><strong>Output.</strong> An array of shape (N, 1, 2) holding (ρ, θ) per line, or <code>None</code>. <strong>Count = <code>len(lines)</code></strong> (0 if <code>None</code>).</li>
+</ol>
+<p>Bigger <code>threshold</code> → fewer lines. Finer <code>theta</code> or <code>rho</code> → votes spread over more cells, which changes the count.</p>
+</div>
+<div class="callout callout-steps"><div class="callout-title">Hough circle detection, step by step (cv2.HoughCircles, HOUGH_GRADIENT)</div>
+<ol>
+<li><strong>Grey image</strong> (the exam may run Canny first and pass the edge map).</li>
+<li><strong>Edges + gradient direction.</strong> Internally, Canny runs with high threshold <code>param1</code> (low = param1/2), and Sobel gives the gradient direction at each edge pixel.</li>
+<li><strong>Vote for centres.</strong> Each edge pixel votes along its gradient direction, at every distance between <code>minRadius</code> and <code>maxRadius</code>. The centre of a circle lies along the normal of its edge.</li>
+<li><strong>Centre candidates.</strong> Keep accumulator cells with ≥ <code>param2</code> votes (smaller <code>param2</code> → more circles). <code>dp</code> is the accumulator resolution (1 = same as the image).</li>
+<li><strong>Enforce <code>minDist</code></strong> between centres, keeping the stronger one.</li>
+<li><strong>Radius.</strong> For each centre, pick the radius supported by the most edge pixels.</li>
+<li><strong>Output.</strong> Shape (1, N, 3) holding (x, y, r), or <code>None</code>. <strong>Count = <code>circles.shape[1]</code></strong>, not <code>len(circles)</code>, which is always 1.</li>
+</ol>
 </div>
 <div class="recipe-link"><a href="code-03-robust-fitting.html#r-hough-lines-circles"><span class="rl-kind">Code</span><span class="rl-title">Hough on a real image: grey -&gt; blur -&gt; Canny -&gt; HoughLines (rho, theta), HoughLinesP (segments),</span><code>hough_lines_circles.py</code><span class="rl-go">→</span></a></div>
 <hr />

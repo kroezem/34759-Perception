@@ -31,6 +31,9 @@ Correct/Wrong statements are often **true in the course's sense but loosely word
 | "Harris is used to detect edges" | its R classifies flat / edge (R < 0) / corner | **Correct** |
 | "Harris is rotation invariant" | eigenvalues don't change under rotation | **Correct** |
 | "Harris is scale invariant" | a fixed window: a corner at another scale can look like an edge | **Wrong** |
+| "Harris uses Sobel / Canny edge detection" | it uses derivatives, not an edge detector | **Wrong**; "the original Harris uses a [−2 −1 0 1 2] filter": **Correct** (DTU sample) |
+| "SIFT detection is based on the gradient" / "description is based on DoG" | swapped | **Wrong** (detection = DoG, description = gradient) |
+| "The Hough transform can't handle outliers" | outliers vote randomly | **Wrong**; "use RANSAC instead when the dimension is high": **Correct** |
 | "SIFT is invariant to scale and rotation" | yes, by design (scale space + dominant orientation) | **Correct** |
 | "SIFT is fully affine / viewpoint invariant" | only **partially** robust to viewpoint and illumination | **Wrong** |
 | "DoG approximates the LoG" | yes (scale-normalised) | **Correct**; "DoG **equals** LoG": **Wrong** |
@@ -53,6 +56,10 @@ Correct/Wrong statements are often **true in the course's sense but loosely word
 | "Depth error grows linearly with depth" | grows with $Z^2$ | **Wrong** |
 | "A distant point has disparity close to zero" | $d = fB/Z \to 0$ | **Correct** |
 | "In rectified images, epipolar lines are horizontal scanlines" | yes, the epipoles are at infinity | **Correct** |
+| "Epipoles do not exist in rectified stereo, because all epipolar lines are parallel" | **false strictly**: they exist **at infinity** (slides W3·30, W4·5) | **Correct** (the 2020 marking: "at infinity" read as "no epipole in the image"). "The epipoles are at infinity" is **also Correct** |
+| "Rectified pairs can be obtained by physically mounting both sensors on a common plane (no further rectification)" | mounting is never perfect | **Wrong** |
+| "Convolution can be used for (dis-)similarity in stereo matching" | correlation = convolution with the flipped kernel | **Correct** ("yes, with proper kernel formulation") |
+| "Smaller windows are preferred for finer texture" | yes; big windows blur depth edges | **Correct** ("bigger windows **always** better / worse": Wrong) |
 | "Block matching works well on textureless surfaces" | ambiguous costs there | **Wrong** |
 | "Global methods are faster than local ones" | slower, but better results | **Wrong** |
 
@@ -66,7 +73,8 @@ Correct/Wrong statements are often **true in the course's sense but loosely word
 | "The focal length is an extrinsic parameter" | intrinsic (in K) | **Wrong** |
 | "Lens distortion is part of the intrinsics" | yes, though kept outside K | **Correct** |
 | "E has 5 DoF, F has 7, H has 8" | yes | **Correct** |
-| "E and F map a point to its corresponding point" | to the corresponding **epipolar line** | **Wrong** |
+| "The fundamental matrix projects image points from one image to the other" | strictly it maps a point to its epipolar **line** | **Correct** as the 2020 and 2021 papers mark it (see [past papers](past-papers.html#stereo-projection-e-f-and-epipoles-grid)). Answer Wrong only if the statement says it gives the **corresponding point** itself |
+| "The camera matrix can be calculated from F" | yes, up to a projective ambiguity | **Correct** ("cannot" is Wrong) |
 | "F can be computed without calibration" | from pixel matches alone | **Correct** |
 | "E can be used directly on pixel coordinates" | needs normalised coordinates | **Wrong** |
 | "A homography relates any two views of a scene" | only for a **planar** scene or a **purely rotating** camera | **Wrong** |
@@ -95,6 +103,7 @@ Correct/Wrong statements are often **true in the course's sense but loosely word
 | "k-means needs the number of clusters" | yes | **Correct** |
 | "DBSCAN needs the number of clusters" | it needs ε and MinPts | **Wrong** |
 | "DBSCAN can find clusters of arbitrary shape and marks noise" | yes | **Correct** |
+| "DBSCAN needs to assign some points as noise" / "**always** has noise points" | it can, but need not | first wording: **Correct** (2020); with "always": **Wrong** (2021) |
 | "Mean shift needs k" | needs a **bandwidth** | **Wrong** |
 | "A lower training MSE means a better model" | may be overfitting; judge on test / cross-validation | **Wrong** |
 | "Polynomial regression is linear regression" | linear **in the coefficients** | **Correct** |
@@ -140,6 +149,10 @@ Correct/Wrong statements are often **true in the course's sense but loosely word
 | "Bundle adjustment optimises camera poses and 3D points jointly" | yes, minimising reprojection error | **Correct** |
 | "Bundle adjustment's Jacobian is dense" | sparse: each residual touches one pose and one point | **Wrong** |
 | "Euler angles suffer from gimbal lock; quaternions do not" | yes | **Correct** |
+| "The axis-angle representation suffers from gimbal lock" | only Euler angles do | **Wrong** |
+| "3D-to-3D VO is less accurate than 3D-to-2D" | two triangulations vs one | **Correct** |
+| "2D-to-2D VO = computing the essential matrix" / "= the fundamental matrix" | calibrated → E | essential: **Correct**; fundamental: **Wrong** |
+| "ICP needs Kabsch or Procrustes analysis" | they are the same solver | **Correct**; "only Kabsch, not Procrustes": **Wrong** |
 | "A quaternion uses 3 numbers" | 4 (unit norm, so 3 DoF) | **Wrong** |
 | "PnP needs at least 3 points (P3P)" | minimal 3, with up to 4 solutions; a 4th point disambiguates | **Correct** |
 | "Gauss-Newton always converges" | can diverge far from the minimum; LM is more robust | **Wrong** |

@@ -25,7 +25,7 @@
     <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
 <details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
 <details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li><li><a href="what-happens-if.html">What happens if…</a></li><li><a href="exam-wording.html" class="active">Exam wording traps</a></li></ul></details>
-<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="past-papers.html">Past papers Q&amp;A</a></li><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
 <details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
   </aside>
   <main class="content" id="content">
@@ -108,6 +108,21 @@
 <td>&quot;Harris is scale invariant&quot;</td>
 <td>a fixed window: a corner at another scale can look like an edge</td>
 <td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Harris uses Sobel / Canny edge detection&quot;</td>
+<td>it uses derivatives, not an edge detector</td>
+<td><strong>Wrong</strong>; &quot;the original Harris uses a [−2 −1 0 1 2] filter&quot;: <strong>Correct</strong> (DTU sample)</td>
+</tr>
+<tr>
+<td>&quot;SIFT detection is based on the gradient&quot; / &quot;description is based on DoG&quot;</td>
+<td>swapped</td>
+<td><strong>Wrong</strong> (detection = DoG, description = gradient)</td>
+</tr>
+<tr>
+<td>&quot;The Hough transform can't handle outliers&quot;</td>
+<td>outliers vote randomly</td>
+<td><strong>Wrong</strong>; &quot;use RANSAC instead when the dimension is high&quot;: <strong>Correct</strong></td>
 </tr>
 <tr>
 <td>&quot;SIFT is invariant to scale and rotation&quot;</td>
@@ -207,6 +222,26 @@
 <td><strong>Correct</strong></td>
 </tr>
 <tr>
+<td>&quot;Epipoles do not exist in rectified stereo, because all epipolar lines are parallel&quot;</td>
+<td><strong>false strictly</strong>: they exist <strong>at infinity</strong> (slides W3·30, W4·5)</td>
+<td><strong>Correct</strong> (the 2020 marking: &quot;at infinity&quot; read as &quot;no epipole in the image&quot;). &quot;The epipoles are at infinity&quot; is <strong>also Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;Rectified pairs can be obtained by physically mounting both sensors on a common plane (no further rectification)&quot;</td>
+<td>mounting is never perfect</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;Convolution can be used for (dis-)similarity in stereo matching&quot;</td>
+<td>correlation = convolution with the flipped kernel</td>
+<td><strong>Correct</strong> (&quot;yes, with proper kernel formulation&quot;)</td>
+</tr>
+<tr>
+<td>&quot;Smaller windows are preferred for finer texture&quot;</td>
+<td>yes; big windows blur depth edges</td>
+<td><strong>Correct</strong> (&quot;bigger windows <strong>always</strong> better / worse&quot;: Wrong)</td>
+</tr>
+<tr>
 <td>&quot;Block matching works well on textureless surfaces&quot;</td>
 <td>ambiguous costs there</td>
 <td><strong>Wrong</strong></td>
@@ -259,9 +294,14 @@
 <td><strong>Correct</strong></td>
 </tr>
 <tr>
-<td>&quot;E and F map a point to its corresponding point&quot;</td>
-<td>to the corresponding <strong>epipolar line</strong></td>
-<td><strong>Wrong</strong></td>
+<td>&quot;The fundamental matrix projects image points from one image to the other&quot;</td>
+<td>strictly it maps a point to its epipolar <strong>line</strong></td>
+<td><strong>Correct</strong> as the 2020 and 2021 papers mark it (see <a href="past-papers.html#stereo-projection-e-f-and-epipoles-grid">past papers</a>). Answer Wrong only if the statement says it gives the <strong>corresponding point</strong> itself</td>
+</tr>
+<tr>
+<td>&quot;The camera matrix can be calculated from F&quot;</td>
+<td>yes, up to a projective ambiguity</td>
+<td><strong>Correct</strong> (&quot;cannot&quot; is Wrong)</td>
 </tr>
 <tr>
 <td>&quot;F can be computed without calibration&quot;</td>
@@ -376,6 +416,11 @@
 <td>&quot;DBSCAN can find clusters of arbitrary shape and marks noise&quot;</td>
 <td>yes</td>
 <td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;DBSCAN needs to assign some points as noise&quot; / &quot;<strong>always</strong> has noise points&quot;</td>
+<td>it can, but need not</td>
+<td>first wording: <strong>Correct</strong> (2020); with &quot;always&quot;: <strong>Wrong</strong> (2021)</td>
 </tr>
 <tr>
 <td>&quot;Mean shift needs k&quot;</td>
@@ -564,6 +609,26 @@
 <td><strong>Correct</strong></td>
 </tr>
 <tr>
+<td>&quot;The axis-angle representation suffers from gimbal lock&quot;</td>
+<td>only Euler angles do</td>
+<td><strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;3D-to-3D VO is less accurate than 3D-to-2D&quot;</td>
+<td>two triangulations vs one</td>
+<td><strong>Correct</strong></td>
+</tr>
+<tr>
+<td>&quot;2D-to-2D VO = computing the essential matrix&quot; / &quot;= the fundamental matrix&quot;</td>
+<td>calibrated → E</td>
+<td>essential: <strong>Correct</strong>; fundamental: <strong>Wrong</strong></td>
+</tr>
+<tr>
+<td>&quot;ICP needs Kabsch or Procrustes analysis&quot;</td>
+<td>they are the same solver</td>
+<td><strong>Correct</strong>; &quot;only Kabsch, not Procrustes&quot;: <strong>Wrong</strong></td>
+</tr>
+<tr>
 <td>&quot;A quaternion uses 3 numbers&quot;</td>
 <td>4 (unit norm, so 3 DoF)</td>
 <td><strong>Wrong</strong></td>
@@ -585,7 +650,7 @@
 </tr>
 </tbody>
 </table></div>
-<nav class="prevnext"><a class="prev" href="what-happens-if.html"><span>← Previous</span>What happens if…</a><a class="next" href="practice-mock-02.html"><span>Next →</span>Mock 02 Q&amp;A</a></nav>
+<nav class="prevnext"><a class="prev" href="what-happens-if.html"><span>← Previous</span>What happens if…</a><a class="next" href="past-papers.html"><span>Next →</span>Past papers Q&amp;A</a></nav>
   </main>
   <aside class="toc">
     <div class="toc-title">On this page</div>

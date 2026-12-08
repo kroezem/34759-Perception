@@ -188,6 +188,22 @@ $$R = \det M - k\,(\operatorname{trace} M)^2 = \lambda_1\lambda_2 - k(\lambda_1 
 $R > 0$ large → corner; $R < 0$ → edge; $|R|$ small → flat. Harris is **rotation invariant** (the ellipse rotates but its eigenvalues don't change, slide 21) but **not scale invariant**.
 :::
 
+::: steps Harris corner detection, step by step (what cv2.cornerHarris does)
+1. **Greyscale, as float.** `gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)`, then `np.float32(gray)`. Harris works on intensity only.
+2. **Image derivatives at every pixel.** $I_x = \partial I/\partial x$, $I_y = \partial I/\partial y$. OpenCV uses a **Sobel** filter of size `ksize` (3 → the 3×3 Sobel). The original Harris paper used a simple difference filter. These are plain derivatives, **not** an edge detector: there's no thresholding, no Canny.
+3. **Products of derivatives at every pixel.** $I_x^2$, $I_y^2$, $I_xI_y$: three new images.
+4. **Sum each product over a window** around every pixel (`blockSize` × `blockSize`, e.g. 2×2 or 3×3; box or Gaussian weights $w$):
+   $$M = \begin{bmatrix}\sum w I_x^2 & \sum w I_xI_y\\ \sum w I_xI_y & \sum w I_y^2\end{bmatrix}$$
+   This 2×2 matrix is the [[structure tensor]], one per pixel.
+5. **Response per pixel**, no eigenvalue computation needed:
+   $\det M = M_{11}M_{22} - M_{12}^2$, $\operatorname{trace} M = M_{11} + M_{22}$, then $R = \det M - k(\operatorname{trace} M)^2$ with `k` = 0.04–0.06. **This R image is what `cv2.cornerHarris` returns**: same size as the input, float32.
+6. **Classify by R.** Large positive → **corner**. Negative → **edge**. Near 0 → **flat**.
+7. **Threshold.** Keep pixels with $R >$ T. The exam wording decides T: "values above 0.01" means `dst > 0.01` (absolute); "above 1% of the maximum" means `dst > 0.01 * dst.max()` (relative).
+8. **(Optional) Non-maximum suppression.** Keep only local maxima of R, so one corner gives one point instead of a blob. `cornerHarris` does **not** do this; `goodFeaturesToTrack(..., useHarrisDetector=True)` does, through `minDistance`.
+
+Parameter mapping: `cv2.cornerHarris(src, blockSize, ksize, k)` = (window of step 4, Sobel size of step 2, k of step 5).
+:::
+
 ::: term Structure tensor | second moment matrix | M matrix
 For a window $W$ with weights $w$ (box or Gaussian) and image gradients $I_x, I_y$:
 $$M = \sum_{(x,y)\in W} w(x,y)\begin{bmatrix} I_x^2 & I_xI_y \\ I_xI_y & I_y^2\end{bmatrix}$$
@@ -316,6 +332,18 @@ Lowe (2004), "the mother of features" (slide 27, >76 000 citations). It does **d
 - Brute-force matching: 1000 × 1000 pairs × 128 differences = 128 million subtractions per image pair.
 :::
 
+::: steps SIFT, step by step (what uses DoG and what uses gradients)
+1. **Scale space** (DETECTION). Blur the grey image with Gaussians σ, kσ, k²σ, … (one octave). Halve the image size and repeat for the next octaves.
+2. **Difference of Gaussians** (DETECTION). Subtract neighbouring blur levels: $D = L(k\sigma) - L(\sigma)$.
+3. **Extrema** (DETECTION). A pixel is a keypoint candidate if it is larger or smaller than all **26** neighbours: 8 in its own DoG level, 9 above, 9 below. That gives position (x, y) **and** scale σ.
+4. **Filter** (DETECTION). Drop low-contrast points and points on edges.
+5. **Orientation** (uses GRADIENTS). Compute gradient magnitude and angle around the keypoint in the blurred image L. Build a **36-bin** (10° each) histogram; the peak is the keypoint's angle. Peaks above 80% create extra keypoints. This makes SIFT **rotation invariant**.
+6. **Descriptor** (uses GRADIENTS). Take a 16×16 patch, rotated to the keypoint angle and sized to its scale. Split it into 4×4 cells. Per cell, build an **8-bin** gradient-orientation histogram. Concatenate: 4 · 4 · 8 = **128 values**. Normalise.
+7. **Matching**. Use the L2 distance between 128-D descriptors, with nearest neighbour via a kd-tree / best-bin-first. Accept a match only if $d_1 < 0.75\, d_2$ (**ratio test**).
+
+**Exam summary:** detection = **DoG**; orientation and description = **gradients**; descriptor = **128** values (SURF = 64); matching = Euclidean distance + ratio test.
+:::
+
 ::: steps kd-tree (slide 33)
 **Build:** split the set of descriptors in half along one dimension (e.g. at the median), then split each half again along another dimension, and so on.
 **Search:** start at the root; at each node ask "is my query on side 1 or side 2?" and go down that branch; continue until you reach a leaf (a feature). (Exact search also backtracks to check neighbouring cells; approximate search, as in FLANN, stops early.)
@@ -430,6 +458,16 @@ Each pixel gives one equation $I_x u + I_y v = -I_t$, so $A$ has rows $[I_x\ I_y
 - $A^\top b = -\begin{bmatrix}\sum I_xI_t\\ \sum I_yI_t\end{bmatrix} = \begin{bmatrix}1 + 5 + 0 + 1.5 + 10.5\\ 0 + 2.5 + 2 + 1.5 + 3.5\end{bmatrix} = \begin{bmatrix}18\\ 9.5\end{bmatrix}$
 - 2×2 inverse: $\det = 15\cdot7 - 6\cdot6 = 69$; $u = (7\cdot18 - 6\cdot9.5)/69 = 69/69 = 1$; $v = (15\cdot9.5 - 6\cdot18)/69 = 34.5/69 = 0.5$.
 - **$(u, v) = (1, 0.5)$**. Check pixel 2: $2\cdot1 + 1\cdot0.5 - 2.5 = 0$ ✓. Both eigenvalues of $A^\top A$ (3.8 and 18.2) are well above 0, so the window is not an edge and the solution is stable.
+:::
+
+::: steps Sparse optical flow, step by step (goodFeaturesToTrack + calcOpticalFlowPyrLK)
+1. **Grey images** `g1` (first) and `g2` (second), same size.
+2. **Points to track** in the FIRST image: `p0 = cv2.goodFeaturesToTrack(g1, maxCorners, qualityLevel, minDistance)`. This is Shi-Tomasi: corner score = min eigenvalue of M; keep ≥ `qualityLevel` × best score, ≥ `minDistance` px apart, at most `maxCorners`. Shape (N, 1, 2), float32, as (x, y).
+3. **Pyramid.** Both images are downsampled by 2 repeatedly (`maxLevel`, default 3), so big motions become small at the coarse levels.
+4. **Lucas-Kanade per point, per level.** In the window around the point (`winSize`, default 15×15), solve $A^\top A\,[u, v]^\top = -A^\top I_t$. Rows of A = $[I_x, I_y]$ per pixel. Start at the coarsest level, then refine the estimate on each finer level.
+5. **Output.** `p1, st, err = cv2.calcOpticalFlowPyrLK(g1, g2, p0, None)`. `p1` = new positions (N, 1, 2); `st` = 1 if tracked, 0 if lost.
+6. **Displacement** of tracked points: `d = p1[st == 1] - p0[st == 1]` (new − old), giving (dx, dy) per point.
+7. **Answer the question asked.** Max horizontal movement = `np.max(np.abs(d[:, 0]))`. Max total movement = `np.max(np.linalg.norm(d, axis=1))`. Image y grows **down**, so dy < 0 means the point moved up.
 :::
 
 ::: trap Flow direction and sign

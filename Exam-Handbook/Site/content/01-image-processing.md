@@ -259,6 +259,16 @@ $$\sigma_w^2(t) = w_0(t)\,\sigma_0^2(t) + w_1(t)\,\sigma_1^2(t)$$
 | $\sigma_w^2$ | within-class (intra-class) variance, the quantity minimised |
 :::
 
+::: steps Otsu threshold → opening → count, step by step (the exam-announcement pipeline)
+1. **Histogram.** Count how many pixels have each grey level 0–255.
+2. **Try every threshold t** = 0…255. For each t, split into class 0 (≤ t) and class 1 (> t). Compute $w_0, w_1$ (pixel fractions), $\mu_0, \mu_1$ (means) and $\sigma_0^2, \sigma_1^2$ (variances).
+3. **Score.** $\sigma_w^2(t) = w_0\sigma_0^2 + w_1\sigma_1^2$. Keep the t with the **smallest** score, which is the same t as the **largest** between-class $w_0w_1(\mu_0-\mu_1)^2$.
+4. **Binarise.** `t, bw = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)`. Pixels > t become 255. `t` is returned. **Foreground count after this step = `np.count_nonzero(bw)`.**
+5. **Opening** = erosion then dilation, with a 3×3 square: `cv2.morphologyEx(bw, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))`. Erosion removes specks smaller than the element; dilation regrows the surviving shapes. Thin protrusions and corners are lost, so the pixel count **drops**.
+6. **Connected components.** `n, labels = cv2.connectedComponents(opened, connectivity=8)`. **Objects = n − 1**, because label 0 is the background.
+7. **Report the value at the step the question names.** "Pixels after step 1" is the count from step 4, **not** after the opening.
+:::
+
 ![Otsu tries every threshold and keeps the one where the two classes are each as tight as possible.](diagram:ip_otsu.png)
 
 ::: term Adaptive threshold | adaptiveThreshold

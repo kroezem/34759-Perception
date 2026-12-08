@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every past exam question, answered (2020, 2021, DTU sample, announcement) · Perception handbook</title>
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="static/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="past-papers">
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">34759 Perception <span>handbook</span></a>
+  <button class="search-trigger" id="searchBtn" type="button">
+    <span class="mag">⌕</span><span class="ph">Search everything: pages, terms, slides…</span><kbd>⌘K</kbd>
+  </button>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="nav-home" href="index.html">Home</a>
+    <a class="nav-home" href="glossary.html">Glossary A–Z</a>
+    <a class="nav-home" href="coverage.html">Slide coverage</a>
+    <details class="nav-group" open><summary>Topics</summary><ul><li><a href="01-image-processing.html">01 · Image processing</a></li><li><a href="02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li><li><a href="11-learned-vs-classical.html">11 · Learned vs classical</a></li></ul></details>
+<details class="nav-group" open><summary>Code</summary><ul><li><a href="code-01-image-processing.html">01 · Image processing</a></li><li><a href="code-02-edges-features-flow.html">02 · Edges, features &amp; flow</a></li><li><a href="code-03-robust-fitting.html">03 · Robust fitting</a></li><li><a href="code-04-stereo-vision.html">04 · Stereo vision</a></li><li><a href="code-05-camera-calibration-epipolar.html">05 · Calibration &amp; epipolar</a></li><li><a href="code-06-point-cloud-registration.html">06 · Point-cloud registration</a></li><li><a href="code-07-clustering-regression.html">07 · Clustering &amp; regression</a></li><li><a href="code-08-state-estimation.html">08 · State estimation (Kalman)</a></li><li><a href="code-09-classification-pca-detection.html">09 · Classification &amp; PCA</a></li><li><a href="code-10-visual-odometry-slam.html">10 · Visual odometry &amp; SLAM</a></li></ul></details>
+<details class="nav-group" open><summary>Exam tools</summary><ul><li><a href="calculators.html">Calculators</a></li><li><a href="what-happens-if.html">What happens if…</a></li><li><a href="exam-wording.html">Exam wording traps</a></li></ul></details>
+<details class="nav-group" open><summary>Previous questions</summary><ul><li><a href="past-papers.html" class="active">Past papers Q&amp;A</a></li><li><a href="practice-mock-02.html">Mock 02 Q&amp;A</a></li><li><a href="practice-mock-03.html">Mock 03 Q&amp;A</a></li></ul></details>
+<details class="nav-group"><summary>Lecture slides</summary><ul><li><a href="slides-w01-course-introduction.html">W01 · Course Introduction</a></li><li><a href="slides-w01-image-processing.html">W01 · Image Processing</a></li><li><a href="slides-w02-edges-features-optical-flow-and-robust-fitting.html">W02 · Edges Features Optical Flow And Robust Fitting</a></li><li><a href="slides-w03-stereo-vision.html">W03 · Stereo Vision</a></li><li><a href="slides-w04-camera-projection-and-calibration.html">W04 · Camera Projection And Calibration</a></li><li><a href="slides-w04-epipolar-geometry-and-the-fundamental-matrix.html">W04 · Epipolar Geometry And The Fundamental Matrix</a></li><li><a href="slides-w05-point-cloud-registration-and-pose-estimation.html">W05 · Point Cloud Registration And Pose Estimation</a></li><li><a href="slides-w06-point-cloud-clustering-and-regression.html">W06 · Point Cloud Clustering And Regression</a></li><li><a href="slides-w07-state-estimation-histogram-and-kalman-filters.html">W07 · State Estimation Histogram And Kalman Filters</a></li><li><a href="slides-w08-classification-pca-and-object-detection.html">W08 · Classification Pca And Object Detection</a></li><li><a href="slides-w09-visual-odometry-and-vio.html">W09 · Visual Odometry And Vio</a></li><li><a href="slides-w10-visual-slam-and-optimization.html">W10 · Visual Slam And Optimization</a></li></ul></details>
+  </aside>
+  <main class="content" id="content">
+    <header class="page-head"><div class="eyebrow">Previous questions</div><h1>Every past exam question, answered (2020, 2021, DTU sample, announcement)</h1><p class="summary">Every question from the 2020 exam, the 2021 exam, the DTU sample paper and the exam announcement, grouped by topic with repeats merged. Each has the marked answer for every statement or option, why, and for Python questions the exact steps and the recipe to run. Search finds these as <b>mock Q</b> results.</p></header><div class="callout callout-tip"><div class="callout-title">How to use this page</div>
+<p>Questions are grouped by <strong>topic</strong>, and repeats are merged: &quot;Asked in&quot; lists every paper that used it. The 2020 and 2021 papers are the same exam (2021 split the 2020 Correct/Wrong grids into single-choice items), so most topics show both. Answers follow the <strong>corrected</strong> markings on the annotated papers (red/green marks, not the original blue ticks). Where the paper's answer differs from the strict textbook definition, both are given: <strong>answer as the paper did</strong>.</p>
+</div>
+<div class="callout callout-trap"><div class="callout-title">Two rules that cost points on the mocks</div>
+<ol>
+<li><strong>&quot;After step N&quot;</strong> in a Python question means print the value right after that line, not at the end.</li>
+<li><strong>Never leave a question blank.</strong> A wrong answer gives 0, the same as a blank.</li>
+</ol>
+</div>
+<h2 id="week-1-image-processing">Week 1 · Image processing <a class="header-anchor" href="#week-1-image-processing">#</a></h2>
+<h3 id="rgb-colour-space">RGB colour space <a class="header-anchor" href="#rgb-colour-space">#</a></h3>
+<p><em>Asked in: DTU sample Q1 (grid).</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The RGB colour space can describe grey shades</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>grey = equal R, G, B (e.g. (128, 128, 128))</td>
+</tr>
+<tr>
+<td>The RGB colour space encodes light intensity explicitly</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>intensity is spread over all three channels; HSV's V and Lab's L store it explicitly</td>
+</tr>
+<tr>
+<td>The RGB colour space defines each colour based on 3 values</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>one value per channel</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="output-of-a-linear-smoothing-filter">Output of a linear smoothing filter <a class="header-anchor" href="#output-of-a-linear-smoothing-filter">#</a></h3>
+<p><em>Asked in: 2020 Q2, 2021 Q2.</em></p>
+<p><strong>Answer: Average of pixels.</strong> A linear smoothing filter is a (weighted) mean of the window. Median, maximum and minimum are <strong>non-linear</strong> (they sort the window). See <a href="01-image-processing.html#linear-filtering">linear filters</a>.</p>
+<h3 id="filters-based-on-ranking-pixel-values">Filters based on ranking pixel values <a class="header-anchor" href="#filters-based-on-ranking-pixel-values">#</a></h3>
+<p><em>Asked in: 2020 Q3, 2021 Q4.</em></p>
+<p><strong>Answer: Non-linear smoothing filters.</strong> Ranking = sorting the window: median, min, max (order-statistic filters). Linear smoothing filters and sharpening filters are weighted sums, not rankings.</p>
+<h3 id="convolving-with-an-off-centre-impulse-kernel">Convolving with an off-centre impulse kernel <a class="header-anchor" href="#convolving-with-an-off-centre-impulse-kernel">#</a></h3>
+<p><em>Asked in: 2020 Q1, 2021 Q3.</em></p>
+<div class="math-block">w = \begin{bmatrix}0&amp;0&amp;0\\0&amp;0&amp;0\\0&amp;1&amp;0\end{bmatrix}</div>
+<p><strong>Answer: The image will be shifted downwards by 1 pixel.</strong></p>
+<p>Step by step:</p>
+<ol>
+<li>Convolution <strong>flips</strong> the kernel 180° before sliding it. The 1 that sits <strong>below</strong> the centre ends up <strong>above</strong> the centre.</li>
+<li>A correlation kernel with a 1 above the centre copies the pixel <strong>above</strong>: out(r, c) = in(r − 1, c).</li>
+<li>Every output pixel takes the value from one row up, so the picture content moves <strong>down</strong> one row.</li>
+</ol>
+<p>(With <strong>correlation</strong> the same kernel shifts the image <strong>up</strong>. Identity kernel, 1 at the centre: image unchanged.)</p>
+<h3 id="convolution-vs-correlation-with-a-symmetric-kernel">Convolution vs correlation with a symmetric kernel <a class="header-anchor" href="#convolution-vs-correlation-with-a-symmetric-kernel">#</a></h3>
+<p><em>Asked in: 2020 Q4, 2021 Q5.</em></p>
+<div class="math-block">w = \begin{bmatrix}0.2&amp;0&amp;0.2\\0&amp;0.2&amp;0\\0.2&amp;0&amp;0.2\end{bmatrix}</div>
+<p><strong>Answer: The results will be identical because the kernel is symmetric.</strong> Convolution = correlation with the kernel rotated 180°. This kernel looks the same after a 180° rotation, so both operations give the same output. The elements do sum to 1, but that is <strong>not</strong> the reason (a non-symmetric kernel summing to 1 still gives different results).</p>
+<h3 id="can-we-perform-correlation-using-convolution">Can we perform correlation using convolution? <a class="header-anchor" href="#can-we-perform-correlation-using-convolution">#</a></h3>
+<p><em>Asked in: 2020 Q5, 2021 Q6, DTU sample Q2.</em></p>
+<p><strong>Answer: Yes, by modifying (tweaking) the kernel.</strong> Correlating with <span class="math-inline">w</span> is the same as convolving with <span class="math-inline">w</span> rotated by 180°, and vice versa. The 2021 paper's printed tick (D) is crossed out in red on the annotated copy; all three papers agree on &quot;yes, modify the kernel&quot;.</p>
+<h3 id="otsu-threshold-opening-connected-components-python">Otsu threshold, opening, connected components (Python) <a class="header-anchor" href="#otsu-threshold-opening-connected-components-python">#</a></h3>
+<p><em>Asked in: exam announcement Q6.</em></p>
+<div class="code"><div class="code-head"><span class="code-title">python</span><button class="copy" type="button">Copy</button></div><pre><code class="highlight"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+
+<span class="n">rs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">RandomState</span><span class="p">(</span><span class="mi">2026</span><span class="p">)</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="mf">60.0</span><span class="p">)</span>
+<span class="n">img</span><span class="p">[</span><span class="mi">20</span><span class="p">:</span><span class="mi">60</span><span class="p">,</span> <span class="mi">30</span><span class="p">:</span><span class="mi">80</span><span class="p">]</span> <span class="o">=</span> <span class="mi">170</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">img</span> <span class="o">+</span> <span class="n">rs</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="n">img</span><span class="o">.</span><span class="n">shape</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+
+<span class="c1"># step 1: Otsu</span>
+<span class="n">t</span><span class="p">,</span> <span class="n">bw</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">threshold</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">THRESH_BINARY</span> <span class="o">+</span> <span class="n">cv2</span><span class="o">.</span><span class="n">THRESH_OTSU</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Otsu threshold"</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="s2">"foreground pixels AFTER STEP 1:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">bw</span><span class="p">))</span>   <span class="c1"># 2106</span>
+
+<span class="c1"># step 2: opening with a 3x3 square</span>
+<span class="n">opened</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">morphologyEx</span><span class="p">(</span><span class="n">bw</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">MORPH_OPEN</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"pixels after opening (NOT what is asked):"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">opened</span><span class="p">))</span>          <span class="c1"># 1970</span>
+
+<span class="c1"># step 3: 8-connected components, background excluded</span>
+<span class="n">n</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">connectedComponents</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">connectivity</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"components after step 3:"</span><span class="p">,</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>                                              <span class="c1"># 1</span>
+</code></pre></div>
+<p><strong>Answer: 2106 pixels; 1 component.</strong> Traps in the options:</p>
+<ul>
+<li><strong>121 components</strong> is the count <em>before</em> the opening: the Otsu mask is full of isolated noise specks, and the opening removes them.</li>
+<li><strong>1970 pixels</strong> (closest wrong option: 1943) is the count <em>after</em> the opening. The question asks for the count after <strong>step 1</strong>.</li>
+<li><code>connectedComponents</code> counts the background as label 0, so subtract 1.</li>
+</ul>
+<p>Recipe: <a href="code-01-image-processing.html#r-threshold-morphology-count">threshold, morphology, count</a>.</p>
+<h2 id="week-2-features-harris-sift-hough-optical-flow">Week 2 · Features, Harris, SIFT, Hough, optical flow <a class="header-anchor" href="#week-2-features-harris-sift-hough-optical-flow">#</a></h2>
+<h3 id="harris-detector-true-false-grid">Harris detector (true/false grid) <a class="header-anchor" href="#harris-detector-true-false-grid">#</a></h3>
+<p><em>Asked in: 2020 Q6 (grid), 2021 Q7.1 and Q7.2 (single choice).</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Harris detector is used to detect <strong>corners</strong></td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>its purpose; R large positive</td>
+</tr>
+<tr>
+<td>The Harris detector is used to detect <strong>edges</strong></td>
+<td style="text-align:center">✅ <strong>Correct</strong> (in the true/false grid)</td>
+<td>R &lt; 0 marks an edge, so it does discriminate edges</td>
+</tr>
+<tr>
+<td>Harris uses the eigenvalues of the <strong>Hessian</strong> matrix of the image</td>
+<td style="text-align:center">✅ <strong>Correct</strong> (as the paper marks it)</td>
+<td>strictly the structure tensor M; the course calls it the Hessian (<a href="02-edges-features-flow.html#harris-corners">why</a>)</td>
+</tr>
+<tr>
+<td>λ1 ≫ λ2 → edge</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>one strong direction of change</td>
+</tr>
+<tr>
+<td>λ2 ≫ λ1 → edge</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>the labels 1 and 2 are arbitrary</td>
+</tr>
+<tr>
+<td>λ1 ≫ λ2 → corner</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>that is an edge</td>
+</tr>
+<tr>
+<td>λ1 ≈ λ2 and both large → corner</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>change in every direction</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>2021 Q7.1 (single choice: DoG / corners / edges):</strong> answer <strong>&quot;used to detect corners&quot;</strong>. When only one option may be right, pick corners. &quot;Uses the difference of Gaussians&quot; is SIFT, not Harris.</p>
+<p><strong>2021 Q7.2 (single choice):</strong> answer <strong>&quot;λ1 ≈ λ2 and large are considered corners&quot;</strong>. &quot;λ1 ≫ λ2 are slopes&quot; (made-up word) and &quot;λ2 ≫ λ1 are corners&quot; (that's an edge) are wrong.</p>
+<h3 id="harris-which-gradient-filter">Harris: which gradient filter? <a class="header-anchor" href="#harris-which-gradient-filter">#</a></h3>
+<p><em>Asked in: DTU sample Q3.</em></p>
+<p><strong>Answer: The original Harris detector uses a [−2 −1 0 1 2] filter.</strong> That is the key's answer. The other options are wrong because Harris does not run an <em>edge detector</em>: there's no Sobel edge map and no Canny, just raw derivatives in the structure tensor. (OpenCV's <code>cornerHarris</code> happens to use Sobel <em>derivatives</em> internally, but the question is about the detector &quot;using Sobel edge detection&quot;.)</p>
+<h3 id="harris-corner-count-python">Harris corner count (Python) <a class="header-anchor" href="#harris-corner-count-python">#</a></h3>
+<p><em>Asked in: 2020 Q10, 2021 Q11. Same books image, same parameters.</em></p>
+<p>Steps:</p>
+<ol>
+<li><code>img = cv2.imread(path)</code>, then <code>gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)</code>. Don't resize.</li>
+<li><code>dst = cv2.cornerHarris(np.float32(gray), blockSize=2, ksize=3, k=0.04)</code>. The output has one response value per pixel.</li>
+<li><code>count = np.sum(dst &gt; 0.01)</code>. This is an <strong>absolute</strong> threshold, not <code>0.01 * dst.max()</code>.</li>
+</ol>
+<p><strong>Marked answers: 2020 → 158 (B); 2021 → 188 (C).</strong> The two papers mark different values for the same task. Run it and pick the option closest to your count. Grey conversion matters: <code>IMREAD_GRAYSCALE</code> and <code>cvtColor</code> can differ slightly. Recipe: <a href="code-02-edges-features-flow.html#r-harris-corners">Harris corners</a>.</p>
+<h3 id="sift">SIFT <a class="header-anchor" href="#sift">#</a></h3>
+<p><em>Asked in: 2020 Q7 (grid), 2021 Q8.1 and Q8.2.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The <strong>detection</strong> is based on the Difference of Gaussians</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>keypoints = extrema of DoG over space and scale</td>
+</tr>
+<tr>
+<td>The <strong>detection</strong> is based on the gradient of the image</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>gradients are used for orientation and description, not detection</td>
+</tr>
+<tr>
+<td>The <strong>description</strong> is based on the Difference of Gaussians</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>The <strong>description</strong> is based on the gradient of the image</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>4×4 cells × 8-bin gradient-orientation histograms</td>
+</tr>
+<tr>
+<td>The fingerprint (descriptor) is a vector of <strong>64</strong> values</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>64 is SURF</td>
+</tr>
+<tr>
+<td>The fingerprint (descriptor) is a vector of <strong>128</strong> values</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>4 · 4 · 8 = 128</td>
+</tr>
+<tr>
+<td>(2021) In the original paper, matching used the k-NN algorithm</td>
+<td style="text-align:center">❌ not the marked answer</td>
+<td>Lowe used approximate nearest neighbour (best-bin-first kd-tree) + ratio test</td>
+</tr>
+</tbody>
+</table></div>
+<p>2021 Q8.1 → <strong>detection based on DoG</strong>. 2021 Q8.2 → <strong>description based on the gradient</strong>.</p>
+<h3 id="hough-transform-true-false-grid">Hough transform (true/false grid) <a class="header-anchor" href="#hough-transform-true-false-grid">#</a></h3>
+<p><em>Asked in: 2020 Q8 (grid), 2021 Q9.1 and Q9.2.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Hough transform can be used to detect <strong>lines</strong></td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>(ρ, θ) accumulator</td>
+</tr>
+<tr>
+<td>The Hough transform can be used to detect <strong>circles</strong></td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>(a, b, r) accumulator; <code>cv2.HoughCircles</code></td>
+</tr>
+<tr>
+<td>The Hough transform is a <strong>model fitting</strong> algorithm</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>fitting by voting</td>
+</tr>
+<tr>
+<td>(2021) The Hough transform is a <strong>classification</strong> algorithm</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>The Hough transform is only used in Computer Vision</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>e.g. it was invented for bubble-chamber physics; used in other signals too</td>
+</tr>
+<tr>
+<td>Hough transform can't handle outliers</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>outliers vote randomly and don't form a peak</td>
+</tr>
+<tr>
+<td>RANSAC should be used instead of Hough when the dimension of the feature is high</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>the accumulator grows exponentially with the number of parameters</td>
+</tr>
+</tbody>
+</table></div>
+<p>2021 Q9.1 → <strong>can be used to detect lines</strong>. 2021 Q9.2 → <strong>RANSAC as the alternative when the dimension is high</strong>.</p>
+<h3 id="hough-the-common-cell-of-two-points-by-hand">Hough: the common cell of two points (by hand) <a class="header-anchor" href="#hough-the-common-cell-of-two-points-by-hand">#</a></h3>
+<p><em>Asked in: exam announcement Q1.</em></p>
+<p>Points (2, 2) and (4, 0), with ρ = x cos θ + y sin θ. Compute ρ for <strong>both</strong> points at each option's θ. The right cell is the one where they agree:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>θ</th>
+<th>ρ for (2, 2)</th>
+<th>ρ for (4, 0)</th>
+<th>Same?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0°</td>
+<td>2·1 + 2·0 = <strong>2</strong></td>
+<td>4·1 + 0 = <strong>4</strong></td>
+<td>no</td>
+</tr>
+<tr>
+<td><strong>45°</strong></td>
+<td>2·0.707 + 2·0.707 = <strong>2.83</strong></td>
+<td>4·0.707 + 0 = <strong>2.83</strong></td>
+<td><strong>yes</strong></td>
+</tr>
+<tr>
+<td>135°</td>
+<td>2·(−0.707) + 2·0.707 = <strong>0</strong></td>
+<td>4·(−0.707) + 0 = <strong>−2.83</strong></td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Answer: θ = 45°, ρ ≈ 2.83.</strong> Check: both points lie on x + y = 4, whose normal is at 45° and whose distance from the origin is 4/√2 = 2.83. Calculator: <a href="calculators.html#c-hough">Hough vote</a>.</p>
+<h3 id="hough-lines-count-python">Hough lines count (Python) <a class="header-anchor" href="#hough-lines-count-python">#</a></h3>
+<p><em>Asked in: 2020 Q9, 2021 Q10.</em></p>
+<p>Steps:</p>
+<ol>
+<li><code>gray = cv2.cvtColor(cv2.imread(path), cv2.COLOR_BGR2GRAY)</code>. Don't resize.</li>
+<li><code>edges = cv2.Canny(gray, threshold1=100, threshold2=200)</code>.</li>
+<li><code>lines = cv2.HoughLines(edges, rho=1, theta=0.0017, threshold=200)</code>. θ is in <strong>radians</strong> (0.0017 rad ≈ 0.1°).</li>
+<li><code>n = 0 if lines is None else len(lines)</code>. <code>lines</code> has shape (N, 1, 2), with one (ρ, θ) per line.</li>
+</ol>
+<p><strong>Marked answer: 32 (B)</strong> on both papers. Recipe: <a href="code-03-robust-fitting.html#r-hough-lines-circles">Hough lines and circles</a>.</p>
+<h3 id="hough-circles-count-python">Hough circles count (Python) <a class="header-anchor" href="#hough-circles-count-python">#</a></h3>
+<p><em>Asked in: DTU sample Q4 (<code>circles.jpg</code>).</em></p>
+<p>Steps:</p>
+<ol>
+<li><code>gray = cv2.cvtColor(cv2.imread(&quot;circles.jpg&quot;), cv2.COLOR_BGR2GRAY)</code>. Don't resize.</li>
+<li><code>edges = cv2.Canny(gray, 100, 200)</code>.</li>
+<li><code>c = cv2.HoughCircles(edges, cv2.HOUGH_GRADIENT, dp=1, minDist=20, param1=50, param2=30, minRadius=10, maxRadius=50)</code>.</li>
+<li>Count = <code>c.shape[1]</code>. The output shape is (1, N, 3), with one (x, y, r) per circle. <code>len(c)</code> is always 1, so it's the wrong count.</li>
+</ol>
+<p><strong>Answer: 313 (C).</strong> 312 or 314 is normal OpenCV version drift; pick the closest option.</p>
+<h3 id="sparse-optical-flow-maximum-x-movement-python">Sparse optical flow: maximum x movement (Python) <a class="header-anchor" href="#sparse-optical-flow-maximum-x-movement-python">#</a></h3>
+<p><em>Asked in: 2020 Q11, 2021 Q12.</em></p>
+<p>Steps:</p>
+<ol>
+<li>Load both images and convert to grey: <code>g1</code>, <code>g2</code>.</li>
+<li><code>p0 = cv2.goodFeaturesToTrack(g1, maxCorners=100, qualityLevel=0.3, minDistance=7)</code>. Shape is (N, 1, 2) as (x, y).</li>
+<li><code>p1, st, err = cv2.calcOpticalFlowPyrLK(g1, g2, p0, None)</code>.</li>
+<li>Keep the tracked points: <code>good0 = p0[st == 1]</code>, <code>good1 = p1[st == 1]</code>.</li>
+<li><code>dx = good1[:, 0] - good0[:, 0]</code>, which is new − old x.</li>
+<li>Answer = <code>np.max(np.abs(dx))</code>, the largest <strong>horizontal</strong> movement in pixels.</li>
+</ol>
+<p><strong>Marked answer: ~15.5 (A)</strong> on both papers. Recipe: <a href="code-02-edges-features-flow.html#r-optical-flow-lk">Lucas-Kanade</a>.</p>
+<h2 id="week-3-robust-fitting">Week 3 · Robust fitting <a class="header-anchor" href="#week-3-robust-fitting">#</a></h2>
+<h3 id="ransac-number-of-iterations">RANSAC number of iterations <a class="header-anchor" href="#ransac-number-of-iterations">#</a></h3>
+<p><em>Asked in: 2020 Q19 (grid), 2021 Q19.1 and Q19.2.</em></p>
+<p><span class="math-inline">k = \dfrac{\log(1-p)}{\log(1-w^2)}</span>, with p = 0.98 and w = 0.75:</p>
+<ol>
+<li><span class="math-inline">w^2 = 0.5625</span>, so <span class="math-inline">1 - w^2 = 0.4375</span>.</li>
+<li><span class="math-inline">\log(1 - 0.98) = \log 0.02 = -3.912</span>, and <span class="math-inline">\log 0.4375 = -0.8267</span>.</li>
+<li><span class="math-inline">k = 3.912 / 0.8267 = 4.73</span>. <strong>Round up</strong> to an integer: <strong>k = 5</strong>.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k = 3</td>
+<td style="text-align:center">❌ Wrong</td>
+</tr>
+<tr>
+<td><strong>k = 5</strong></td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td>k = 14</td>
+<td style="text-align:center">❌ Wrong</td>
+</tr>
+<tr>
+<td>k = 64</td>
+<td style="text-align:center">❌ Wrong</td>
+</tr>
+<tr>
+<td>Twice the dataset → half the iterations</td>
+<td style="text-align:center">❌ Wrong</td>
+</tr>
+<tr>
+<td><strong>Twice the dataset → the same number of iterations</strong></td>
+<td style="text-align:center">✅ <strong>Correct</strong>: k depends only on p, w and the sample size (2 here), not on the number of points</td>
+</tr>
+<tr>
+<td>Twice the dataset → double the iterations</td>
+<td style="text-align:center">❌ Wrong</td>
+</tr>
+</tbody>
+</table></div>
+<p>Calculator: <a href="calculators.html#c-ransac">RANSAC iterations</a>.</p>
+<h3 id="fitting-a-ground-plane-with-30-outliers">Fitting a ground plane with 30% outliers <a class="header-anchor" href="#fitting-a-ground-plane-with-30-outliers">#</a></h3>
+<p><em>Asked in: exam announcement Q3.</em></p>
+<p><strong>Answer: RANSAC with 3 random points, keep the plane with the most inliers, then refit with least squares on the inliers.</strong></p>
+<ul>
+<li>Least squares on all points is wrong: outliers don't &quot;average out&quot;, and squared errors let them dominate.</li>
+<li>PCA on all points is wrong: it's total least squares, so it's equally pulled by the obstacles.</li>
+</ul>
+<h2 id="week-4-stereo-vision">Week 4 · Stereo vision <a class="header-anchor" href="#week-4-stereo-vision">#</a></h2>
+<h3 id="stereo-baseline-grid">Stereo baseline (grid) <a class="header-anchor" href="#stereo-baseline-grid">#</a></h3>
+<p><em>Asked in: exam announcement Q2.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>At a fixed depth, a larger baseline gives a larger disparity, so a 1-pixel matching error causes a smaller depth error</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td><span class="math-inline">d = fB/Z</span>; <span class="math-inline">\Delta Z \approx \frac{Z^2}{fB}\Delta d</span></td>
+</tr>
+<tr>
+<td>A very distant point has a disparity close to zero</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td><span class="math-inline">Z \to \infty \Rightarrow d \to 0</span></td>
+</tr>
+<tr>
+<td>A larger baseline makes matching easier, because the views look more alike and there are fewer occlusions</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>the opposite: views differ <strong>more</strong>, <strong>more</strong> occlusion</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="rectified-stereo-grid">Rectified stereo (grid) <a class="header-anchor" href="#rectified-stereo-grid">#</a></h3>
+<p><em>Asked in: 2020 Q13 (grid), 2021 Q13.1 and Q13.2.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epipolar geometry can describe both unrectified and rectified stereo</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>rectified is a special case</td>
+</tr>
+<tr>
+<td>The rectified case is computationally simpler</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>1D search along a row</td>
+</tr>
+<tr>
+<td>(2021) The rectified case is more computationally demanding</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>We can obtain rectified pairs in practice by physically mounting the two sensors on a common plane</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>mounting is never perfect; rectify in software</td>
+</tr>
+<tr>
+<td>(2021) Mounting on a common plane gives a system that needs no further rectification</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>same reason</td>
+</tr>
+<tr>
+<td>(2021) In rectified stereo, some epipolar lines are not parallel</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td><strong>all</strong> are parallel (horizontal)</td>
+</tr>
+<tr>
+<td>Epipoles do not exist in rectified stereo, because all epipolar lines are parallel</td>
+<td style="text-align:center">✅ <strong>Exam answer: Correct</strong> (2020 marking)</td>
+<td><strong>Strictly false:</strong> the epipoles exist <strong>at infinity</strong> (slides W3·30, W4·5; e = (1, 0, 0)). The examiner reads &quot;at infinity&quot; as &quot;no epipole in the image&quot;. For this exact sentence click Correct; for &quot;the epipoles are at infinity&quot; also click Correct</td>
+</tr>
+<tr>
+<td>The disparity of a point grows with its depth</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>it <strong>shrinks</strong>: <span class="math-inline">d = fB/Z</span></td>
+</tr>
+<tr>
+<td>We cannot obtain depth from stereo without knowing f and the baseline</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td><span class="math-inline">Z = fB/d</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>2021 Q13.1 → <strong>epipolar geometry describes both cases</strong>. 2021 Q13.2 → <strong>cannot get depth without f and baseline</strong>.</p>
+<h3 id="stereo-correspondence-algorithms-grid">Stereo correspondence algorithms (grid) <a class="header-anchor" href="#stereo-correspondence-algorithms-grid">#</a></h3>
+<p><em>Asked in: 2020 Q14 (grid), 2021 Q14.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local algorithms typically produce inferior disparity maps compared to global algorithms</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>global methods enforce smoothness over the whole image</td>
+</tr>
+<tr>
+<td>Bigger windows <strong>always</strong> give better disparity, at the expense of more computation</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>&quot;always&quot;: big windows blur depth edges</td>
+</tr>
+<tr>
+<td>Bigger windows <strong>always</strong> give worse disparity, but computation is faster</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>&quot;always&quot;, and bigger is <strong>slower</strong></td>
+</tr>
+<tr>
+<td><strong>Smaller</strong> windows are preferred for finer, more complicated texture</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>fine texture already gives a distinctive small patch</td>
+</tr>
+<tr>
+<td>(2021) <strong>Bigger</strong> windows are preferred for finer texture</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="which-surface-is-hardest-for-stereo-matching">Which surface is hardest for stereo matching? <a class="header-anchor" href="#which-surface-is-hardest-for-stereo-matching">#</a></h3>
+<p><em>Asked in: DTU sample Q5.</em></p>
+<p><strong>Answer: A flat black wall.</strong> It has no texture, so every window looks the same and the matching cost has no clear minimum. Graffiti and old stone are richly textured, which is easy.</p>
+<h3 id="can-convolution-implement-stereo-dis-similarity">Can convolution implement stereo (dis-)similarity? <a class="header-anchor" href="#can-convolution-implement-stereo-dis-similarity">#</a></h3>
+<p><em>Asked in: 2020 Q15, 2021 Q15.</em></p>
+<p><strong>Answer: Yes, but with proper considerations for formulating the kernel.</strong> That is the corrected marking on the annotated 2021 paper: B, &quot;No, it is correlation&quot;, is the original tick and is crossed out. Template matching slides a patch without flipping it, which is correlation, and correlation = convolution with the flipped kernel. SAD and SSD can be computed with sliding-window (convolution) operations. Same logic as &quot;correlation using convolution&quot; above.</p>
+<h3 id="sad-template-matching-on-a-1d-signal">SAD template matching on a 1D signal <a class="header-anchor" href="#sad-template-matching-on-a-1d-signal">#</a></h3>
+<p><em>Asked in: 2020 Q12 (grid).</em></p>
+<p>Signal [47, 211, 38, 53, 204, 116, 152, 249, 143, 177], template [39, 55, 207]. Slide the template and compute SAD = Σ|a − b| at each position:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Start</th>
+<th>Triplet</th>
+<th>SAD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>[47, 211, 38]</td>
+<td>8 + 156 + 169 = 333</td>
+</tr>
+<tr>
+<td>1</td>
+<td>[211, 38, 53]</td>
+<td>172 + 17 + 154 = 343</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><strong>[38, 53, 204]</strong></td>
+<td><strong>1 + 2 + 3 = 6</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>[53, 204, 116]</td>
+<td>14 + 149 + 91 = 254</td>
+</tr>
+<tr>
+<td>5</td>
+<td>[116, 152, 249]</td>
+<td>77 + 97 + 42 = 216</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Best triplet [47, 211, 38]</td>
+<td style="text-align:center">❌ Wrong</td>
+</tr>
+<tr>
+<td>Best triplet [116, 152, 249]</td>
+<td style="text-align:center">❌ Wrong</td>
+</tr>
+<tr>
+<td><strong>Best triplet [38, 53, 204]</strong></td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td><strong>SAD of the best match = 6</strong></td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+</tr>
+<tr>
+<td>SAD = 2 / 0 / 333</td>
+<td style="text-align:center">❌ Wrong (333 is the SAD at position 0)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Calculator: <a href="calculators.html#c-scan">stereo / scanline matching</a>.</p>
+<h2 id="week-5-camera-calibration-epipolar-geometry">Week 5 · Camera, calibration, epipolar geometry <a class="header-anchor" href="#week-5-camera-calibration-epipolar-geometry">#</a></h2>
+<h3 id="monocular-projection-and-calibration-grid">Monocular projection and calibration (grid) <a class="header-anchor" href="#monocular-projection-and-calibration-grid">#</a></h3>
+<p><em>Asked in: 2020 Q16 (grid), 2021 Q16.1 and Q16.2.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The projection matrix includes intrinsic parameters</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>P = K[R | t]</td>
+</tr>
+<tr>
+<td>The projection matrix includes extrinsic parameters</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>The homography is used to project a point from 3D to 2D</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>a homography maps <strong>plane to plane</strong> (2D → 2D); 3D → 2D is P</td>
+</tr>
+<tr>
+<td>With a flat calibration pattern we can use the homography to calibrate</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>Zhang's method</td>
+</tr>
+<tr>
+<td>Lens distortion is modelled as a polynomial</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td><span class="math-inline">1 + k_1r^2 + k_2r^4 + \dots</span></td>
+</tr>
+<tr>
+<td>(2021) Lens distortion is modelled as a linear function</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>(2021) Barrel distortion cannot be corrected</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td><code>cv2.undistort</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>2021 Q16.1 has two true options (intrinsic and extrinsic). The corrected marking is <strong>&quot;includes intrinsic parameters&quot;</strong>. 2021 Q16.2 → <strong>flat pattern, use the homography</strong>.</p>
+<h3 id="stereo-projection-e-f-and-epipoles-grid">Stereo projection, E, F and epipoles (grid) <a class="header-anchor" href="#stereo-projection-e-f-and-epipoles-grid">#</a></h3>
+<p><em>Asked in: 2020 Q17 (grid), 2021 Q17.1 and Q17.2.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The fundamental matrix describes only extrinsic parameters</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>F = K₂⁻ᵀ E K₁⁻¹ also contains the intrinsics</td>
+</tr>
+<tr>
+<td>The essential matrix contains only extrinsic parameters</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>E = [t]× R</td>
+</tr>
+<tr>
+<td>The camera matrix can be calculated from the fundamental matrix</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>up to a projective ambiguity; 2021's &quot;<strong>cannot</strong> be calculated&quot; is wrong</td>
+</tr>
+<tr>
+<td>The fundamental matrix projects image points from one image to the other</td>
+<td style="text-align:center">✅ <strong>Correct as the papers mark it</strong></td>
+<td>strictly F maps a point to its epipolar <strong>line</strong>. 2021 Q17.2 marks this option (the other two are crossed out)</td>
+</tr>
+<tr>
+<td>The epipoles are at the intersection of the epipolar lines</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>every epipolar line passes through the epipole</td>
+</tr>
+<tr>
+<td>The epipoles are at the intersection of the baseline with the image planes</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>definition</td>
+</tr>
+<tr>
+<td>(2021) The epipoles cannot be on the baseline</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>they are always on it</td>
+</tr>
+<tr>
+<td>(2021) The epipoles are always between the two cameras</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>2021 Q17.1 → <strong>E contains only extrinsic parameters</strong>. 2021 Q17.2 → <strong>F projects image points from one image to the other</strong>.</p>
+<h3 id="average-epipolar-lines-python">Average epipolar lines (Python) <a class="header-anchor" href="#average-epipolar-lines-python">#</a></h3>
+<p><em>Asked in: 2020 Q18, 2021 Q18.</em></p>
+<p>Steps:</p>
+<ol>
+<li>Load both images in grey.</li>
+<li><code>sift = cv2.SIFT_create()</code>, then <code>kp1, d1 = sift.detectAndCompute(left, None)</code>, and the same for right.</li>
+<li>Match with <code>cv2.BFMatcher(cv2.NORM_L2, crossCheck=True).match(d1, d2)</code>. Sort by <code>m.distance</code> and keep the first <strong>2000</strong>.</li>
+<li>Build <code>pts1</code> and <code>pts2</code> (N×2 float32) from <code>kp1[m.queryIdx].pt</code> and <code>kp2[m.trainIdx].pt</code>.</li>
+<li><code>F, mask = cv2.findFundamentalMat(pts1, pts2, cv2.FM_RANSAC)</code>.</li>
+<li>Lines in the left image: <code>cv2.computeCorrespondEpilines(pts2.reshape(-1, 1, 2), 2, F).reshape(-1, 3)</code>. Lines in the right image use <code>pts1</code> with <code>1</code>.</li>
+<li>Average each set: <code>lines.mean(axis=0)</code> gives (a, b, c) for ax + by + c = 0, normalised so a² + b² = 1.</li>
+</ol>
+<p><strong>Marked answer: B</strong>, [−0.067, 0.998, −127] and [0.070, −0.997, 125]. How to pick:</p>
+<ul>
+<li><strong>Compare a and b, not c.</strong> c depends on the image size.</li>
+<li><strong>Ignore the overall sign.</strong> (a, b, c) and (−a, −b, −c) are the same line, because multiplying ax + by + c = 0 by −1 leaves the same points.</li>
+<li><strong>Rectified-looking pair:</strong> a ≈ 0 and b ≈ ±1, so the lines are nearly horizontal.</li>
+<li><strong>Option C is impossible:</strong> b ≈ 1.8 can't come from a line normalised so a² + b² = 1.</li>
+</ul>
+<p>Recipe: <a href="code-05-camera-calibration-epipolar.html#r-fundamental-matrix">fundamental matrix</a>.</p>
+<h2 id="week-6-point-cloud-registration">Week 6 · Point-cloud registration <a class="header-anchor" href="#week-6-point-cloud-registration">#</a></h2>
+<h3 id="icp-grid">ICP (grid) <a class="header-anchor" href="#icp-grid">#</a></h3>
+<p><em>Asked in: 2020 Q20 (grid), 2021 Q20.1 and Q20.2.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICP is a deterministic algorithm</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>same start → same result, no random sampling</td>
+</tr>
+<tr>
+<td>ICP is guaranteed to converge no matter the initial pose</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>local method; needs a rough initial alignment</td>
+</tr>
+<tr>
+<td>ICP is one of the underlying algorithms for implementing Kabsch</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>the reverse: ICP <strong>uses</strong> Kabsch at every iteration</td>
+</tr>
+<tr>
+<td>In ICP all intermediate transformations are applied to the same one of the two clouds</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>the source moves, the target stays put</td>
+</tr>
+<tr>
+<td>ICP could employ spin images or FPFH to find the intermediate transformations</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>those are <strong>global</strong>-alignment descriptors; ICP uses nearest neighbours</td>
+</tr>
+<tr>
+<td>ICP is not particularly robust to outliers</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>nearest-neighbour pairs + least squares</td>
+</tr>
+<tr>
+<td>When using ICP, one needs to choose either the Kabsch algorithm or the Procrustes analysis</td>
+<td style="text-align:center">✅ <strong>Correct</strong> (2020 marking)</td>
+<td>every iteration needs a rigid-alignment solver; Kabsch <strong>is</strong> orthogonal Procrustes</td>
+</tr>
+<tr>
+<td>(2021) One may only use Kabsch and not Procrustes</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>they are the same method</td>
+</tr>
+</tbody>
+</table></div>
+<p>2021 Q20.1 → <strong>not particularly robust to outliers</strong>. 2021 Q20.2 → <strong>ICP is deterministic</strong>.</p>
+<h3 id="local-or-global-alignment-first">Local or global alignment first? <a class="header-anchor" href="#local-or-global-alignment-first">#</a></h3>
+<p><em>Asked in: 2020 Q21, 2021 Q21.</em> &quot;Local alignment usually takes place first, and global second&quot; → <strong>Wrong</strong>. <strong>Global first</strong> (features + RANSAC give a rough pose), then <strong>local</strong> (ICP refines it).</p>
+<h3 id="kabsch-in-local-and-global-alignment">Kabsch in local and global alignment <a class="header-anchor" href="#kabsch-in-local-and-global-alignment">#</a></h3>
+<p><em>Asked in: 2020 Q22, 2021 Q22.</em> <strong>Answer: Yes, the Kabsch algorithm is used in both cases.</strong> Global: inside RANSAC, for every 3-correspondence hypothesis. Local: inside every ICP iteration. Steps: <a href="06-point-cloud-registration.html#kabsch-algorithm-procrustes-analysis">Kabsch, step by step</a>.</p>
+<h2 id="week-7-clustering-and-regression">Week 7 · Clustering and regression <a class="header-anchor" href="#week-7-clustering-and-regression">#</a></h2>
+<h3 id="k-means-elbow-pca-95-inertia-python-dataset">K-means elbow, PCA 95%, inertia (Python, dataset) <a class="header-anchor" href="#k-means-elbow-pca-95-inertia-python-dataset">#</a></h3>
+<p><em>Asked in: 2020 Q23 (grid), 2021 Q23.1–23.3. Needs the exam's dataset, which isn't available locally.</em></p>
+<p>Steps:</p>
+<ol>
+<li>Load the data with the provided guideline code. Scale it if the guideline says so.</li>
+<li><strong>Elbow:</strong> for K = 1…10, <code>KMeans(n_clusters=K, n_init=10, random_state=…).fit(X).inertia_</code>. Plot inertia vs K and pick the &quot;knee&quot;, where adding clusters stops helping much.</li>
+<li><strong>PCA 95%:</strong> <code>PCA().fit(X)</code>, then <code>np.cumsum(pca.explained_variance_ratio_)</code>. The answer is the first index where it reaches ≥ 0.95, <strong>+ 1</strong> (indices start at 0).</li>
+<li><strong>Inertia on the PCA data:</strong> <code>Xp = PCA(n_components=n95).fit_transform(X)</code>, then <code>KMeans(n_clusters=K).fit(Xp).inertia_</code>.</li>
+</ol>
+<p><strong>Marked answers:</strong></p>
+<ul>
+<li><strong>K = 5.</strong> The 2020 paper also accepted 6; its header has a full-marks tick with both 5 and 6 ticked.</li>
+<li><strong>6 components.</strong></li>
+<li><strong>Inertia:</strong> 3000–4000 (2021, corrected). On 2020, all three given ranges were marked Wrong.</li>
+</ul>
+<p>Recipes: <a href="code-07-clustering-regression.html#r-kmeans-by-hand">k-means</a>, <a href="code-09-classification-pca-detection.html#r-pca-by-hand">PCA</a>.</p>
+<h3 id="linear-regression-y-ax-b-python">Linear regression y = ax + b (Python) <a class="header-anchor" href="#linear-regression-y-ax-b-python">#</a></h3>
+<p><em>Asked in: 2020 Q24 (grid), 2021 Q24, DTU sample Q6 (<code>lr_x.txt</code>, <code>lr_y.txt</code>).</em></p>
+<p>Steps:</p>
+<ol>
+<li><code>x = np.loadtxt(&quot;lr_x.txt&quot;)</code> and <code>y = np.loadtxt(&quot;lr_y.txt&quot;)</code>.</li>
+<li><code>m = LinearRegression().fit(x.reshape(-1, 1), y)</code>. sklearn needs a 2D X.</li>
+<li><code>a = m.coef_[0]</code> and <code>b = m.intercept_</code>. Or <code>a, b = np.polyfit(x, y, 1)</code>, which gives the same values.</li>
+</ol>
+<p><strong>Answer: a = 0.55, b = 19.86</strong> (0.5459 and 19.856). In the 2020 grid, a = 0.55 and b = 19.86 are Correct and the other four are Wrong. Recipe: <a href="code-07-clustering-regression.html#r-regression-fit">regression</a>.</p>
+<h3 id="dbscan-noise-points">DBSCAN noise points <a class="header-anchor" href="#dbscan-noise-points">#</a></h3>
+<p><em>Asked in: 2020 Q25 (&quot;needs to assign some points as noise&quot;), 2021 Q25 (&quot;needs to <strong>always</strong> have some points assigned as noise&quot;).</em></p>
+<ul>
+<li><strong>2020 → Correct (as marked).</strong> DBSCAN's model includes a noise category.</li>
+<li><strong>2021 → Wrong.</strong> &quot;Always&quot; is false: if every point is a core point or reachable from one, there is no noise.</li>
+</ul>
+<p>Read the wording: &quot;always&quot; makes it Wrong.</p>
+<h2 id="week-8-state-estimation">Week 8 · State estimation <a class="header-anchor" href="#week-8-state-estimation">#</a></h2>
+<h3 id="histogram-and-kalman-filters-grid">Histogram and Kalman filters (grid) <a class="header-anchor" href="#histogram-and-kalman-filters-grid">#</a></h3>
+<p><em>Asked in: 2020 Q26 (grid), 2021 Q26.1 and Q26.2.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Histogram filter concerns <strong>discrete</strong> states</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>a grid of cells</td>
+</tr>
+<tr>
+<td>Kalman filter concerns discrete states</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>continuous</td>
+</tr>
+<tr>
+<td>Histogram filter concerns <strong>unimodal</strong> distributions</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>any shape, including multimodal</td>
+</tr>
+<tr>
+<td>Kalman filter concerns <strong>unimodal</strong> distributions</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>one Gaussian</td>
+</tr>
+<tr>
+<td>(2021) Kalman filter concerns multimodal distributions</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Histogram filter: measurement = Bayes rule, movement = convolution</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>(2021) Histogram filter: measurement = convolution, movement = Bayes rule</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>swapped</td>
+</tr>
+<tr>
+<td>Kalman: variance is higher after <strong>measurement</strong></td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>the update shrinks it</td>
+</tr>
+<tr>
+<td>Kalman: variance is higher after <strong>movement</strong> (prediction)</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>prediction adds uncertainty</td>
+</tr>
+</tbody>
+</table></div>
+<p>2021 Q26.1 → <strong>discrete states</strong>. 2021 Q26.2 → <strong>variance higher after movement</strong>.</p>
+<h3 id="1d-kalman-update">1D Kalman update <a class="header-anchor" href="#1d-kalman-update">#</a></h3>
+<p><em>Asked in: exam announcement Q4.</em> x⁻ = 10, P⁻ = 4, z = 14, R = 12.</p>
+<ol>
+<li><span class="math-inline">K = P^-/(P^- + R) = 4/16 = 0.25</span>.</li>
+<li><span class="math-inline">x = x^- + K(z - x^-) = 10 + 0.25 \cdot 4 = 11</span>.</li>
+<li><span class="math-inline">P = (1 - K)P^- = 0.75 \cdot 4 = 3</span>.</li>
+</ol>
+<p><strong>Answer: x = 11, P = 3.</strong> P = 16 is the trap: that's P⁻ + R, an addition like in prediction. An update never increases P. Calculator: <a href="calculators.html#c-kalman">Kalman 1D</a>.</p>
+<h3 id="kalman-prediction-4d-constant-velocity">Kalman prediction, 4D constant velocity <a class="header-anchor" href="#kalman-prediction-4d-constant-velocity">#</a></h3>
+<p><em>Asked in: 2020 Q27, 2021 Q27.</em> State (x, x′, y, y′) = (3, 0.5, 2, 0.33), dt = 1, u = 0, Q = 0,</p>
+<div class="math-block">P = \begin{bmatrix}5&amp;1&amp;0&amp;0\\1&amp;2&amp;0&amp;0\\0&amp;0&amp;5&amp;1\\0&amp;0&amp;1&amp;2\end{bmatrix},\quad F = \begin{bmatrix}1&amp;1&amp;0&amp;0\\0&amp;1&amp;0&amp;0\\0&amp;0&amp;1&amp;1\\0&amp;0&amp;0&amp;1\end{bmatrix}</div>
+<ol>
+<li><strong>State:</strong> <span class="math-inline">x^- = Fx</span>: x = 3 + 0.5 = <strong>3.5</strong>, y = 2 + 0.33 = <strong>2.33</strong>. The velocities are unchanged.</li>
+<li><strong>Covariance:</strong> <span class="math-inline">P^- = FPF^\top</span>, one 2×2 block at a time with <span class="math-inline">F_b = \begin{bmatrix}1&amp;1\\0&amp;1\end{bmatrix}</span>:
+<ul>
+<li><span class="math-inline">F_bP_b = \begin{bmatrix}5+1 &amp; 1+2\\ 1 &amp; 2\end{bmatrix} = \begin{bmatrix}6&amp;3\\1&amp;2\end{bmatrix}</span></li>
+<li><span class="math-inline">(F_bP_b)F_b^\top = \begin{bmatrix}6+3 &amp; 3\\ 1+2 &amp; 2\end{bmatrix} = \begin{bmatrix}9&amp;3\\3&amp;2\end{bmatrix}</span></li>
+</ul>
+</li>
+</ol>
+<p><strong>Answer: C</strong>, x = (3.5, 0.5, 2.33, 0.33) with blocks [[9, 3], [3, 2]]. Calculator: <a href="calculators.html#c-kf">Kalman matrix</a>.</p>
+<h3 id="kalman-update-4d-constant-velocity">Kalman update, 4D constant velocity <a class="header-anchor" href="#kalman-update-4d-constant-velocity">#</a></h3>
+<p><em>Asked in: 2020 Q28, 2021 Q28.</em> Predicted x⁻ = (5, 0.5, 7, 0.8), measurement z = (4.8, 7.1), R = [[0.2, 0.2], [0.2, 0.2]], and P⁻ exactly as printed:</p>
+<div class="math-block">P^- = \begin{bmatrix}0.2&amp;0&amp;0&amp;0\\0.2&amp;0.1&amp;0&amp;0\\0&amp;0&amp;0.2&amp;0\\0&amp;0&amp;0.2&amp;0.1\end{bmatrix},\quad H = \begin{bmatrix}1&amp;0&amp;0&amp;0\\0&amp;0&amp;1&amp;0\end{bmatrix}</div>
+<ol>
+<li><strong>Innovation:</strong> <span class="math-inline">y = z - Hx^- = (4.8 - 5,\ 7.1 - 7) = (-0.2,\ 0.1)</span>.</li>
+<li><strong>S</strong> <span class="math-inline">= HP^-H^\top + R = \begin{bmatrix}0.2&amp;0\\0&amp;0.2\end{bmatrix} + \begin{bmatrix}0.2&amp;0.2\\0.2&amp;0.2\end{bmatrix} = \begin{bmatrix}0.4&amp;0.2\\0.2&amp;0.4\end{bmatrix}</span>.</li>
+<li><span class="math-inline">S^{-1} = \frac{1}{0.12}\begin{bmatrix}0.4&amp;-0.2\\-0.2&amp;0.4\end{bmatrix} = \begin{bmatrix}3.333&amp;-1.667\\-1.667&amp;3.333\end{bmatrix}</span>.</li>
+<li><span class="math-inline">P^-H^\top</span> is columns 1 and 3 of <span class="math-inline">P^-</span>: rows (0.2, 0), (0.2, 0), (0, 0.2), (0, 0.2).</li>
+<li><span class="math-inline">K = P^-H^\top S^{-1}</span> has rows (0.667, −0.333), (0.667, −0.333), (−0.333, 0.667), (−0.333, 0.667).</li>
+<li><span class="math-inline">Ky = (-0.167, -0.167, 0.133, 0.133)</span>, so <span class="math-inline">x = x^- + Ky = (4.833, 0.333, 7.133, 0.933)</span>.</li>
+</ol>
+<p><strong>Answer: A.</strong> Calculator: <a href="calculators.html#c-kf">Kalman matrix</a>. Paste P⁻ and R as printed.</p>
+<h2 id="week-9-classification-and-pca">Week 9 · Classification and PCA <a class="header-anchor" href="#week-9-classification-and-pca">#</a></h2>
+<h3 id="svm-python-dataset">SVM (Python, dataset) <a class="header-anchor" href="#svm-python-dataset">#</a></h3>
+<p><em>Asked in: 2020 Q29 (grid), 2021 Q29.1 and Q29.2. Needs the exam's archive.</em></p>
+<p>Steps:</p>
+<ol>
+<li>Read the provided code. The training share is in <code>train_test_split(..., test_size=0.3)</code>, which means <strong>70%</strong> is used for training.</li>
+<li>Run the SVM exactly as instructed (<code>SVC(...)</code>, <code>.fit(X_train, y_train)</code>, <code>.score(X_test, y_test)</code>) and report that accuracy.</li>
+</ol>
+<p><strong>Marked answers:</strong></p>
+<ul>
+<li>Training proportion <strong>70%</strong> on both papers.</li>
+<li>Accuracy <strong>0.92</strong> on 2020 (full-marks tick), <strong>0.96</strong> on 2021.</li>
+</ul>
+<p>The archives differ, so run the code you're given. Recipe: <a href="code-09-classification-pca-detection.html#r-svm-classify">SVM</a>.</p>
+<h3 id="k-nn-training-vs-inference-time">k-NN training vs inference time <a class="header-anchor" href="#k-nn-training-vs-inference-time">#</a></h3>
+<p><em>Asked in: 2020 Q30, 2021 Q30.</em> &quot;k-NN requires approximately similar time for training and testing&quot; → <strong>Wrong</strong>. k-NN is <strong>lazy</strong>: training only stores the data, which is almost instant. Every prediction computes distances to all training points, which is slow. (The 2021 copy's original tick &quot;Correct&quot; is crossed out in red.)</p>
+<h2 id="week-10-visual-odometry-and-slam">Week 10 · Visual odometry and SLAM <a class="header-anchor" href="#week-10-visual-odometry-and-slam">#</a></h2>
+<h3 id="visual-odometry-grid">Visual odometry (grid) <a class="header-anchor" href="#visual-odometry-grid">#</a></h3>
+<p><em>Asked in: 2020 Q31 (grid), 2021 Q31.1 and Q31.2.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3D-to-3D methods are less accurate than 3D-to-2D</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>3D-3D triangulates in <strong>both</strong> frames (two sources of 3D error); 3D-2D only one; 2D-2D none</td>
+</tr>
+<tr>
+<td>The axis-angle representation suffers from gimbal lock</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>gimbal lock is an <strong>Euler-angle</strong> problem</td>
+</tr>
+<tr>
+<td>VO can only be performed frame to frame</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>also keyframes / sliding windows</td>
+</tr>
+<tr>
+<td>3D-to-3D uses the image coordinates of the current frame and the 3D position of the previous frame</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>that describes <strong>3D-to-2D</strong> (PnP)</td>
+</tr>
+<tr>
+<td>2D-to-2D methods are &quot;accurate up to scale&quot;</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>E gives t only up to scale</td>
+</tr>
+<tr>
+<td>3D-to-2D methods use the PnP solutions</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>2D-to-2D methods are equivalent to calculating the <strong>essential</strong> matrix</td>
+<td style="text-align:center">✅ <strong>Correct</strong> (2020 marking)</td>
+<td>calibrated 2D-2D = E</td>
+</tr>
+<tr>
+<td>(2021) 2D-to-2D methods are equivalent to calculating the <strong>fundamental</strong> matrix</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>essential, not fundamental</td>
+</tr>
+</tbody>
+</table></div>
+<p>2021 Q31.1 → <strong>3D-3D less accurate than 3D-2D</strong>. 2021 Q31.2 → <strong>2D-2D accurate up to scale</strong>.</p>
+<h3 id="quaternions-vs-euler-angles">Quaternions vs Euler angles <a class="header-anchor" href="#quaternions-vs-euler-angles">#</a></h3>
+<p><em>Asked in: exam announcement Q5.</em> <strong>Answer: Quaternions avoid gimbal lock and give smooth interpolation (slerp).</strong></p>
+<ul>
+<li>&quot;Fewer numbers&quot; is wrong: a quaternion has 4, Euler angles have 3.</li>
+<li>&quot;Euler angles can only rotate about one axis at a time&quot; is wrong: they compose three axis rotations into one rotation.</li>
+</ul>
+<h3 id="stereo-vo-final-pose-python-dataset">Stereo VO final pose (Python, dataset) <a class="header-anchor" href="#stereo-vo-final-pose-python-dataset">#</a></h3>
+<p><em>Asked in: 2020 Q32, 2021 Q32. Needs the image sequence.</em></p>
+<p>Steps (the pipeline printed in the question):</p>
+<ol>
+<li>Frames k−2 and k−1: match left↔right, then triangulate with <code>M_left</code> and <code>M_rght</code> (<code>cv2.triangulatePoints</code>, then divide by w).</li>
+<li>For each new frame k: match its features with frame k−1, which gives 3D points (from k−1) paired with 2D points (in k).</li>
+<li><code>ok, rvec, tvec, inl = cv2.solvePnPRansac(pts3d, pts2d, K, None)</code>, which gives the camera pose relative to k−1.</li>
+<li>Chain the poses: T_world ← T_world · inv([R | t]), with R from <code>cv2.Rodrigues(rvec)</code>.</li>
+<li>Triangulate the new matches for the next iteration.</li>
+<li>Report the final position (x, y, z) and orientation as an <strong>axis-angle</strong> vector, i.e. the rvec of the accumulated R.</li>
+</ol>
+<p><strong>Marked answer: D</strong>, position (−7.908, 0.184, 7.727) and rotation (0.040, 1.996, 0.471). That's the corrected marking on 2021; the original tick C is crossed out. Recipes: <a href="code-10-visual-odometry-slam.html#r-pnp-camera-center">PnP</a>, <a href="code-10-visual-odometry-slam.html#r-vo-accumulate">VO accumulate</a>.</p>
+<h3 id="non-linear-least-squares-for-slam">Non-linear least squares for SLAM <a class="header-anchor" href="#non-linear-least-squares-for-slam">#</a></h3>
+<p><em>Asked in: 2020 Q33 (grid), 2021 Q33.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gauss-Newton suffers from overshooting</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>full step from a quadratic model, no damping</td>
+</tr>
+<tr>
+<td>(2021) Gauss-Newton does <strong>not</strong> suffer from overshooting</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Gradient descent suffers from slow convergence</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>small steps, zig-zag</td>
+</tr>
+<tr>
+<td>(2021) Levenberg-Marquardt suffers from slow convergence</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>it behaves like Gauss-Newton near the minimum</td>
+</tr>
+<tr>
+<td>Levenberg-Marquardt is a combination of Gauss-Newton and gradient descent</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td><span class="math-inline">(J^\top J + \lambda I)\Delta = -J^\top f</span>: small λ → GN, large λ → GD</td>
+</tr>
+<tr>
+<td>Levenberg-Marquardt suffers from all the above</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>it fixes both</td>
+</tr>
+</tbody>
+</table></div>
+<p>2021 Q33 → <strong>LM is a combination of Gauss-Newton and gradient descent</strong>.</p>
+<h3 id="slam-as-a-graph">SLAM as a graph <a class="header-anchor" href="#slam-as-a-graph">#</a></h3>
+<p><em>Asked in: 2020 Q34 (grid), 2021 Q34.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th style="text-align:center">Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SLAM is concerned solely with the position of a camera</td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>localisation <strong>and</strong> mapping</td>
+</tr>
+<tr>
+<td>SLAM is a graph: nodes = poses / landmarks, edges = observations / odometry</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>The goal of SLAM is to satisfy all the constraints in the pose graph</td>
+<td style="text-align:center">✅ <strong>Correct</strong></td>
+<td>best fit to all edges (least squares)</td>
+</tr>
+<tr>
+<td>(2021) The goal is to satisfy <strong>only the pose nodes</strong></td>
+<td style="text-align:center">❌ <strong>Wrong</strong></td>
+<td>constraints are edges, and landmarks count too</td>
+</tr>
+</tbody>
+</table></div>
+<p>2021 Q34 → <strong>nodes = poses / landmarks, edges = observations / odometry</strong>.</p>
+<nav class="prevnext"><a class="prev" href="exam-wording.html"><span>← Previous</span>Exam wording traps</a><a class="next" href="practice-mock-02.html"><span>Next →</span>Mock 02 Q&amp;A</a></nav>
+  </main>
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="toc"><li class="toc-l2"><a href="#week-1-image-processing">Week 1 · Image processing</a></li><li class="toc-l3"><a href="#rgb-colour-space">RGB colour space</a></li><li class="toc-l3"><a href="#output-of-a-linear-smoothing-filter">Output of a linear smoothing filter</a></li><li class="toc-l3"><a href="#filters-based-on-ranking-pixel-values">Filters based on ranking pixel values</a></li><li class="toc-l3"><a href="#convolving-with-an-off-centre-impulse-kernel">Convolving with an off-centre impulse kernel</a></li><li class="toc-l3"><a href="#convolution-vs-correlation-with-a-symmetric-kernel">Convolution vs correlation with a symmetric kernel</a></li><li class="toc-l3"><a href="#can-we-perform-correlation-using-convolution">Can we perform correlation using convolution?</a></li><li class="toc-l3"><a href="#otsu-threshold-opening-connected-components-python">Otsu threshold, opening, connected components (Python)</a></li><li class="toc-l2"><a href="#week-2-features-harris-sift-hough-optical-flow">Week 2 · Features, Harris, SIFT, Hough, optical flow</a></li><li class="toc-l3"><a href="#harris-detector-true-false-grid">Harris detector (true/false grid)</a></li><li class="toc-l3"><a href="#harris-which-gradient-filter">Harris: which gradient filter?</a></li><li class="toc-l3"><a href="#harris-corner-count-python">Harris corner count (Python)</a></li><li class="toc-l3"><a href="#sift">SIFT</a></li><li class="toc-l3"><a href="#hough-transform-true-false-grid">Hough transform (true/false grid)</a></li><li class="toc-l3"><a href="#hough-the-common-cell-of-two-points-by-hand">Hough: the common cell of two points (by hand)</a></li><li class="toc-l3"><a href="#hough-lines-count-python">Hough lines count (Python)</a></li><li class="toc-l3"><a href="#hough-circles-count-python">Hough circles count (Python)</a></li><li class="toc-l3"><a href="#sparse-optical-flow-maximum-x-movement-python">Sparse optical flow: maximum x movement (Python)</a></li><li class="toc-l2"><a href="#week-3-robust-fitting">Week 3 · Robust fitting</a></li><li class="toc-l3"><a href="#ransac-number-of-iterations">RANSAC number of iterations</a></li><li class="toc-l3"><a href="#fitting-a-ground-plane-with-30-outliers">Fitting a ground plane with 30% outliers</a></li><li class="toc-l2"><a href="#week-4-stereo-vision">Week 4 · Stereo vision</a></li><li class="toc-l3"><a href="#stereo-baseline-grid">Stereo baseline (grid)</a></li><li class="toc-l3"><a href="#rectified-stereo-grid">Rectified stereo (grid)</a></li><li class="toc-l3"><a href="#stereo-correspondence-algorithms-grid">Stereo correspondence algorithms (grid)</a></li><li class="toc-l3"><a href="#which-surface-is-hardest-for-stereo-matching">Which surface is hardest for stereo matching?</a></li><li class="toc-l3"><a href="#can-convolution-implement-stereo-dis-similarity">Can convolution implement stereo (dis-)similarity?</a></li><li class="toc-l3"><a href="#sad-template-matching-on-a-1d-signal">SAD template matching on a 1D signal</a></li><li class="toc-l2"><a href="#week-5-camera-calibration-epipolar-geometry">Week 5 · Camera, calibration, epipolar geometry</a></li><li class="toc-l3"><a href="#monocular-projection-and-calibration-grid">Monocular projection and calibration (grid)</a></li><li class="toc-l3"><a href="#stereo-projection-e-f-and-epipoles-grid">Stereo projection, E, F and epipoles (grid)</a></li><li class="toc-l3"><a href="#average-epipolar-lines-python">Average epipolar lines (Python)</a></li><li class="toc-l2"><a href="#week-6-point-cloud-registration">Week 6 · Point-cloud registration</a></li><li class="toc-l3"><a href="#icp-grid">ICP (grid)</a></li><li class="toc-l3"><a href="#local-or-global-alignment-first">Local or global alignment first?</a></li><li class="toc-l3"><a href="#kabsch-in-local-and-global-alignment">Kabsch in local and global alignment</a></li><li class="toc-l2"><a href="#week-7-clustering-and-regression">Week 7 · Clustering and regression</a></li><li class="toc-l3"><a href="#k-means-elbow-pca-95-inertia-python-dataset">K-means elbow, PCA 95%, inertia (Python, dataset)</a></li><li class="toc-l3"><a href="#linear-regression-y-ax-b-python">Linear regression y = ax + b (Python)</a></li><li class="toc-l3"><a href="#dbscan-noise-points">DBSCAN noise points</a></li><li class="toc-l2"><a href="#week-8-state-estimation">Week 8 · State estimation</a></li><li class="toc-l3"><a href="#histogram-and-kalman-filters-grid">Histogram and Kalman filters (grid)</a></li><li class="toc-l3"><a href="#1d-kalman-update">1D Kalman update</a></li><li class="toc-l3"><a href="#kalman-prediction-4d-constant-velocity">Kalman prediction, 4D constant velocity</a></li><li class="toc-l3"><a href="#kalman-update-4d-constant-velocity">Kalman update, 4D constant velocity</a></li><li class="toc-l2"><a href="#week-9-classification-and-pca">Week 9 · Classification and PCA</a></li><li class="toc-l3"><a href="#svm-python-dataset">SVM (Python, dataset)</a></li><li class="toc-l3"><a href="#k-nn-training-vs-inference-time">k-NN training vs inference time</a></li><li class="toc-l2"><a href="#week-10-visual-odometry-and-slam">Week 10 · Visual odometry and SLAM</a></li><li class="toc-l3"><a href="#visual-odometry-grid">Visual odometry (grid)</a></li><li class="toc-l3"><a href="#quaternions-vs-euler-angles">Quaternions vs Euler angles</a></li><li class="toc-l3"><a href="#stereo-vo-final-pose-python-dataset">Stereo VO final pose (Python, dataset)</a></li><li class="toc-l3"><a href="#non-linear-least-squares-for-slam">Non-linear least squares for SLAM</a></li><li class="toc-l3"><a href="#slam-as-a-graph">SLAM as a graph</a></li></ul>
+  </aside>
+</div>
+
+<div class="search-modal" id="searchModal" hidden>
+  <div class="search-box" role="dialog" aria-label="Search">
+    <div class="search-input-row">
+      <span class="mag">⌕</span>
+      <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a few words, or paste a whole exam question…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-filters" id="searchFilters">
+      <button data-k="all" class="on">All</button>
+      <button data-k="section">Theory</button>
+      <button data-k="code">Code</button>
+      <button data-k="term">Terms</button>
+      <button data-k="question">Mock Qs</button>
+      <button data-k="calc">Calculators</button>
+      <button data-k="slide">Slides</button>
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-foot">↑↓ move · ↵ open · ⌘↵ new tab · short queries: every word must match · 5+ words (or paste a whole question): ranked by relevance and grouped</div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" hidden><img alt=""><div class="lb-cap"></div></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="static/vendor/fuse.min.js"></script>
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/data.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>
